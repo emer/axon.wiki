@@ -1,6 +1,4 @@
-# Installation
-
-In general, `emergent` works by compiling programs into executables which you then run like any other executable.  This is very different from the C++ version of emergent [cemer](https://github.com/emer/cemer) which was a single monolithic program attempting to have all functionality built-in.  Instead, the new model is the more prevalent approach of writing more specific code to achieve more specific goals, which is more flexible and allows individuals to be more in control of their own destiny..
+In general, `emergent` works by compiling programs into executables which you then run like any other executable.  You can think of it much like a pytorch model, except instead of running python to interpret your script, you just compile it and then run it.  Because Go is very fast at compiling, it isn't very different in the end.
 
 # First, install GoGi
 
@@ -16,9 +14,9 @@ We're assuming you've read the discussion of go modules in the GoGi install page
 
 ```bash
 $ cd <anywhere you want to install>  # you can put the code anywhere you want!
-$ git clone https://github.com/emer/axon   # makes a leabra directory 
+$ git clone https://github.com/emer/axon   # makes an axon directory 
 $ cd axon/examples/ra25
-$ go build    # this installs all the dependencies for you!
+$ go build    # this installs all the dependencies for you!  add -mod=mod arg if something is missing
 $ ./ra25 &
 ```
 
@@ -88,7 +86,7 @@ First, you should find and open the go.mod file that is at the top level of your
 
 ```bash
 require (
-	github.com/emer/axon v1.6.3
+	github.com/emer/axon v1.6.4
 	github.com/emer/emergent v1.3.31
 	github.com/emer/empi v1.0.17
 	github.com/emer/etable v1.1.11
