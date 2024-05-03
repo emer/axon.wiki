@@ -368,11 +368,11 @@
 package axon
 
 import (
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/math32/minmax"
         "cogentcore.org/core/vgpu/gosl/slbool"
         "github.com/emer/axon/v2/chans"
-        "github.com/emer/emergent/v2/erand"
 )
 
 ///////////////////////////////////////////////////////////////////////
@@ -583,10 +583,10 @@ func (ai *ActInitParams) Defaults() <span class="cov8" title="1">{
 //gosl:end act
 
 // GeBase returns the baseline Ge value: Ge + rand(GeVar) &gt; 0
-func (ai *ActInitParams) GetGeBase(rnd erand.Rand) float32 <span class="cov8" title="1">{
+func (ai *ActInitParams) GetGeBase(rnd randx.Rand) float32 <span class="cov8" title="1">{
         ge := ai.GeBase
         if ai.GeVar &gt; 0 </span><span class="cov0" title="0">{
-                ge += float32(float64(ai.GeVar) * rnd.NormFloat64(-1))
+                ge += float32(float64(ai.GeVar) * rnd.NormFloat64())
                 if ge &lt; 0 </span><span class="cov0" title="0">{
                         ge = 0
                 }</span>
@@ -595,10 +595,10 @@ func (ai *ActInitParams) GetGeBase(rnd erand.Rand) float32 <span class="cov8" ti
 }
 
 // GiBase returns the baseline Gi value: Gi + rand(GiVar) &gt; 0
-func (ai *ActInitParams) GetGiBase(rnd erand.Rand) float32 <span class="cov8" title="1">{
+func (ai *ActInitParams) GetGiBase(rnd randx.Rand) float32 <span class="cov8" title="1">{
         gi := ai.GiBase
         if ai.GiVar &gt; 0 </span><span class="cov0" title="0">{
-                gi += float32(float64(ai.GiVar) * rnd.NormFloat64(-1))
+                gi += float32(float64(ai.GiVar) * rnd.NormFloat64())
                 if gi &lt; 0 </span><span class="cov0" title="0">{
                         gi = 0
                 }</span>
@@ -1789,9 +1789,9 @@ package axon
 import (
         "log"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/vgpu/gosl/slbool"
-        "github.com/emer/emergent/v2/erand"
 )
 
 //gosl:start act_path
@@ -1971,7 +1971,7 @@ func (sc *SynComParams) WtFail(ctx *Context, swt float32) bool <span class="cov0
         if fp == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return erand.BoolP32(fp, -1)</span>
+        <span class="cov0" title="0">return randx.BoolP32(fp)</span>
         // return slrand.BoolP(ctx.RandCtr, si) // todo: needs a synapse index
 }
 
@@ -3860,7 +3860,7 @@ func (net *Network) AddPTPredLayer(ptMaint, ct *Layer, ptToPredPath, ctToPredPat
 // use, e.g., pfcCT.DefParams["Layer.Inhib.Layer.Gi"] = "2.8" to change default params.
 func (net *Network) AddPFC4D(name, thalSuffix string, nPoolsY, nPoolsX, nNeurY, nNeurX int, decayOnRew, selfMaint bool, space float32) (pfc, pfcCT, pfcPT, pfcPTp, pfcThal *Layer) <span class="cov0" title="0">{
         p1to1 := paths.NewPoolOneToOne()
-        // p1to1rnd := paths.NewPoolUnifRnd()
+        // p1to1rnd := paths.NewPoolUniformRand()
         // p1to1rnd.PCon = 0.5
         one2one := paths.NewOneToOne()
         pathClass := name + "Path"
@@ -3937,7 +3937,7 @@ func (net *Network) AddPFC4D(name, thalSuffix string, nPoolsY, nPoolsX, nNeurY, 
 func (net *Network) AddPFC2D(name, thalSuffix string, nNeurY, nNeurX int, decayOnRew, selfMaint bool, space float32) (pfc, pfcCT, pfcPT, pfcPTp, pfcThal *Layer) <span class="cov0" title="0">{
         one2one := paths.NewOneToOne()
         full := paths.NewFull()
-        // rnd := paths.NewUnifRnd()
+        // rnd := paths.NewUniformRand()
         // rnd.PCon = 0.5
         pathClass := name + "Path"
         layClass := "PFCLayer"
@@ -4702,9 +4702,9 @@ import (
         "math"
         "unsafe"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/system"
         "cogentcore.org/core/vgpu"
-        "github.com/emer/emergent/v2/empi/mpi"
         vk "github.com/goki/vulkan"
 )
 
@@ -6378,9 +6378,9 @@ package axon
 import (
         "fmt"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/core"
         "github.com/emer/emergent/v2/ecmd"
-        "github.com/emer/emergent/v2/empi/mpi"
 )
 
 ////////////////////////////////////////////////////
@@ -6453,10 +6453,10 @@ func SaveWeightsIfConfigSet(net *Network, cfgWts bool, ctrString, runName string
 package axon
 
 import (
+        "cogentcore.org/core/math32/vecint"
         "cogentcore.org/core/tensor/stats/norm"
         "github.com/emer/emergent/v2/emer"
         "github.com/emer/emergent/v2/etime"
-        "github.com/emer/emergent/v2/evec"
         "github.com/emer/emergent/v2/looper"
         "github.com/emer/emergent/v2/paths"
 )
@@ -6465,19 +6465,19 @@ import (
 type HipConfig struct {
 
         // size of EC2
-        EC2Size evec.Vector2i `nest:"+"`
+        EC2Size vecint.Vector2i `nest:"+"`
 
         // number of EC3 pools (outer dimension)
-        EC3NPool evec.Vector2i `nest:"+"`
+        EC3NPool vecint.Vector2i `nest:"+"`
 
         // number of neurons in one EC3 pool
-        EC3NNrn evec.Vector2i `nest:"+"`
+        EC3NNrn vecint.Vector2i `nest:"+"`
 
         // number of neurons in one CA1 pool
-        CA1NNrn evec.Vector2i `nest:"+"`
+        CA1NNrn vecint.Vector2i `nest:"+"`
 
         // size of CA3
-        CA3Size evec.Vector2i `nest:"+"`
+        CA3Size vecint.Vector2i `nest:"+"`
 
         // size of DG / CA3
         DGRatio float32 `default:"2.236"`
@@ -6586,9 +6586,9 @@ func (net *Network) AddHip(ctx *Context, hip *HipConfig, space float32) (ec2, ec
 
         // Input and ECs connections
         onetoone := paths.NewOneToOne()
-        ec3Toec2 := paths.NewUnifRnd()
+        ec3Toec2 := paths.NewUniformRand()
         ec3Toec2.PCon = hip.EC3ToEC2PCon
-        mossy := paths.NewUnifRnd()
+        mossy := paths.NewUniformRand()
         mossy.PCon = hip.DGToCA3PCon
         net.ConnectLayers(ec3, ec2, ec3Toec2, ForwardPath)
         net.ConnectLayers(ec5, ec3, onetoone, BackPath)
@@ -6602,11 +6602,11 @@ func (net *Network) AddHip(ctx *Context, hip *HipConfig, space float32) (ec2, ec
         inh.AddClass("InhibLateral")
 
         // TSP connections
-        ppathDG := paths.NewUnifRnd()
+        ppathDG := paths.NewUniformRand()
         ppathDG.PCon = hip.EC2ToDGPCon
-        ppathCA3 := paths.NewUnifRnd()
+        ppathCA3 := paths.NewUniformRand()
         ppathCA3.PCon = hip.EC2ToCA3PCon
-        ca3ToCA1 := paths.NewUnifRnd()
+        ca3ToCA1 := paths.NewUniformRand()
         ca3ToCA1.PCon = hip.CA3ToCA1PCon
         full := paths.NewFull()
         net.ConnectLayers(ec2, dg, ppathDG, HipPath).AddClass("HippoCHL")
@@ -6980,11 +6980,11 @@ import (
         "math/rand"
         "strings"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/views"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/params"
 )
 
@@ -7260,7 +7260,7 @@ func (ly *Layer) InitActAvgLayer(ctx *Context) <span class="cov8" title="1">{
                 porder[i] = i
         }</span>
         <span class="cov8" title="1">if ly.Params.Learn.TrgAvgAct.Permute.IsTrue() </span><span class="cov8" title="1">{
-                erand.PermuteInts(porder, &amp;ly.Network.Rand)
+                randx.PermuteInts(porder, &amp;ly.Network.Rand)
         }</span>
         <span class="cov8" title="1">for lni := uint32(0); lni &lt; nn; lni++ </span><span class="cov8" title="1">{
                 ni := ly.NeurStIndex + lni
@@ -7305,7 +7305,7 @@ func (ly *Layer) InitActAvgPools(ctx *Context) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">for pi := uint32(1); pi &lt; np; pi++ </span><span class="cov0" title="0">{
                 if ly.Params.Learn.TrgAvgAct.Permute.IsTrue() </span><span class="cov0" title="0">{
-                        erand.PermuteInts(porder, &amp;ly.Network.Rand)
+                        randx.PermuteInts(porder, &amp;ly.Network.Rand)
                 }</span>
                 <span class="cov0" title="0">pl := ly.Pool(pi, 0) // only using for idxs
                 for lni := pl.StIndex; lni &lt; pl.EdIndex; lni++ </span><span class="cov0" title="0">{
@@ -11301,12 +11301,12 @@ func (lv *LayerValues) Init() <span class="cov8" title="1">{
 package axon
 
 import (
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/math32/minmax"
         "cogentcore.org/core/vgpu/gosl/slbool"
         "github.com/emer/axon/v2/chans"
         "github.com/emer/axon/v2/kinase"
-        "github.com/emer/emergent/v2/erand"
 )
 
 ///////////////////////////////////////////////////////////////////////
@@ -11815,13 +11815,13 @@ func (sp *SWtAdaptParams) ShouldShow(field string) bool <span class="cov0" title
 
 //gosl:end learn
 
-// RndVar returns the random variance in weight value (zero mean) based on Var param
-func (sp *SWtInitParams) RndVar(rnd erand.Rand) float32 <span class="cov8" title="1">{
-        return sp.Var * 2.0 * (rnd.Float32(-1) - 0.5)
+// RandVar returns the random variance in weight value (zero mean) based on Var param
+func (sp *SWtInitParams) RandVar(rnd randx.Rand) float32 <span class="cov8" title="1">{
+        return sp.Var * 2.0 * (rnd.Float32() - 0.5)
 }</span>
 
-// // RndVar returns the random variance (zero mean) based on DreamVar param
-// func (sp *SWtAdaptParams) RndVar(rnd erand.Rand) float32 {
+// // RandVar returns the random variance (zero mean) based on DreamVar param
+// func (sp *SWtAdaptParams) RandVar(rnd randx.Rand) float32 {
 //         return sp.DreamVar * 2.0 * (rnd.Float32(-1) - 0.5)
 // }
 
@@ -11959,8 +11959,8 @@ func DecaySynCa(ctx *Context, syni, di uint32, decay float32) <span class="cov0"
 // InitWtsSyn initializes weight values based on WtInit randomness parameters
 // for an individual synapse.
 // It also updates the linear weight value based on the sigmoidal weight value.
-func (sp *SWtParams) InitWtsSyn(ctx *Context, syni uint32, rnd erand.Rand, mean, spct float32) <span class="cov8" title="1">{
-        wtv := sp.Init.RndVar(rnd)
+func (sp *SWtParams) InitWtsSyn(ctx *Context, syni uint32, rnd randx.Rand, mean, spct float32) <span class="cov8" title="1">{
+        wtv := sp.Init.RandVar(rnd)
         wt := mean + wtv
         SetSynV(ctx, syni, Wt, wt)
         SetSynV(ctx, syni, SWt, sp.ClipSWt(mean+spct*wtv))
@@ -13852,13 +13852,13 @@ import (
         "time"
 
         "cogentcore.org/core/base/indent"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/base/timer"
         "cogentcore.org/core/core"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/texteditor"
         "github.com/emer/emergent/v2/econfig"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/netparams"
         "github.com/emer/emergent/v2/params"
         "github.com/emer/emergent/v2/paths"
@@ -13979,10 +13979,10 @@ type NetworkBase struct {
         Ctx Context `view:"-"`
 
         // random number generator for the network -- all random calls must use this -- set seed here for weight initialization values
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed to be set at the start of configuring the network and initializing the weights -- set this to get a different set of weights
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 
         // number of threads to use for parallel processing
         NThreads int
@@ -15228,19 +15228,19 @@ func (nt *NetworkBase) VarRange(varNm string) (min, max float32, err error) <spa
         <span class="cov0" title="0">return</span>
 }
 
-// SetRndSeed sets random seed and calls ResetRndSeed
-func (nt *NetworkBase) SetRndSeed(seed int64) <span class="cov0" title="0">{
-        nt.RndSeed = seed
-        nt.ResetRndSeed()
+// SetRandSeed sets random seed and calls ResetRandSeed
+func (nt *NetworkBase) SetRandSeed(seed int64) <span class="cov0" title="0">{
+        nt.RandSeed = seed
+        nt.ResetRandSeed()
 }</span>
 
-// ResetRndSeed sets random seed to saved RndSeed, ensuring that the
+// ResetRandSeed sets random seed to saved RandSeed, ensuring that the
 // network-specific random seed generator has been created.
-func (nt *NetworkBase) ResetRndSeed() <span class="cov0" title="0">{
+func (nt *NetworkBase) ResetRandSeed() <span class="cov0" title="0">{
         if nt.Rand.Rand == nil </span><span class="cov0" title="0">{
-                nt.Rand.NewRand(nt.RndSeed)
+                nt.Rand.NewRand(nt.RandSeed)
         }</span> else<span class="cov0" title="0"> {
-                nt.Rand.Seed(nt.RndSeed)
+                nt.Rand.Seed(nt.RandSeed)
         }</span>
 }
 
@@ -16255,8 +16255,8 @@ import (
         "strconv"
 
         "cogentcore.org/core/base/indent"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/params"
         "github.com/emer/emergent/v2/weights"
 )
@@ -16594,7 +16594,7 @@ func (pj *Path) SetSWtsFunc(ctx *Context, swtFun func(si, ri int, send, recv *te
 // InitWtsSyn initializes weight values based on WtInit randomness parameters
 // for an individual synapse.
 // It also updates the linear weight value based on the sigmoidal weight value.
-func (pj *Path) InitWtsSyn(ctx *Context, syni uint32, rnd erand.Rand, mean, spct float32) <span class="cov8" title="1">{
+func (pj *Path) InitWtsSyn(ctx *Context, syni uint32, rnd randx.Rand, mean, spct float32) <span class="cov8" title="1">{
         pj.Params.SWts.InitWtsSyn(ctx, syni, rnd, mean, spct)
 }</span>
 
@@ -17011,7 +17011,7 @@ func (pj *Path) SWtFromWt(ctx *Context) <span class="cov0" title="0">{
                                 wt := pj.Params.SWts.WtValue(swt, SynV(ctx, syni, LWt))
                                 SetSynV(ctx, syni, Wt, wt)
                         }</span>
-                        <span class="cov0" title="0">SetSynV(ctx, syni, LWt, pj.Params.SWts.LWtFromWts(SynV(ctx, syni, Wt), swt)) // + pj.Params.SWts.Adapt.RndVar()
+                        <span class="cov0" title="0">SetSynV(ctx, syni, LWt, pj.Params.SWts.LWtFromWts(SynV(ctx, syni, Wt), swt)) // + pj.Params.SWts.Adapt.RandVar()
                         SetSynV(ctx, syni, Wt, pj.Params.SWts.WtValue(swt, SynV(ctx, syni, LWt)))</span>
                 }
         }
@@ -19593,8 +19593,8 @@ import (
         "log/slog"
 
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/popcode"
 )
 
@@ -20127,9 +20127,9 @@ func SigmoidFun(cnSum, guSum float32) float32 <span class="cov0" title="0">{
 
 // Prob returns the probability and discrete bool give up for giving up based on
 // given sums of continue and give up factors
-func (gp *GiveUpParams) Prob(cnSum, guSum float32, rnd erand.Rand) (float32, bool) <span class="cov0" title="0">{
+func (gp *GiveUpParams) Prob(cnSum, guSum float32, rnd randx.Rand) (float32, bool) <span class="cov0" title="0">{
         prob := SigmoidFun(cnSum, guSum)
-        giveUp := erand.BoolP32(prob, -1, rnd)
+        giveUp := randx.BoolP32(prob, rnd)
         if prob &lt;= gp.ProbThr </span><span class="cov0" title="0">{
                 giveUp = false
         }</span>
@@ -20452,7 +20452,7 @@ func (rp *Rubicon) ResetGiveUp(ctx *Context, di uint32) <span class="cov8" title
 // NewState is called at very start of new state (trial) of processing.
 // sets HadRew = HasRew from last trial -- used to then reset various things
 // after reward.
-func (rp *Rubicon) NewState(ctx *Context, di uint32, rnd erand.Rand) <span class="cov0" title="0">{
+func (rp *Rubicon) NewState(ctx *Context, di uint32, rnd randx.Rand) <span class="cov0" title="0">{
         hadRewF := GlbV(ctx, di, GvHasRew)
         hadRew := num.ToBool(hadRewF)
         SetGlbV(ctx, di, GvHadRew, hadRewF)
@@ -20478,7 +20478,7 @@ func (rp *Rubicon) NewState(ctx *Context, di uint32, rnd erand.Rand) <span class
 // Step does one step (trial) after applying USs, Drives,
 // and updating Effort.  It should be the final call in ApplyRubicon.
 // Calls PVDA which does all US, PV, LHb, GiveUp updating.
-func (rp *Rubicon) Step(ctx *Context, di uint32, rnd erand.Rand) <span class="cov0" title="0">{
+func (rp *Rubicon) Step(ctx *Context, di uint32, rnd randx.Rand) <span class="cov0" title="0">{
         rp.PVDA(ctx, di, rnd)
 }</span>
 
@@ -20721,7 +20721,7 @@ func (rp *Rubicon) DAFromPVs(pvPos, pvNeg, vsPatchPos, vsPatchPosSum float32) (b
 
 // GiveUpOnGoal determines whether to give up on current goal
 // based on Utility, Timing, and Progress weight factors.
-func (rp *Rubicon) GiveUpOnGoal(ctx *Context, di uint32, rnd erand.Rand) bool <span class="cov0" title="0">{
+func (rp *Rubicon) GiveUpOnGoal(ctx *Context, di uint32, rnd randx.Rand) bool <span class="cov0" title="0">{
         cnSum, guSum := rp.GiveUp.Sums(ctx, di)
         prob, giveUp := rp.GiveUp.Prob(cnSum, guSum, rnd)
         SetGlbV(ctx, di, GvGiveUpProb, prob)
@@ -20735,7 +20735,7 @@ func (rp *Rubicon) GiveUpOnGoal(ctx *Context, di uint32, rnd erand.Rand) bool <s
 // and the resulting values are stored in global variables.
 // Called after updating USs, Effort, Drives at start of trial step,
 // in Step.
-func (rp *Rubicon) PVDA(ctx *Context, di uint32, rnd erand.Rand) <span class="cov0" title="0">{
+func (rp *Rubicon) PVDA(ctx *Context, di uint32, rnd randx.Rand) <span class="cov0" title="0">{
         rp.USs.USnegCostFromRaw(ctx, di)
         rp.PVsFromUSs(ctx, di)
 
@@ -21768,7 +21768,7 @@ func (net *Network) AddRubiconOFCus(ctx *Context, nYneur, popY, popX, bgY, bgX, 
         _ = accCostPT
 
         p1to1 := paths.NewPoolOneToOne()
-        // p1to1rnd := paths.NewPoolUnifRnd()
+        // p1to1rnd := paths.NewPoolUniformRand()
         // p1to1rnd.PCon = 0.5
         full := paths.NewFull()
         var pj, bpj *Path
@@ -26138,7 +26138,7 @@ import (
         "github.com/emer/axon/v2/axon"
         "github.com/emer/emergent/v2/emer"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/evec"
+        "cogentcore.org/core/math32/vecint"
         "github.com/emer/emergent/v2/netview"
         "github.com/emer/emergent/v2/params"
         "github.com/emer/emergent/v2/paths"
@@ -26670,7 +26670,7 @@ func (ss *Sim) ApplyInputs(en env.Env) {
 
 func (ss *Sim) StimMaxAct(stm *Stim, lnm string) float32 {
         ly := ss.Net.AxonLayerByName(lnm)
-        sz := evec.Vector2i{ly.Shp.DimSize(1), ly.Shp.DimSize(0)}
+        sz := vecint.Vector2i{ly.Shp.DimSize(1), ly.Shp.DimSize(0)}
         pt := stm.PosXY(sz)
         cx := int(pt.X)
         cy := int(pt.Y)
@@ -26695,7 +26695,7 @@ func (ss *Sim) StimMaxAct(stm *Stim, lnm string) float32 {
 
 func (ss *Sim) StimAvgAct(stm *Stim, lnm string) float32 {
         ly := ss.Net.AxonLayerByName(lnm)
-        sz := evec.Vector2i{ly.Shp.DimSize(1), ly.Shp.DimSize(0)}
+        sz := vecint.Vector2i{ly.Shp.DimSize(1), ly.Shp.DimSize(0)}
         pt := stm.PosXY(sz)
         cx := int(math32.Round(pt.X)) - 1
         cy := int(math32.Round(pt.Y)) - 1
@@ -27254,11 +27254,11 @@ import (
         "math"
         "math/rand"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/base/timer"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/tensor/table"
         "github.com/emer/axon/v2/axon"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/params"
         "github.com/emer/emergent/v2/patgen"
@@ -27398,7 +27398,7 @@ func TrainNet(net *axon.Network, ctx *axon.Context, pats, epcLog *table.Table, e
         tmr := timer.Time{}
         tmr.Start()
         for epc := 0; epc &lt; epcs; epc++ </span><span class="cov0" title="0">{
-                erand.PermuteInts(porder)
+                randx.PermuteInts(porder)
                 outCorSim := float32(0)
                 cntErr := 0
                 sse := 0.0
@@ -27483,11 +27483,11 @@ import (
         "fmt"
         "math/rand"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/base/timer"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/tensor/table"
         "github.com/emer/axon/v2/axon"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/params"
         "github.com/emer/emergent/v2/patgen"
@@ -27545,7 +27545,7 @@ func ConfigNet(ctx *axon.Context, net *axon.Network, inputNeurs, inputPools, pat
         teNeurs := hiddenNeurs * 2
 
         full := paths.NewFull()
-        sparseRandom := paths.NewUnifRnd()
+        sparseRandom := paths.NewUniformRand()
         sparseRandom.PCon = 0.1
 
         Path4x4Skp2 := paths.NewPoolTile()
@@ -27668,7 +27668,7 @@ func TrainNet(ctx *axon.Context, net *axon.Network, pats, epcLog *table.Table, p
         tmr := timer.Time{}
         tmr.Start()
         for epc := 0; epc &lt; epcs; epc++ </span><span class="cov0" title="0">{
-                erand.PermuteInts(porder)
+                randx.PermuteInts(porder)
                 outCorSim := float32(0)
                 cntErr := 0
                 sse := 0.0
@@ -28734,11 +28734,11 @@ package armaze
 //go:generate core generate -add-types
 
 import (
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32/minmax"
         "cogentcore.org/core/tensor"
         "github.com/emer/emergent/v2/econfig"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
 )
 
 // Actions is a list of mutually exclusive states
@@ -28830,10 +28830,10 @@ type Env struct {
         MaxLength int `edit:"-"`
 
         // random number generator for the env -- all random calls must use this
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 }
 
 const noUS = -1
@@ -28861,9 +28861,9 @@ func (ev *Env) Defaults() <span class="cov0" title="0">{
 func (ev *Env) ConfigEnv(di int) <span class="cov0" title="0">{
         ev.Di = di
         if ev.Rand.Rand == nil </span><span class="cov0" title="0">{
-                ev.Rand.NewRand(ev.RndSeed)
+                ev.Rand.NewRand(ev.RandSeed)
         }</span> else<span class="cov0" title="0"> {
-                ev.Rand.Seed(ev.RndSeed)
+                ev.Rand.Seed(ev.RandSeed)
         }</span>
 
         <span class="cov0" title="0">switch ev.Config.Paradigm </span>{
@@ -28906,10 +28906,10 @@ func (ev *Env) State(el string) tensor.Tensor <span class="cov0" title="0">{
 // NewStart starts a new approach run
 func (ev *Env) NewStart() <span class="cov0" title="0">{
         for _, arm := range ev.Config.Arms </span><span class="cov0" title="0">{ // do at start so it is consistent
-                arm.USAvail = erand.BoolP32(arm.USProb, -1, &amp;ev.Rand)
+                arm.USAvail = randx.BoolP32(arm.USProb, &amp;ev.Rand)
         }</span>
         <span class="cov0" title="0">if ev.Config.Params.RandomStart </span><span class="cov0" title="0">{
-                ev.Arm = ev.Rand.Intn(len(ev.Config.Arms), -1)
+                ev.Arm = ev.Rand.Intn(len(ev.Config.Arms))
         }</span>
         <span class="cov0" title="0">arm := ev.Config.Arms[ev.Arm]
         ev.Pos = 0
@@ -28921,7 +28921,7 @@ func (ev *Env) NewStart() <span class="cov0" title="0">{
         ev.USValue = 0
         ev.JustConsumed = false
 
-        ev.TrgDrive = ev.Rand.Intn(ev.Config.NDrives, -1)
+        ev.TrgDrive = ev.Rand.Intn(ev.Config.NDrives)
         for i := range ev.Drives </span><span class="cov0" title="0">{
                 if i == ev.TrgDrive </span><span class="cov0" title="0">{
                         ev.Drives[i] = 1
@@ -29151,7 +29151,7 @@ func (ev *Env) InstinctAct(justGated, hasGated bool) Actions <span class="cov0" 
         <span class="cov0" title="0">if ev.LastAct == Left || ev.LastAct == Right </span><span class="cov0" title="0">{
                 return ev.LastAct
         }</span>
-        <span class="cov0" title="0">if ev.Config.Params.AlwaysLeft || erand.BoolP(.5, -1, &amp;ev.Rand) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ev.Config.Params.AlwaysLeft || randx.BoolP(.5, &amp;ev.Rand) </span><span class="cov0" title="0">{
                 return Left
         }</span>
         <span class="cov0" title="0">return Right</span>
@@ -29171,8 +29171,8 @@ func (ev *Env) CurCS() int <span class="cov0" title="0">{
 }</span>
 
 // MinMaxRand returns a random number in the range between Min and Max
-func MinMaxRand(mm minmax.F32, rand erand.SysRand) float32 <span class="cov0" title="0">{
-        return mm.Min + rand.Float32(-1)*mm.Range()
+func MinMaxRand(mm minmax.F32, rand randx.SysRand) float32 <span class="cov0" title="0">{
+        return mm.Min + rand.Float32()*mm.Range()
 }</span>
 
 // InactiveVal returns a new random inactive value from Config.Params.Inactive
@@ -29371,7 +29371,9 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/base/timer"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
@@ -29387,9 +29389,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -29458,7 +29458,7 @@ type Sim struct {
         EnvGUI *armaze.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 
         // testing data, from -test arg
         TestData map[string]float32 `view:"-"`
@@ -29473,8 +29473,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
         ss.Context.ThetaCycles = int32(ss.Config.Run.NCycles)</span>
 }
@@ -29510,9 +29510,9 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 // note: names must be standard here!
                 <span class="cov0" title="0">trn.Nm = env.ModeDi(etime.Train, di)
                 trn.Defaults()
-                trn.RndSeed = 73
+                trn.RandSeed = 73
                 if !ss.Config.Env.SameSeed </span><span class="cov0" title="0">{
-                        trn.RndSeed += int64(di) * 73
+                        trn.RandSeed += int64(di) * 73
                 }</span>
                 <span class="cov0" title="0">trn.Config.NDrives = ss.Config.Env.NDrives
                 if ss.Config.Env.Config != "" </span><span class="cov0" title="0">{
@@ -29558,7 +29558,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ev := ss.Envs.ByModeDi(etime.Train, 0).(*armaze.Env)
         net.InitName(net, "Choose")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         nuBgY := 5
         nuBgX := 5
@@ -29572,9 +29572,9 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         pone2one := paths.NewPoolOneToOne()
         one2one := paths.NewOneToOne()
         full := paths.NewFull()
-        mtxRndPath := paths.NewPoolUnifRnd()
-        mtxRndPath.PCon = 0.75
-        _ = mtxRndPath
+        mtxRandPath := paths.NewPoolUniformRand()
+        mtxRandPath.PCon = 0.75
+        _ = mtxRandPath
         _ = pone2one
         pathClass := "PFCPath"
 
@@ -29736,7 +29736,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
         ss.Logs.ResetLog(etime.Debug, etime.Trial)
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -29747,10 +29747,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -29978,7 +29978,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">ev.Step()
                 if ev.Tick == 0 </span><span class="cov0" title="0">{
-                        ss.Stats.SetFloat32Di("CortexDriving", int(di), num.FromBool[float32](erand.BoolP32(ss.Config.Env.PctCortex, -1)))
+                        ss.Stats.SetFloat32Di("CortexDriving", int(di), num.FromBool[float32](randx.BoolP32(ss.Config.Env.PctCortex)))
                 }</span>
                 <span class="cov0" title="0">for _, lnm := range lays </span><span class="cov0" title="0">{
                         ly := net.AxonLayerByName(lnm)
@@ -30010,7 +30010,7 @@ func (ss *Sim) ApplyRubicon(ctx *axon.Context, ev *armaze.Env, di uint32) <span 
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
         }</span>
@@ -30630,7 +30630,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -30735,7 +30735,7 @@ func (ss *Sim) RunNoGUI() <span class="cov0" title="0">{
 
 package main
 
-import "github.com/emer/emergent/v2/empi/mpi"
+import "cogentcore.org/core/base/mpi"
 
 // EnvConfig has config params for environment
 // note: only adding fields for key Env params that matter for both Network and Env
@@ -31048,6 +31048,8 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -31058,9 +31060,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -31119,7 +31119,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -31128,8 +31128,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Net = &amp;axon.Network{}
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -31168,7 +31168,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 <span class="cov0" title="0">trn.Nm = env.ModeDi(etime.Train, di)
                 trn.Dsc = "training params and state"
                 trn.Seq.Max = 25 // 25 sequences per epoch training
-                trn.RndSeed = 73 + int64(di)*73
+                trn.RandSeed = 73 + int64(di)*73
                 trn.TMatReber()
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         params.ApplyMap(trn, ss.Config.Env.Env, ss.Config.Debug)
@@ -31178,7 +31178,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 tst.Nm = env.ModeDi(etime.Test, di)
                 tst.Dsc = "testing params and state"
                 tst.Seq.Max = 10
-                tst.RndSeed = 181 + int64(di)*181
+                tst.RandSeed = 181 + int64(di)*181
                 tst.TMatReber() // todo: random
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         params.ApplyMap(tst, ss.Config.Env.Env, ss.Config.Debug)
@@ -31197,7 +31197,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "DeepFSA")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         full := paths.NewFull()
         full.SelfCon = true // unclear if this makes a diff for self cons at all
@@ -31254,7 +31254,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -31265,10 +31265,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -31417,7 +31417,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
                 ss.Envs.ByModeDi(etime.Test, di).Init(0)
@@ -31689,7 +31689,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -31770,9 +31770,9 @@ package main
 import (
         "fmt"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
 )
 
 // FSAEnv generates states in a finite state automaton (FSA) which is a
@@ -31820,10 +31820,10 @@ type FSAEnv struct {
         Trial env.Ctr `view:"inline"`
 
         // random number generator for the env -- all random calls must use this -- set seed here for weight initialization values
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 }
 
 func (ev *FSAEnv) Name() string <span class="cov0" title="0">{ return ev.Nm }</span>
@@ -31912,7 +31912,7 @@ func (ev *FSAEnv) String() string <span class="cov0" title="0">{
 }</span>
 
 func (ev *FSAEnv) Init(run int) <span class="cov0" title="0">{
-        ev.Rand.NewRand(ev.RndSeed)
+        ev.Rand.NewRand(ev.RandSeed)
         ev.Run.Scale = env.Run
         ev.Epoch.Scale = env.Epoch
         ev.Tick.Scale = env.Tick
@@ -31937,7 +31937,7 @@ func (ev *FSAEnv) NextState() <span class="cov0" title="0">{
         <span class="cov0" title="0">ri := ev.AState.Cur * nst
         ps := ev.TMat.Values[ri : ri+nst]
         ls := ev.Labels.Values[ri : ri+nst]
-        nxt := erand.PChoose64(ps, -1, &amp;ev.Rand) // next state chosen at random
+        nxt := randx.PChoose64(ps, &amp;ev.Rand) // next state chosen at random
         ev.NextStates.Set1D(0, nxt)
         ev.NextLabels.Set1D(0, ls[nxt])
         idx := 1
@@ -32133,9 +32133,12 @@ package main
 import (
         "os"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
+        "cogentcore.org/core/math32/vecint"
         "cogentcore.org/core/tensor/stats/metric"
         "cogentcore.org/core/tensor/table"
         _ "cogentcore.org/core/tensor/tensorview" // _ = include to get gui views
@@ -32144,12 +32147,9 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
-        "github.com/emer/emergent/v2/evec"
         "github.com/emer/emergent/v2/looper"
         "github.com/emer/emergent/v2/netview"
         "github.com/emer/emergent/v2/params"
@@ -32206,7 +32206,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -32218,8 +32218,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
                 ss.Params.ExtraSheets = "Hid2"
         }</span>
         <span class="cov0" title="0">ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()</span>
 }
 
@@ -32257,7 +32257,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 <span class="cov0" title="0">trn.Defaults()
                 trn.Nm = env.ModeDi(etime.Train, di)
                 trn.Debug = false
-                trn.RndSeed = 73 + int64(di)*73
+                trn.RandSeed = 73 + int64(di)*73
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         params.ApplyMap(trn, ss.Config.Env.Env, ss.Config.Debug)
                 }</span>
@@ -32266,7 +32266,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
 
                 tst.Defaults()
                 tst.Nm = env.ModeDi(etime.Test, di)
-                tst.RndSeed = 181 + int64(di)*181
+                tst.RandSeed = 181 + int64(di)*181
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         params.ApplyMap(tst, ss.Config.Env.Env, ss.Config.Debug)
                 }</span>
@@ -32287,7 +32287,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.InitName(net, "DeepMove")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         full := paths.NewFull()
         full.SelfCon = true // unclear if this makes a diff for self cons at all
@@ -32313,7 +32313,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         hd, hdp := net.AddInputPulv2D("HeadDir", 1, ev.DepthSize, space)
         act := net.AddLayer2D("Action", ev.UnitsPer, len(ev.Acts), axon.InputLayer)
 
-        dpHidSz := evec.Vector2i{X: (ev.NFOVRays - (rfWidth - 1)) * nPerAng, Y: (ev.DepthSize - (rfDepth - 1)) * nPerDepth}
+        dpHidSz := vecint.Vector2i{X: (ev.NFOVRays - (rfWidth - 1)) * nPerAng, Y: (ev.DepthSize - (rfDepth - 1)) * nPerDepth}
         dpHid, dpHidct := net.AddSuperCT2D("DepthHid", "", dpHidSz.Y, dpHidSz.X, 2*space, one2one) // one2one learn &gt; full
         // net.ConnectCTSelf(dpHidct, full, "") // self definitely doesn't make sense -- no need for 2-back ct
         // net.LateralConnectLayer(dpHidct, full).AddClass("CTSelfMaint") // no diff
@@ -32397,7 +32397,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -32408,10 +32408,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -32536,7 +32536,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
                 ss.Envs.ByModeDi(etime.Test, di).Init(0)
@@ -32780,7 +32780,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -32861,11 +32861,11 @@ import (
         "fmt"
         "math/rand"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32"
+        "cogentcore.org/core/math32/vecint"
         "cogentcore.org/core/tensor"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
-        "github.com/emer/emergent/v2/evec"
         "github.com/emer/emergent/v2/popcode"
 )
 
@@ -32879,7 +32879,7 @@ type MoveEnv struct {
         Disp bool
 
         // size of 2D world
-        Size evec.Vector2i
+        Size vecint.Vector2i
 
         // 2D grid world, each cell is a material (mat)
         World *tensor.Int `view:"no-inline"`
@@ -32924,7 +32924,7 @@ type MoveEnv struct {
         PosF math32.Vector2 `edit:"-"`
 
         // current location of agent, integer
-        PosI evec.Vector2i `edit:"-"`
+        PosI vecint.Vector2i `edit:"-"`
 
         // current angle, in degrees
         Angle int `edit:"-"`
@@ -32948,10 +32948,10 @@ type MoveEnv struct {
         NextStates map[string]*tensor.Float32
 
         // random number generator for the env -- all random calls must use this -- set seed here for weight initialization values
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 }
 
 func (ev *MoveEnv) Name() string <span class="cov0" title="0">{ return ev.Nm }</span>
@@ -32975,7 +32975,7 @@ func (ev *MoveEnv) Defaults() <span class="cov0" title="0">{
 
 // Config configures the world
 func (ev *MoveEnv) Config(unper int) <span class="cov0" title="0">{
-        ev.Rand.NewRand(ev.RndSeed)
+        ev.Rand.NewRand(ev.RandSeed)
         ev.UnitsPer = unper
         ev.Acts = []string{"Forward", "Left", "Right"} // , "Back"
         ev.NFOVRays = (ev.FOV / ev.AngInc) + 1
@@ -33034,12 +33034,12 @@ func (ev *MoveEnv) Init(run int) <span class="cov0" title="0">{
 }</span>
 
 // SetWorld sets given mat at given point coord in world
-func (ev *MoveEnv) SetWorld(p evec.Vector2i, mat int) <span class="cov0" title="0">{
+func (ev *MoveEnv) SetWorld(p vecint.Vector2i, mat int) <span class="cov0" title="0">{
         ev.World.Set([]int{p.Y, p.X}, mat)
 }</span>
 
 // GetWorld returns mat at given point coord in world
-func (ev *MoveEnv) GetWorld(p evec.Vector2i) int <span class="cov0" title="0">{
+func (ev *MoveEnv) GetWorld(p vecint.Vector2i) int <span class="cov0" title="0">{
         return ev.World.Value([]int{p.Y, p.X})
 }</span>
 
@@ -33075,9 +33075,9 @@ func NormVecLine(v math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
 // NextVecPoint returns the next grid point along vector,
 // from given current floating and grid points.  v is normalized
 // such that the largest value is 1.
-func NextVecPoint(cp, v math32.Vector2) (math32.Vector2, evec.Vector2i) <span class="cov0" title="0">{
+func NextVecPoint(cp, v math32.Vector2) (math32.Vector2, vecint.Vector2i) <span class="cov0" title="0">{
         n := cp.Add(v)
-        g := evec.NewVector2iFromVector2Round(n)
+        g := vecint.NewVector2iFromVector2Round(n)
         return n, g
 }</span>
 
@@ -33093,7 +33093,7 @@ func (ev *MoveEnv) ScanDepth() <span class="cov0" title="0">{
                 v := AngVec(ang + ev.Angle)
                 op := ev.PosF
                 cp := op
-                gp := evec.Vector2i{}
+                gp := vecint.Vector2i{}
                 depth := float32(-1)
                 for </span><span class="cov0" title="0">{
                         cp, gp = NextVecPoint(cp, v)
@@ -33204,7 +33204,7 @@ func (ev *MoveEnv) CopyNextToCur() <span class="cov0" title="0">{
 // Step is called to advance the environment state
 func (ev *MoveEnv) Step() bool <span class="cov0" title="0">{
         ev.Act = ev.ActGen()
-        if erand.BoolP32(ev.PctBlank, -1, &amp;ev.Rand) </span><span class="cov0" title="0">{
+        if randx.BoolP32(ev.PctBlank, &amp;ev.Rand) </span><span class="cov0" title="0">{
                 ev.RenderBlank()
         }</span> else<span class="cov0" title="0"> {
                 ev.RenderState()
@@ -33235,7 +33235,7 @@ var _ env.Env = (*MoveEnv)(nil)
 // Render world
 
 // WorldLineHoriz draw horizontal line
-func (ev *MoveEnv) WorldLineHoriz(st, ed evec.Vector2i, mat int) <span class="cov0" title="0">{
+func (ev *MoveEnv) WorldLineHoriz(st, ed vecint.Vector2i, mat int) <span class="cov0" title="0">{
         sx := min(st.X, ed.X)
         ex := max(st.X, ed.X)
         for x := sx; x &lt;= ex; x++ </span><span class="cov0" title="0">{
@@ -33244,7 +33244,7 @@ func (ev *MoveEnv) WorldLineHoriz(st, ed evec.Vector2i, mat int) <span class="co
 }
 
 // WorldLineVert draw vertical line
-func (ev *MoveEnv) WorldLineVert(st, ed evec.Vector2i, mat int) <span class="cov0" title="0">{
+func (ev *MoveEnv) WorldLineVert(st, ed vecint.Vector2i, mat int) <span class="cov0" title="0">{
         sy := min(st.Y, ed.Y)
         ey := max(st.Y, ed.Y)
         for y := sy; y &lt;= ey; y++ </span><span class="cov0" title="0">{
@@ -33253,7 +33253,7 @@ func (ev *MoveEnv) WorldLineVert(st, ed evec.Vector2i, mat int) <span class="cov
 }
 
 // WorldLine draw line in world with given mat
-func (ev *MoveEnv) WorldLine(st, ed evec.Vector2i, mat int) <span class="cov0" title="0">{
+func (ev *MoveEnv) WorldLine(st, ed vecint.Vector2i, mat int) <span class="cov0" title="0">{
         di := ed.Sub(st)
 
         if di.X == 0 </span><span class="cov0" title="0">{
@@ -33270,7 +33270,7 @@ func (ev *MoveEnv) WorldLine(st, ed evec.Vector2i, mat int) <span class="cov0" t
         v := NormVecLine(dv)
         op := st.ToVector2()
         cp := op
-        gp := evec.Vector2i{}
+        gp := vecint.Vector2i{}
         for </span><span class="cov0" title="0">{
                 cp, gp = NextVecPoint(cp, v)
                 ev.SetWorld(gp, mat)
@@ -33282,18 +33282,18 @@ func (ev *MoveEnv) WorldLine(st, ed evec.Vector2i, mat int) <span class="cov0" t
 }
 
 // WorldRect draw rectangle in world with given mat
-func (ev *MoveEnv) WorldRect(st, ed evec.Vector2i, mat int) <span class="cov0" title="0">{
-        ev.WorldLineHoriz(st, evec.Vector2i{ed.X, st.Y}, mat)
-        ev.WorldLineHoriz(evec.Vector2i{st.X, ed.Y}, evec.Vector2i{ed.X, ed.Y}, mat)
-        ev.WorldLineVert(st, evec.Vector2i{st.X, ed.Y}, mat)
-        ev.WorldLineVert(evec.Vector2i{ed.X, st.Y}, evec.Vector2i{ed.X, ed.Y}, mat)
+func (ev *MoveEnv) WorldRect(st, ed vecint.Vector2i, mat int) <span class="cov0" title="0">{
+        ev.WorldLineHoriz(st, vecint.Vector2i{ed.X, st.Y}, mat)
+        ev.WorldLineHoriz(vecint.Vector2i{st.X, ed.Y}, vecint.Vector2i{ed.X, ed.Y}, mat)
+        ev.WorldLineVert(st, vecint.Vector2i{st.X, ed.Y}, mat)
+        ev.WorldLineVert(vecint.Vector2i{ed.X, st.Y}, vecint.Vector2i{ed.X, ed.Y}, mat)
 }</span>
 
 // GenWorld generates a world -- edit to create in way desired
 func (ev *MoveEnv) GenWorld() <span class="cov0" title="0">{
         ev.World.SetZeros()
         // always start with a wall around the entire world -- no seeing the turtles..
-        ev.WorldRect(evec.Vector2i{0, 0}, evec.Vector2i{ev.Size.X - 1, ev.Size.Y - 1}, 1)
+        ev.WorldRect(vecint.Vector2i{0, 0}, vecint.Vector2i{ev.Size.X - 1, ev.Size.Y - 1}, 1)
 }</span>
 
 // ActGen generates an action for current situation based on simple
@@ -33319,7 +33319,7 @@ func (ev *MoveEnv) ActGen() int <span class="cov0" title="0">{
                         act = ltAct
                 }</span>
         default:<span class="cov0" title="0">
-                if erand.BoolP(0.5, -1, &amp;ev.Rand) </span><span class="cov0" title="0">{
+                if randx.BoolP(0.5, &amp;ev.Rand) </span><span class="cov0" title="0">{
                         act = lastAct
                 }</span> else<span class="cov0" title="0"> {
                         act = rand.Intn(len(ev.Acts))
@@ -33482,6 +33482,8 @@ import (
         "fmt"
         "os"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -33493,9 +33495,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -33554,7 +33554,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -33563,8 +33563,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Net = &amp;axon.Network{}
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -33652,7 +33652,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.InitName(net, "DeepMusic")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         full := paths.NewFull()
         full.SelfCon = true // unclear if this makes a diff for self cons at all
@@ -33726,7 +33726,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -33737,10 +33737,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -33872,7 +33872,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.Envs.ByMode(etime.Train).Init(0)
         ss.Envs.ByMode(etime.Test).Init(0)
         ctx.Mode = etime.Train
@@ -34120,7 +34120,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -35481,12 +35481,12 @@ import (
         "log"
 
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32/minmax"
         "cogentcore.org/core/tensor"
         "github.com/emer/axon/v2/axon"
         "github.com/emer/emergent/v2/econfig"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
 )
 
 // Actions is a list of mutually exclusive states
@@ -35585,10 +35585,10 @@ type Env struct {
         MaxLength int `edit:"-"`
 
         // random number generator for the env -- all random calls must use this
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 }
 
 const noUS = -1
@@ -35618,9 +35618,9 @@ func (ev *Env) ConfigEnv(di int) <span class="cov0" title="0">{
         cfg := &amp;ev.Config
 
         if ev.Rand.Rand == nil </span><span class="cov0" title="0">{
-                ev.Rand.NewRand(ev.RndSeed)
+                ev.Rand.NewRand(ev.RandSeed)
         }</span> else<span class="cov0" title="0"> {
-                ev.Rand.Seed(ev.RndSeed)
+                ev.Rand.Seed(ev.RandSeed)
         }</span>
 
         <span class="cov0" title="0">switch cfg.Paradigm </span>{
@@ -35642,7 +35642,7 @@ func (ev *Env) ConfigEnv(di int) <span class="cov0" title="0">{
                 // TODO: if we permute CSs do we also want to keep the USs aligned?
                 length := 4
                 if ev.Config.MaxArmLength &gt; 0 </span><span class="cov0" title="0">{
-                        length = length + ev.Rand.Intn(ev.Config.MaxArmLength, -1)
+                        length = length + ev.Rand.Intn(ev.Config.MaxArmLength)
                 }</span>
                 <span class="cov0" title="0">arm := &amp;Arm{Length: length, CS: i % cfg.NCSs, US: i % cfg.NUSs}
                 ev.Config.Arms[i] = arm
@@ -35702,7 +35702,7 @@ func (ev *Env) NewStart() <span class="cov0" title="0">{
         arm.CS = (arm.CS + ev.Config.NCSs) % ev.Config.NCSs
 
         if ev.Config.Params.RandomStart </span><span class="cov0" title="0">{
-                ev.Arm = ev.Rand.Intn(len(ev.Config.Arms), -1)
+                ev.Arm = ev.Rand.Intn(len(ev.Config.Arms))
         }</span>
         <span class="cov0" title="0">ev.Pos = 0
         ev.Tick = 0
@@ -35940,7 +35940,7 @@ func (ev *Env) TakeAct(act Actions) <span class="cov0" title="0">{
 func (ev *Env) ConsumeUS(arm *Arm) <span class="cov0" title="0">{
         us := ev.Config.USs[arm.US]
         mag := MinMaxRand(us.Mag, ev.Rand)
-        got := erand.BoolP32(us.Prob, -1, &amp;ev.Rand)
+        got := randx.BoolP32(us.Prob, &amp;ev.Rand)
         if got </span><span class="cov0" title="0">{
                 ev.USConsumed = arm.US
                 ev.USValue = mag
@@ -35969,7 +35969,7 @@ func (ev *Env) InstinctAct() Actions <span class="cov0" title="0">{
         <span class="cov0" title="0">if ev.LastAct == Left || ev.LastAct == Right </span><span class="cov0" title="0">{
                 return ev.LastAct
         }</span>
-        <span class="cov0" title="0">if erand.BoolP(.5, -1, &amp;ev.Rand) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if randx.BoolP(.5, &amp;ev.Rand) </span><span class="cov0" title="0">{
                 return Left
         }</span>
         <span class="cov0" title="0">return Right</span>
@@ -35989,8 +35989,8 @@ func (ev *Env) CurCS() int <span class="cov0" title="0">{
 }</span>
 
 // MinMaxRand returns a random number in the range between Min and Max
-func MinMaxRand(mm minmax.F32, rand erand.SysRand) float32 <span class="cov0" title="0">{
-        return mm.Min + rand.Float32(-1)*mm.Range()
+func MinMaxRand(mm minmax.F32, rand randx.SysRand) float32 <span class="cov0" title="0">{
+        return mm.Min + rand.Float32()*mm.Range()
 }</span>
 
 // InactiveVal returns a new random inactive value from Config.Params.Inactive
@@ -36059,7 +36059,7 @@ func (ev *Env) ConfigApproach() <span class="cov0" title="0">{
 // Selects a new TrgDrive at random, sets that to 1,
 // others to inactive levels
 func (ev *Env) StartApproach() <span class="cov0" title="0">{
-        ev.TrgDrive = ev.Rand.Intn(ev.Config.NDrives, -1)
+        ev.TrgDrive = ev.Rand.Intn(ev.Config.NDrives)
         for i := range ev.Drives </span><span class="cov0" title="0">{
                 if i == ev.TrgDrive </span><span class="cov0" title="0">{
                         ev.Drives[i] = 1
@@ -36189,7 +36189,7 @@ import (
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
+        "cogentcore.org/core/base/randx"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -36198,7 +36198,7 @@ import (
         "github.com/emer/emergent/v2/paths"
         "github.com/emer/emergent/v2/relpos"
         "cogentcore.org/core/base/timer"
-        "github.com/emer/emergent/v2/empi/mpi"
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/tensor/stats/stats"
         "cogentcore.org/core/tensor/table"
         "cogentcore.org/core/tensor"
@@ -36266,7 +36266,7 @@ type Sim struct {
         EnvGUI *armaze.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 
         // testing data, from -test arg
         TestData map[string]float32 `view:"-"`
@@ -36278,8 +36278,8 @@ func (ss *Sim) New() {
         econfig.Config(&amp;ss.Config, "config.toml")
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }
 
@@ -36314,9 +36314,9 @@ func (ss *Sim) ConfigEnv() {
                 // note: names must be standard here!
                 trn.Nm = env.ModeDi(etime.Train, di)
                 trn.Defaults()
-                trn.RndSeed = 73
+                trn.RandSeed = 73
                 if !ss.Config.Env.SameSeed {
-                        trn.RndSeed += int64(di) * 73
+                        trn.RandSeed += int64(di) * 73
                 }
                 trn.Config.NDrives = ss.Config.Env.NDrives
                 if ss.Config.Env.Config != "" {
@@ -36361,7 +36361,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) {
         ev := ss.Envs.ByModeDi(etime.Train, 0).(*armaze.Env)
         net.InitName(net, "Dls")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         nuBgY := 5
         nuBgX := 5
@@ -36514,7 +36514,7 @@ func (ss *Sim) Init() {
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }
         ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -36525,10 +36525,10 @@ func (ss *Sim) Init() {
         ss.ViewUpdate.RecordSyns()
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) {
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) {
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -36704,7 +36704,7 @@ func (ss *Sim) SoftMaxChoose(ev *armaze.Env, vt *tensor.Float32) int {
         for i, p := range probs {
                 probs[i] = p / tot
         }
-        chs := erand.PChoose32(probs, -1)
+        chs := randx.PChoose32(probs, -1)
         return chs
 }
 
@@ -36765,7 +36765,7 @@ func (ss *Sim) ApplyRubicon(ctx *axon.Context, ev *armaze.Env, di uint32) {
 // for the new run value
 func (ss *Sim) NewRun() {
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ {
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
         }
@@ -37183,7 +37183,7 @@ func (ss *Sim) ConfigGUI() {
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() {
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         },
                 })
                 ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -37485,7 +37485,9 @@ import (
         "strconv"
         "strings"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -37497,9 +37499,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -37589,7 +37589,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -37614,8 +37614,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.TestABAC = &amp;table.Table{}
         ss.PretrainMode = false
 
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -37672,10 +37672,10 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         hip := &amp;ss.Config.Hip
         net.InitName(net, "Hip_bench")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         in := net.AddLayer4D("Input", hip.EC3NPool.Y, hip.EC3NPool.X, hip.EC3NNrn.Y, hip.EC3NNrn.X, axon.InputLayer)
-        inToEc2 := paths.NewUnifRnd()
+        inToEc2 := paths.NewUniformRand()
         inToEc2.PCon = ss.Config.Mod.InToEc2PCon
         onetoone := paths.NewOneToOne()
         ec2, ec3, _, _, _, _ := net.AddHip(ctx, hip, 2)
@@ -37725,12 +37725,12 @@ func (ss *Sim) TestInit() <span class="cov0" title="0">{
         ss.Loops.ResetCountersByMode(etime.Test)
 }</span>
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        rand.Seed(ss.RndSeeds[run])
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
-        patgen.NewRand(ss.RndSeeds[run])
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        rand.Seed(ss.RandSeeds[run])
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        patgen.NewRand(ss.RandSeeds[run])
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -37854,7 +37854,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.ConfigPats()
         ss.ConfigEnv()
         ctx.Reset()
@@ -38301,7 +38301,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -38398,7 +38398,7 @@ func (ss *Sim) TwoFactorRun() <span class="cov0" title="0">{
                         econfig.OpenWithIncludes(&amp;ss.Config, config+".toml")
 
                         // reconfig for this factor combo
-                        ss.InitRndSeed(0)
+                        ss.InitRandSeed(0)
                         ss.ConfigPats()
                         ss.ConfigEnv()
                         ss.ConfigNet(ss.Net)
@@ -38431,7 +38431,7 @@ func (ss *Sim) TwoFactorRun() <span class="cov0" title="0">{
 
 package main
 
-import "github.com/emer/emergent/v2/evec"
+import "cogentcore.org/core/math32/vecint"
 
 // EnvConfig has config params for environment
 // note: only adding fields for key Env params that matter for both Network and Env
@@ -38455,7 +38455,7 @@ type ParamConfig struct {
         NLayers int `default:"2" min:"1"`
 
         // size of hidden layers
-        HidSize evec.Vector2i `default:"{'X':10,'Y':10}"`
+        HidSize vecint.Vector2i `default:"{'X':10,'Y':10}"`
 
         // Extra Param Sheet name(s) to use (space separated if multiple) -- must be valid name as listed in compiled-in params or loaded params
         Sheet string
@@ -38543,6 +38543,8 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -38553,8 +38555,6 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -38615,7 +38615,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -38625,8 +38625,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
         ss.Pats = &amp;table.Table{}
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -38689,7 +38689,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "Inhib")
         net.SetMaxData(ctx, 1)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         sz := ss.Config.Params.HidSize
 
@@ -38702,7 +38702,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">full := paths.NewFull()
-        rndcut := paths.NewUnifRnd()
+        rndcut := paths.NewUniformRand()
         rndcut.PCon = 0.1
 
         for hi := 1; hi &lt;= ss.Config.Params.NLayers; hi++ </span><span class="cov0" title="0">{
@@ -38716,7 +38716,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
                 net.ConnectLayers(il, il, full, axon.InhibPath)
 
                 // if hi &gt; 1 {
-                //         net.ConnectLayers(inlay, tl, rndcut, axon.ForwardPath).AddClass("RndSc")
+                //         net.ConnectLayers(inlay, tl, rndcut, axon.ForwardPath).AddClass("RandSc")
                 // }
 
                 tl.SetRelPos(relpos.Rel{Rel: relpos.Above, Other: ll.Name(), YAlign: relpos.Front, XAlign: relpos.Middle})
@@ -38753,7 +38753,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         // ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -38763,10 +38763,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -38851,7 +38851,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ctx.Reset()
         ctx.Mode = etime.Test
         ss.Net.InitWts(ctx)
@@ -39084,7 +39084,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -39149,23 +39149,23 @@ import (
         "log"
         "os"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
+        "cogentcore.org/core/math32/vecint"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/tensor/table"
+        "cogentcore.org/core/tensor/tensormpi"
         "github.com/emer/axon/v2/axon"
         "github.com/emer/emergent/v2/econfig"
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
-        "github.com/emer/emergent/v2/evec"
         "github.com/emer/emergent/v2/looper"
         "github.com/emer/emergent/v2/netview"
         "github.com/emer/emergent/v2/patgen"
@@ -39192,10 +39192,10 @@ type ParamConfig struct {
         Network map[string]any
 
         // size of hidden layer -- can use emer.LaySize for 4D layers
-        Hidden1Size evec.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
+        Hidden1Size vecint.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
 
         // size of hidden layer -- can use emer.LaySize for 4D layers
-        Hidden2Size evec.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
+        Hidden2Size vecint.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
 
         // Extra Param Sheet name(s) to use (space separated if multiple) -- must be valid name as listed in compiled-in params or loaded params
         Sheet string
@@ -39343,7 +39343,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 
         // mpi communicator
         Comm *mpi.Comm `view:"-"`
@@ -39366,8 +39366,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
         ss.Pats = &amp;table.Table{}
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()</span>
 }
 
@@ -39406,7 +39406,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
         trn.Config(table.NewIndexView(ss.Pats))
         if ss.Config.Run.MPI </span><span class="cov0" title="0">{
                 // this is key mpi step: allocate diff inputs to diff procs
-                st, ed, _ := empi.AllocN(ss.Pats.Rows)
+                st, ed, _ := tensormpi.AllocN(ss.Pats.Rows)
                 trn.Table.Indexes = trn.Table.Indexes[st:ed]
                 // mpi.AllPrintf("st: %d  ed: %d\n", st, ed)
         }</span>
@@ -39417,7 +39417,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
         tst.Config(table.NewIndexView(ss.Pats))
         tst.Sequential = true
         if ss.Config.Run.MPI </span><span class="cov0" title="0">{
-                st, ed, _ := empi.AllocN(ss.Pats.Rows)
+                st, ed, _ := tensormpi.AllocN(ss.Pats.Rows)
                 tst.Table.Indexes = tst.Table.Indexes[st:ed]
         }</span>
         <span class="cov0" title="0">tst.Validate()
@@ -39439,7 +39439,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "RA25")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         inp := net.AddLayer2D("Input", 5, 5, axon.InputLayer)
         hid1 := net.AddLayer2D("Hidden1", ss.Config.Params.Hidden1Size.Y, ss.Config.Params.Hidden1Size.X, axon.SuperLayer)
@@ -39488,7 +39488,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         // ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -39499,10 +39499,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -39570,7 +39570,7 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">trainEpoch.OnEnd.Add("RandCheck", func() </span><span class="cov0" title="0">{
                 if ss.Config.Run.MPI </span><span class="cov0" title="0">{
-                        empi.RandCheck(ss.Comm) // prints error message
+                        tensormpi.RandCheck(ss.Comm) // prints error message
                 }</span>
         })
 
@@ -39660,7 +39660,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.Envs.ByMode(etime.Train).Init(0)
         ss.Envs.ByMode(etime.Test).Init(0)
         ctx.Reset()
@@ -39879,7 +39879,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -40156,6 +40156,7 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32/minmax"
@@ -40166,7 +40167,6 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/netparams"
@@ -40936,7 +40936,7 @@ func (ev *LEDEnv) Step() bool <span class="cov0" title="0">{
         if ev.Trial.Incr() </span><span class="cov0" title="0">{ // if true, hit max, reset to 0
                 ev.Epoch.Incr()
         }</span>
-        <span class="cov0" title="0">ev.DrawRndLED()
+        <span class="cov0" title="0">ev.DrawRandLED()
         ev.FilterImg()
         // debug only:
         // vfilter.RGBToGrey(ev.Draw.Image, &amp;ev.OrigImg, 0, false) // pad for filt, bot zero
@@ -41027,8 +41027,8 @@ func (ev *LEDEnv) OutErr(tsr *tensor.Float32, corLED int) (maxi int, err, err2 f
         <span class="cov0" title="0">return</span>
 }
 
-// DrawRndLED picks a new random LED and draws it
-func (ev *LEDEnv) DrawRndLED() <span class="cov0" title="0">{
+// DrawRandLED picks a new random LED and draws it
+func (ev *LEDEnv) DrawRandLED() <span class="cov0" title="0">{
         rng := 1 + ev.MaxLED - ev.MinLED
         led := ev.MinLED + rand.Intn(rng)
         ev.DrawLED(led)
@@ -41223,6 +41223,8 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -41237,9 +41239,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -41300,7 +41300,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -41310,8 +41310,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Net = &amp;axon.Network{}
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
         // ss.Context.SlowInterval = 100
 }</span>
@@ -41396,7 +41396,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "Objrec")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         v1 := net.AddLayer4D("V1", 10, 10, 5, 4, axon.InputLayer)
         v4 := net.AddLayer4D("V4", 5, 5, 10, 10, axon.SuperLayer) // 10x10 == 16x16 &gt; 7x7 (orig)
@@ -41408,8 +41408,8 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         full := paths.NewFull()
         _ = full
-        rndpath := paths.NewUnifRnd() // no advantage
-        rndpath.PCon = 0.5            // 0.2 &gt; .1
+        rndpath := paths.NewUniformRand() // no advantage
+        rndpath.PCon = 0.5                // 0.2 &gt; .1
         _ = rndpath
 
         pool1to1 := paths.NewPoolOneToOne()
@@ -41450,7 +41450,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         // ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -41461,10 +41461,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -41601,7 +41601,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.Envs.ByMode(etime.Train).Init(0)
         ss.Envs.ByMode(etime.Test).Init(0)
         ctx.Reset()
@@ -41934,7 +41934,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -42322,9 +42322,9 @@ package main
 import (
         "strconv"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/etime"
 )
 
@@ -42402,10 +42402,10 @@ type MotorSeqEnv struct {
         NUnits int `view:"-"`
 
         // random number generator for the env -- all random calls must use this
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 
         // named states: State, Target, PrevAction, Action
         States map[string]*tensor.Float32
@@ -42433,8 +42433,8 @@ func (ev *MotorSeqEnv) Defaults() <span class="cov0" title="0">{
 // Config configures the world
 func (ev *MotorSeqEnv) Config(mode etime.Modes, rndseed int64) <span class="cov0" title="0">{
         ev.Mode = mode
-        ev.RndSeed = rndseed
-        ev.Rand.NewRand(ev.RndSeed)
+        ev.RandSeed = rndseed
+        ev.Rand.NewRand(ev.RandSeed)
         ev.States = make(map[string]*tensor.Float32)
         ev.States["State"] = tensor.NewFloat32([]int{ev.NUnitsPer, ev.NActions}, "Y", "X")
         ev.States["Target"] = tensor.NewFloat32([]int{ev.NUnitsPer, ev.NActions}, "Y", "X")
@@ -42557,7 +42557,7 @@ func (ev *MotorSeqEnv) ComputeReward() <span class="cov0" title="0">{
         // fmt.Println("rew, ncor:", ev.NCorrect, ev.SeqLen)
         if ev.PartialCreditAt &gt; 0 </span><span class="cov0" title="0">{
                 prew := float32(ev.NCorrect) / float32(ev.SeqLen)
-                doRew := erand.BoolP32(prew, -1, &amp;ev.Rand)
+                doRew := randx.BoolP32(prew, &amp;ev.Rand)
                 if doRew </span><span class="cov0" title="0">{
                         if ev.PartialGraded </span><span class="cov0" title="0">{
                                 ev.Rew = prew
@@ -42612,10 +42612,10 @@ import (
         "fmt"
         "time"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/reflectx"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/params"
 )
@@ -42713,7 +42713,9 @@ import (
         "reflect"
         "strconv"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -42729,9 +42731,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -42793,7 +42793,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -42802,8 +42802,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         econfig.Config(&amp;ss.Config, "config.toml")
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
         ss.Context.ThetaCycles = int32(ss.Config.Run.ThetaCycles)
 }</span>
@@ -42882,7 +42882,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.InitName(net, "PCore")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         np := 1
         nuPer := ev.NUnitsPer
@@ -42898,9 +42898,9 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         _ = one2one
         full := paths.NewFull()
         _ = full
-        mtxRndPath := paths.NewUnifRnd()
-        mtxRndPath.PCon = 0.5
-        _ = mtxRndPath
+        mtxRandPath := paths.NewUniformRand()
+        mtxRandPath.PCon = 0.5
+        _ = mtxRandPath
 
         mtxGo, mtxNo, gpePr, gpeAk, stn, gpi, pf := net.AddDBG("", 1, nAct, nuY, nuX, nuY, nuX, space)
         _, _ = gpePr, gpeAk
@@ -42948,7 +42948,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         mtxNo.SetBuildConfig("ThalLay1Name", m1VM.Name())
 
         toMtx := full
-        // toMtx := mtxRndPath // works, but not as reliably
+        // toMtx := mtxRandPath // works, but not as reliably
         net.ConnectToDSMatrix(state, mtxGo, toMtx).AddClass("StateToMtx")
         net.ConnectToDSMatrix(state, mtxNo, toMtx).AddClass("StateToMtx")
         net.ConnectToDSMatrix(s1, mtxNo, toMtx).AddClass("S1ToMtx")
@@ -43022,7 +43022,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // note: critical -- must reset rewpred etc.
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -43033,10 +43033,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -43226,7 +43226,7 @@ func (ss *Sim) SoftMaxChoose2D(vt *tensor.Float32) int <span class="cov0" title=
         <span class="cov0" title="0">for i, p := range probs </span><span class="cov0" title="0">{
                 probs[i] = p / tot
         }</span>
-        <span class="cov0" title="0">chs := erand.PChoose32(probs, -1)
+        <span class="cov0" title="0">chs := randx.PChoose32(probs)
         return chs</span>
 }
 
@@ -43253,7 +43253,7 @@ func (ss *Sim) SoftMaxChoose4D(vt *tensor.Float32) int <span class="cov0" title=
                 probs[i] = p / tot
                 // fmt.Println(i, p, probs[i])
         }</span>
-        <span class="cov0" title="0">chs := erand.PChoose32(probs, -1)
+        <span class="cov0" title="0">chs := randx.PChoose32(probs)
         return chs</span>
 }
 
@@ -43314,7 +43314,7 @@ func (ss *Sim) ApplyAction(di int) <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
                 ss.Envs.ByModeDi(etime.Test, di).Init(0)
@@ -43587,7 +43587,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -43810,9 +43810,9 @@ package main
 import (
         "math/rand"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/popcode"
 )
@@ -43882,10 +43882,10 @@ type GoNoEnv struct {
         PopCode popcode.OneD
 
         // random number generator for the env -- all random calls must use this
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 
         // named states: ACCPos, ACCNeg
         States map[string]*tensor.Float32
@@ -43937,8 +43937,8 @@ func (ev *GoNoEnv) Defaults() <span class="cov0" title="0">{
 // Config configures the world
 func (ev *GoNoEnv) Config(mode etime.Modes, rndseed int64) <span class="cov0" title="0">{
         ev.Mode = mode
-        ev.RndSeed = rndseed
-        ev.Rand.NewRand(ev.RndSeed)
+        ev.RandSeed = rndseed
+        ev.Rand.NewRand(ev.RandSeed)
         ev.States = make(map[string]*tensor.Float32)
         ev.States["ACCPos"] = tensor.NewFloat32([]int{ev.NUnitsY, ev.NUnitsX}, "Y", "X")
         ev.States["ACCNeg"] = tensor.NewFloat32([]int{ev.NUnitsY, ev.NUnitsX}, "Y", "X")
@@ -44051,10 +44051,10 @@ import (
         "fmt"
         "time"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/reflectx"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/params"
 )
@@ -44148,7 +44148,9 @@ import (
         "reflect"
         "strconv"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -44162,9 +44164,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -44226,7 +44226,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -44235,8 +44235,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         econfig.Config(&amp;ss.Config, "config.toml")
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
         ss.Context.ThetaCycles = int32(ss.Config.Run.NCycles)
 }</span>
@@ -44311,7 +44311,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.InitName(net, "PCore")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         np := 1
         nuY := ev.NUnitsY
@@ -44321,9 +44321,9 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         one2one := paths.NewOneToOne()
         full := paths.NewFull()
         _ = full
-        mtxRndPath := paths.NewPoolUnifRnd()
-        mtxRndPath.PCon = 0.5
-        _ = mtxRndPath
+        mtxRandPath := paths.NewPoolUniformRand()
+        mtxRandPath.PCon = 0.5
+        _ = mtxRandPath
 
         mtxGo, mtxNo, gpePr, gpeAk, stn, gpi := net.AddVBG("", 1, np, nuY, nuX, nuY, nuX, space)
         _, _ = gpePr, gpeAk
@@ -44391,7 +44391,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // always do -- otherwise env params not reset after run
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -44402,10 +44402,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -44596,7 +44596,7 @@ func (ss *Sim) GatedAction() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
                 ss.Envs.ByModeDi(etime.Test, di).Init(0)
@@ -44853,7 +44853,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -45077,10 +45077,10 @@ import (
         "fmt"
         "time"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/reflectx"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/params"
 )
@@ -45174,6 +45174,8 @@ package main
 import (
         "os"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -45185,9 +45187,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -45249,7 +45249,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -45262,8 +45262,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
                 ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         }</span>
         <span class="cov0" title="0">ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()</span>
 }
 
@@ -45328,7 +45328,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.InitName(net, "PFCMaint")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         space := float32(2)
         full := paths.NewFull()
@@ -45385,7 +45385,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // always do -- otherwise env params not reset after run
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -45396,10 +45396,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -45513,7 +45513,7 @@ func (ss *Sim) ApplyRubicon(ctx *axon.Context, mode etime.Modes) <span class="co
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
                 ss.Envs.ByModeDi(etime.Test, di).Init(0)
@@ -45719,7 +45719,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -45804,10 +45804,10 @@ func (ss *Sim) RunNoGUI() <span class="cov0" title="0">{
 package main
 
 import (
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/tensor/table"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/patgen"
 )
@@ -45846,10 +45846,10 @@ type PFCMaintEnv struct {
         Pats table.Table
 
         // random number generator for the env -- all random calls must use this
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 
         // named states: ACCPos, ACCNeg
         States map[string]*tensor.Float32
@@ -45874,8 +45874,8 @@ func (ev *PFCMaintEnv) Defaults() <span class="cov0" title="0">{
 // Config configures the world
 func (ev *PFCMaintEnv) Config(mode etime.Modes, rndseed int64) <span class="cov0" title="0">{
         ev.Mode = mode
-        ev.RndSeed = rndseed
-        ev.Rand.NewRand(ev.RndSeed)
+        ev.RandSeed = rndseed
+        ev.Rand.NewRand(ev.RandSeed)
         ev.States = make(map[string]*tensor.Float32)
         ev.States["Item"] = tensor.NewFloat32([]int{ev.NUnitsY, ev.NUnitsX}, "Y", "X")
         ev.States["Time"] = tensor.NewFloat32([]int{ev.NUnitsY, ev.NTrials}, "Y", "Time")
@@ -46831,8 +46831,8 @@ package cond
 import (
         "math/rand"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/math32"
-        "github.com/emer/emergent/v2/erand"
 )
 
 // Valence
@@ -46982,7 +46982,7 @@ func SequenceReps(condNm string) []*Sequence <span class="cov0" title="0">{
                         trlNm := seq.Name + "_" + seq.Valence.String()
                         usOn := false
                         if !useIsOnList </span><span class="cov0" title="0">{
-                                usOn = erand.BoolP32(seq.USProb, -1)
+                                usOn = randx.BoolP32(seq.USProb)
                         }</span> else<span class="cov0" title="0"> {
                                 usOn = usIsOn[ri]
                         }</span>
@@ -47144,6 +47144,7 @@ import (
         "strconv"
 
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32/minmax"
@@ -47151,7 +47152,6 @@ import (
         "cogentcore.org/core/tensor/table"
         "cogentcore.org/core/views"
         "github.com/emer/axon/v2/axon"
-        "github.com/emer/emergent/v2/erand"
 )
 
 func DriveEffortGUI() <span class="cov0" title="0">{
@@ -47195,7 +47195,7 @@ type DrEffPlot struct {
         TimePlot *plotview.PlotView `view:"-"`
 
         // random number generator
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 }
 
 // Config configures all the elements using the standard functions
@@ -47399,6 +47399,8 @@ import (
         "reflect"
         "strings"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
@@ -47415,9 +47417,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -47477,7 +47477,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -47486,8 +47486,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         econfig.Config(&amp;ss.Config, "config.toml")
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
         ss.Context.ThetaCycles = int32(ss.Config.Run.ThetaCycles)
 }</span>
@@ -47556,7 +47556,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "Rubicon")
         net.SetMaxData(ctx, 1)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         ev := ss.Envs.ByMode(etime.Train).(*cond.CondEnv)
         ny := ev.NYReps
@@ -47658,7 +47658,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         // ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -47669,10 +47669,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -47843,7 +47843,7 @@ func (ss *Sim) SaveCondWeights() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.InitEnvRun()
         ctx.Reset()
         ctx.Mode = etime.Train
@@ -48161,7 +48161,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "Plot Drive &amp; Effort",
@@ -48257,9 +48257,12 @@ import (
         "log"
         "os"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
+        "cogentcore.org/core/math32/vecint"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/tensor/table"
         "github.com/emer/axon/v2/axon"
@@ -48267,12 +48270,9 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
-        "github.com/emer/emergent/v2/evec"
         "github.com/emer/emergent/v2/looper"
         "github.com/emer/emergent/v2/netview"
         "github.com/emer/emergent/v2/patgen"
@@ -48299,10 +48299,10 @@ type ParamConfig struct {
         Network map[string]any
 
         // size of hidden layer -- can use emer.LaySize for 4D layers
-        Hidden1Size evec.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
+        Hidden1Size vecint.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
 
         // size of hidden layer -- can use emer.LaySize for 4D layers
-        Hidden2Size evec.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
+        Hidden2Size vecint.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
 
         // Extra Param Sheet name(s) to use (space separated if multiple) -- must be valid name as listed in compiled-in params or loaded params
         Sheet string
@@ -48450,7 +48450,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -48460,8 +48460,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
         ss.Pats = &amp;table.Table{}
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -48523,7 +48523,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "RA25")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         inp := net.AddLayer2D("Input", 5, 5, axon.InputLayer)
         hid1 := net.AddLayer2D("Hidden1", ss.Config.Params.Hidden1Size.Y, ss.Config.Params.Hidden1Size.X, axon.SuperLayer)
@@ -48572,7 +48572,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         // ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -48583,10 +48583,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -48723,7 +48723,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.Envs.ByMode(etime.Train).Init(0)
         ss.Envs.ByMode(etime.Test).Init(0)
         ctx.Reset()
@@ -48939,7 +48939,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -49024,7 +49024,7 @@ func (ss *Sim) RunNoGUI() <span class="cov0" title="0">{
 
 package main
 
-import "github.com/emer/emergent/v2/evec"
+import "cogentcore.org/core/math32/vecint"
 
 // ParamConfig has config parameters related to sim params
 type ParamConfig struct {
@@ -49033,10 +49033,10 @@ type ParamConfig struct {
         Network map[string]any
 
         // size of hidden layer -- can use emer.LaySize for 4D layers
-        Hidden1Size evec.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
+        Hidden1Size vecint.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
 
         // size of hidden layer -- can use emer.LaySize for 4D layers
-        Hidden2Size evec.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
+        Hidden2Size vecint.Vector2i `default:"{'X':10,'Y':10}" nest:"+"`
 
         // Extra Param Sheet name(s) to use (space separated if multiple) -- must be valid name as listed in compiled-in params or loaded params
         Sheet string
@@ -49161,6 +49161,8 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -49173,9 +49175,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -49238,7 +49238,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -49248,8 +49248,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
         ss.Pats = &amp;table.Table{}
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -49311,7 +49311,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "RA25x")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         inp := net.AddLayer2D("Input", 5, 5, axon.InputLayer)
         hid1 := net.AddLayer2D("Hidden1", ss.Config.Params.Hidden1Size.Y, ss.Config.Params.Hidden1Size.X, axon.SuperLayer)
@@ -49360,7 +49360,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         // ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -49371,10 +49371,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -49513,7 +49513,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.Envs.ByMode(etime.Train).Init(0)
         ss.Envs.ByMode(etime.Test).Init(0)
         ctx.Reset()
@@ -49807,7 +49807,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -49896,9 +49896,9 @@ import (
         "fmt"
         "math/rand"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
 )
 
 // OnOff represents stimulus On / Off timing
@@ -49941,7 +49941,7 @@ func (oo *OnOff) TrialUpdate() <span class="cov0" title="0">{
         if !oo.Act </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">oo.CurAct = erand.BoolP32(oo.P, -1)
+        <span class="cov0" title="0">oo.CurAct = randx.BoolP32(oo.P)
         oo.CurOn = oo.On - oo.OnVar + 2*rand.Intn(oo.OnVar+1)
         oo.CurOff = oo.Off - oo.OffVar + 2*rand.Intn(oo.OffVar+1)</span>
 }
@@ -50275,6 +50275,8 @@ package main
 import (
         "os"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "github.com/emer/axon/v2/axon"
@@ -50282,9 +50284,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -50345,7 +50345,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -50359,8 +50359,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
                 ss.Params.ExtraSheets = "TD"
         }</span>
         <span class="cov0" title="0">ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()</span>
 }
 
@@ -50408,7 +50408,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ctx := &amp;ss.Context
         net.InitName(net, "RLCond")
         net.SetMaxData(ctx, 1)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         space := float32(4)
         full := paths.NewFull()
@@ -50456,7 +50456,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // re-config env just in case a different set of patterns was
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -50467,10 +50467,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -50550,7 +50550,7 @@ func (ss *Sim) ApplyInputs() <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         ss.Envs.ByMode(etime.Train).Init(0)
         ctx.Reset()
         ctx.Mode = etime.Train
@@ -50915,10 +50915,10 @@ import (
         "fmt"
         "time"
 
+        "cogentcore.org/core/base/mpi"
         "cogentcore.org/core/base/reflectx"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/params"
 )
@@ -51015,6 +51015,8 @@ import (
         "os"
         "reflect"
 
+        "cogentcore.org/core/base/mpi"
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -51029,9 +51031,7 @@ import (
         "github.com/emer/emergent/v2/egui"
         "github.com/emer/emergent/v2/elog"
         "github.com/emer/emergent/v2/emer"
-        "github.com/emer/emergent/v2/empi/mpi"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/estats"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/looper"
@@ -51093,7 +51093,7 @@ type Sim struct {
         GUI egui.GUI `view:"-"`
 
         // a list of random seeds to use for each run
-        RndSeeds erand.Seeds `view:"-"`
+        RandSeeds randx.Seeds `view:"-"`
 }
 
 // New creates new blank elements and initializes defaults
@@ -51102,8 +51102,8 @@ func (ss *Sim) New() <span class="cov0" title="0">{
         econfig.Config(&amp;ss.Config, "config.toml")
         ss.Params.Config(ParamSets, ss.Config.Params.Sheet, ss.Config.Params.Tag, ss.Net)
         ss.Stats.Init()
-        ss.RndSeeds.Init(100) // max 100 runs
-        ss.InitRndSeed(0)
+        ss.RandSeeds.Init(100) // max 100 runs
+        ss.InitRandSeed(0)
         ss.Context.Defaults()
 }</span>
 
@@ -51189,14 +51189,14 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.InitName(net, "VSPatch")
         net.SetMaxData(ctx, ss.Config.Run.NData)
-        net.SetRndSeed(ss.RndSeeds[0]) // init new separate random seed, using run = 0
+        net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         space := float32(2)
         full := paths.NewFull()
 
-        // mtxRndPath := paths.NewPoolUnifRnd()
-        // mtxRndPath.PCon = 0.5
-        // _ = mtxRndPath
+        // mtxRandPath := paths.NewPoolUniformRand()
+        // mtxRandPath.PCon = 0.5
+        // _ = mtxRandPath
 
         in := net.AddLayer2D("State", ev.NUnitsY, ev.NUnitsX, axon.InputLayer)
         vSpatchD1, vSpatchD2 := net.AddVSPatchLayers("", 1, 6, 6, space)
@@ -51227,7 +51227,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
                 ss.Stats.SetString("RunName", ss.Params.RunName(0)) // in case user interactively changes tag
         }</span>
         <span class="cov0" title="0">ss.Loops.ResetCounters()
-        ss.InitRndSeed(0)
+        ss.InitRandSeed(0)
         ss.ConfigEnv() // always do -- otherwise env params not reset after run
         // selected or patterns have been modified etc
         ss.GUI.StopNow = false
@@ -51238,10 +51238,10 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
         ss.ViewUpdate.RecordSyns()</span>
 }
 
-// InitRndSeed initializes the random seed based on current training run number
-func (ss *Sim) InitRndSeed(run int) <span class="cov0" title="0">{
-        ss.RndSeeds.Set(run)
-        ss.RndSeeds.Set(run, &amp;ss.Net.Rand)
+// InitRandSeed initializes the random seed based on current training run number
+func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
+        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
 }</span>
 
 // ConfigLoops configures the control loops: Training, Testing
@@ -51383,7 +51383,7 @@ func (ss *Sim) ApplyRew(di uint32, rew float32) <span class="cov0" title="0">{
 // for the new run value
 func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx := &amp;ss.Context
-        ss.InitRndSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
+        ss.InitRandSeed(ss.Loops.GetLoop(etime.Train, etime.Run).Counter.Cur)
         for di := 0; di &lt; int(ctx.NetIndexes.NData); di++ </span><span class="cov0" title="0">{
                 ss.Envs.ByModeDi(etime.Train, di).Init(0)
                 ss.Envs.ByModeDi(etime.Test, di).Init(0)
@@ -51701,7 +51701,7 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
                         Tooltip: "Generate a new initial random seed to get different results.  By default, Init re-establishes the same initial seed every time.",
                         Active:  egui.ActiveAlways,
                         Func: func() </span><span class="cov0" title="0">{
-                                ss.RndSeeds.NewSeeds()
+                                ss.RandSeeds.NewSeeds()
                         }</span>,
                 })
                 <span class="cov0" title="0">ss.GUI.AddToolbarItem(tb, egui.ToolbarItem{Label: "README",
@@ -51788,12 +51788,12 @@ package main
 import (
         "fmt"
 
+        "cogentcore.org/core/base/randx"
         "cogentcore.org/core/tensor"
         "cogentcore.org/core/tensor/stats/metric"
         "cogentcore.org/core/tensor/stats/simat"
         "cogentcore.org/core/tensor/table"
         "github.com/emer/emergent/v2/env"
-        "github.com/emer/emergent/v2/erand"
         "github.com/emer/emergent/v2/etime"
         "github.com/emer/emergent/v2/patgen"
 )
@@ -51850,10 +51850,10 @@ type VSPatchEnv struct {
         PatSimMat simat.SimMat
 
         // random number generator for the env -- all random calls must use this
-        Rand erand.SysRand `view:"-"`
+        Rand randx.SysRand `view:"-"`
 
         // random seed
-        RndSeed int64 `edit:"-"`
+        RandSeed int64 `edit:"-"`
 
         // named states: ACCPos, ACCNeg
         States map[string]*tensor.Float32
@@ -51904,8 +51904,8 @@ func (ev *VSPatchEnv) SetCondValuesPermute(ord []int) <span class="cov0" title="
 // Config configures the world
 func (ev *VSPatchEnv) Config(mode etime.Modes, rndseed int64) <span class="cov0" title="0">{
         ev.Mode = mode
-        ev.RndSeed = rndseed
-        ev.Rand.NewRand(ev.RndSeed)
+        ev.RandSeed = rndseed
+        ev.Rand.NewRand(ev.RandSeed)
         ev.States = make(map[string]*tensor.Float32)
         ev.States["State"] = tensor.NewFloat32([]int{ev.NUnitsY, ev.NUnitsX}, "Y", "X")
         ev.CondValues = make([]float32, ev.NConds)
@@ -51984,7 +51984,7 @@ func (ev *VSPatchEnv) Step() bool <span class="cov0" title="0">{
         ev.CondRew = rv
         if ev.Trial.Cur == ev.NTrials-1 </span><span class="cov0" title="0">{
                 if ev.Probs </span><span class="cov0" title="0">{
-                        if erand.BoolP32(rv, -1, &amp;ev.Rand) </span><span class="cov0" title="0">{
+                        if randx.BoolP32(rv, &amp;ev.Rand) </span><span class="cov0" title="0">{
                                 ev.Rew = 1
                         }</span> else<span class="cov0" title="0"> {
                                 ev.Rew = 0.001
