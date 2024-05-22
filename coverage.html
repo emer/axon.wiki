@@ -22518,7 +22518,7 @@ import (
         "sort"
         "sync"
 
-        "cogentcore.org/core/base/atomctr"
+        "cogentcore.org/core/base/atomiccounter"
         "cogentcore.org/core/base/timer"
 )
 
@@ -22533,7 +22533,7 @@ func ParallelChunkRun(fun func(st, ed int), total int, nThreads int) <span class
         }</span>
         <span class="cov0" title="0">chm1 := chunk - 1
         wait := sync.WaitGroup{}
-        var cur atomctr.Ctr
+        var cur atomiccounter.Counter
         cur.Set(-1)
         for ti := 0; ti &lt; nThreads; ti++ </span><span class="cov0" title="0">{
                 wait.Add(1)
@@ -33010,7 +33010,7 @@ func (ev *MoveEnv) Config(unper int) <span class="cov0" title="0">{
 }
 
 func (ev *MoveEnv) Validate() error <span class="cov0" title="0">{
-        if ev.Size.IsNil() </span><span class="cov0" title="0">{
+        if ev.Size == (vecint.Vector2i{}) </span><span class="cov0" title="0">{
                 return fmt.Errorf("MoveEnv: %v has size == 0 -- need to Config", ev.Nm)
         }</span>
         <span class="cov0" title="0">return nil</span>
@@ -33077,7 +33077,7 @@ func NormVecLine(v math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
 // such that the largest value is 1.
 func NextVecPoint(cp, v math32.Vector2) (math32.Vector2, vecint.Vector2i) <span class="cov0" title="0">{
         n := cp.Add(v)
-        g := vecint.NewVector2iFromVector2Round(n)
+        g := vecint.Vector2iFromVector2Round(n)
         return n, g
 }</span>
 
