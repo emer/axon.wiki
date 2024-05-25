@@ -29499,7 +29499,11 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
         // Can be called multiple times -- don't re-create
         newEnv := (len(ss.Envs) == 0)
 
-        for di := 0; di &lt; ss.Config.Run.NData; di++ </span><span class="cov0" title="0">{
+        if ss.Config.Env.Config != "" </span><span class="cov0" title="0">{
+                fmt.Println("Env Config:", ss.Config.Env.Config)
+        }</span>
+
+        <span class="cov0" title="0">for di := 0; di &lt; ss.Config.Run.NData; di++ </span><span class="cov0" title="0">{
                 var trn *armaze.Env
                 if newEnv </span><span class="cov0" title="0">{
                         trn = &amp;armaze.Env{}
