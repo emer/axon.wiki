@@ -29409,6 +29409,11 @@ func main() <span class="cov0" title="0">{
         }</span>
 }
 
+var (
+        CSAggStats = []string{"PVposEst", "PVnegEst", "PVposVar", "PVnegVar", "GateVMtxGo", "GateVMtxNo", "GateVMtxGoNo", "GateBLAposAcq", "GateBLAposExt", "GateBLAposAcqExt"}
+        USAggStats = []string{"Rew_R", "DA_R", "RewPred_R", "VtaDA"}
+)
+
 // see params.go for network params, config.go for Config
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -30222,25 +30227,35 @@ func (ss *Sim) GatedStats(di int) <span class="cov0" title="0">{
         ss.Stats.SetFloat32("AChShould", nan)
         ss.Stats.SetFloat32("AChShouldnt", nan)
         ss.Stats.SetFloat32("BadCSGate", nan)
+        ss.Stats.SetFloat32("BadUSGate", nan)
         ss.Stats.SetFloat32("GateVMtxGo", nan)
         ss.Stats.SetFloat32("GateVMtxNo", nan)
         ss.Stats.SetFloat32("GateVMtxGoNo", nan)
-        ss.Stats.SetFloat32("GateBLApos", nan)
+        ss.Stats.SetFloat32("GateBLAposAcq", nan)
+        ss.Stats.SetFloat32("GateBLAposExt", nan)
+        ss.Stats.SetFloat32("GateBLAposAcqExt", nan)
         hasPos := rp.HasPosUS(ctx, diu)
-        if justGated &amp;&amp; !hasPos </span><span class="cov0" title="0">{
-                ss.Stats.SetFloat32("BadCSGate", num.FromBool[float32](!ev.ArmIsBest(ev.Arm)))
-                vsgo := net.AxonLayerByName("VMtxGo")
-                vsno := net.AxonLayerByName("VMtxNo")
-                goact := ss.MaxPoolSpkMax(vsgo, diu)
-                noact := ss.MaxPoolSpkMax(vsno, diu)
-                ss.Stats.SetFloat32("GateVMtxGo", goact)
-                ss.Stats.SetFloat32("GateVMtxNo", noact)
-                ss.Stats.SetFloat32("GateVMtxGoNo", goact-noact)
-                bla := net.AxonLayerByName("BLAposAcqD1")
-                blact := ss.MaxPoolSpkMax(bla, diu)
-                ss.Stats.SetFloat32("GateBLApos", blact)
-
-        }</span>
+        if justGated </span><span class="cov0" title="0">{
+                if hasPos </span><span class="cov0" title="0">{
+                        ss.Stats.SetFloat32("BadUSGate", num.FromBool[float32](!ev.ArmIsBest(ev.Arm)))
+                }</span> else<span class="cov0" title="0"> {
+                        ss.Stats.SetFloat32("BadCSGate", num.FromBool[float32](!ev.ArmIsBest(ev.Arm)))
+                        vsgo := net.AxonLayerByName("VMtxGo")
+                        vsno := net.AxonLayerByName("VMtxNo")
+                        goact := ss.MaxPoolSpkMax(vsgo, diu)
+                        noact := ss.MaxPoolSpkMax(vsno, diu)
+                        ss.Stats.SetFloat32("GateVMtxGo", goact)
+                        ss.Stats.SetFloat32("GateVMtxNo", noact)
+                        ss.Stats.SetFloat32("GateVMtxGoNo", goact-noact)
+                        bla := net.AxonLayerByName("BLAposAcqD1")
+                        ble := net.AxonLayerByName("BLAposExtD2")
+                        blaact := ss.MaxPoolSpkMax(bla, diu)
+                        bleact := ss.MaxPoolSpkMax(ble, diu)
+                        ss.Stats.SetFloat32("GateBLAposAcq", blaact)
+                        ss.Stats.SetFloat32("GateBLAposExt", bleact)
+                        ss.Stats.SetFloat32("GateBLAposAcqExt", blaact-bleact)
+                }</span>
+        }
         <span class="cov0" title="0">if ev.ShouldGate </span><span class="cov0" title="0">{
                 if hasPos </span><span class="cov0" title="0">{
                         ss.Stats.SetFloat32("GateUS", justGatedF)
@@ -30384,8 +30399,11 @@ func (ss *Sim) ConfigLogItems() <span class="cov0" title="0">{
         ss.Logs.AddStatAggItem("GateVMtxGo", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("GateVMtxNo", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("GateVMtxGoNo", etime.Run, etime.Epoch, etime.Trial)
-        ss.Logs.AddStatAggItem("GateBLApos", etime.Run, etime.Epoch, etime.Trial)
+        ss.Logs.AddStatAggItem("GateBLAposAcq", etime.Run, etime.Epoch, etime.Trial)
+        ss.Logs.AddStatAggItem("GateBLAposExt", etime.Run, etime.Epoch, etime.Trial)
+        ss.Logs.AddStatAggItem("GateBLAposAcqExt", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("BadCSGate", etime.Run, etime.Epoch, etime.Trial)
+        ss.Logs.AddStatAggItem("BadUSGate", etime.Run, etime.Epoch, etime.Trial)
 
         // Add a special debug message -- use of etime.Debug triggers
         // inclusion
@@ -30394,8 +30412,9 @@ func (ss *Sim) ConfigLogItems() <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">stNm := []string{"Good", "Bad"}
+        allst := append(CSAggStats, USAggStats...)
         for wrong := 0; wrong &lt; 2; wrong++ </span><span class="cov0" title="0">{
-                for _, st := range ss.Config.Log.AggStats </span><span class="cov0" title="0">{
+                for _, st := range allst </span><span class="cov0" title="0">{
                         itmName := fmt.Sprintf("%s_%s", stNm[wrong], st)
                         ss.Logs.AddItem(&amp;elog.Item{
                                 Name: itmName,
@@ -30457,11 +30476,11 @@ func (ss *Sim) ConfigLogItems() <span class="cov0" title="0">{
         }</span>
 }
 
-// EpochBadStats aggregates stats separately for BadCSGate = 0 vs. 1
+// EpochCSBadStats aggregates stats separately for BadCSGate = 0 vs. 1
 // i.e., for trials when it selects the "wrong" option (not the best) = (Bad)
 // vs. when it does select the best option (Good)
-func (ss *Sim) EpochBadStats() <span class="cov0" title="0">{
-        lgnm := "EpochBadStats"
+func (ss *Sim) EpochCSBadStats() <span class="cov0" title="0">{
+        lgnm := "EpochCSBadStats"
 
         ix := ss.Logs.IndexView(etime.Train, etime.Trial)
         ix.Filter(func(et *table.Table, row int) bool </span><span class="cov0" title="0">{
@@ -30477,12 +30496,56 @@ func (ss *Sim) EpochBadStats() <span class="cov0" title="0">{
         }
         <span class="cov0" title="0">dt := spl.AggsToTable(table.ColumnNameOnly)
         ix.Sequential() // return to full table for subsequent use
+
+        dt.SetMetaData("PVposEst:On", "+")
+        dt.SetMetaData("PVnegEst:On", "+")
+        dt.SetMetaData("GateVMtxGoNo:On", "+")
+        dt.SetMetaData("GateBLAposAcqExt:On", "+")
+        // dt.SetMetaData("XAxisRot", "45")
+        dt.SetMetaData("Type", "Bar")
+        ss.Logs.MiscTables[lgnm] = dt
+
+        // grab selected stats at CS for higher level aggregation,
+        nrows := dt.Rows
+        stNm := []string{"Good", "Bad"}
+        for ri := 0; ri &lt; nrows; ri++ </span><span class="cov0" title="0">{
+                wrong := dt.Float("BadCSGate", ri)
+                for _, st := range CSAggStats </span><span class="cov0" title="0">{
+                        ss.Stats.SetFloat(fmt.Sprintf("%s_%s", stNm[int(wrong)], st), dt.Float(st, ri))
+                }</span>
+        }
+        <span class="cov0" title="0">if ss.Config.GUI </span><span class="cov0" title="0">{
+                plt := ss.GUI.Plots[etime.ScopeKey(lgnm)]
+                plt.SetTable(dt)
+                plt.GoUpdatePlot()
+        }</span>
+}
+
+// EpochUSBadStats aggregates stats separately for BadUSGate = 0 vs. 1
+// i.e., for trials when it selects the "wrong" option (not the best) = (Bad)
+// vs. when it does select the best option (Good)
+func (ss *Sim) EpochUSBadStats() <span class="cov0" title="0">{
+        lgnm := "EpochUSBadStats"
+
+        ix := ss.Logs.IndexView(etime.Train, etime.Trial)
+        ix.Filter(func(et *table.Table, row int) bool </span><span class="cov0" title="0">{
+                return !math.IsNaN(et.Float("BadUSGate", row)) // &amp;&amp; (et.StringValue("ActAction", row) == "Consume")
+        }</span>)
+        <span class="cov0" title="0">spl := split.GroupBy(ix, []string{"BadUSGate"})
+        for _, ts := range ix.Table.ColumnNames </span><span class="cov0" title="0">{
+                col := ix.Table.ColumnByName(ts)
+                if col.DataType() == reflect.String || ts == "BadUSGate" </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">split.AggColumn(spl, ts, stats.Mean)</span>
+        }
+        <span class="cov0" title="0">dt := spl.AggsToTable(table.ColumnNameOnly)
+        ix.Sequential() // return to full table for subsequent use
+
         dt.SetMetaData("Rew_R:On", "+")
         dt.SetMetaData("DA_R:On", "+")
         dt.SetMetaData("RewPred_R:On", "+")
         dt.SetMetaData("VtaDA:On", "+")
-        dt.SetMetaData("PVposEst:On", "+")
-        dt.SetMetaData("PVnegEst:On", "+")
         dt.SetMetaData("DA_R:FixMin", "+")
         dt.SetMetaData("DA_R:Min", "-1")
         dt.SetMetaData("DA_R:FixMax", "-")
@@ -30492,21 +30555,20 @@ func (ss *Sim) EpochBadStats() <span class="cov0" title="0">{
         ss.Logs.MiscTables[lgnm] = dt
 
         // grab selected stats at CS and US for higher level aggregation,
+
         nrows := dt.Rows
         stNm := []string{"Good", "Bad"}
         for ri := 0; ri &lt; nrows; ri++ </span><span class="cov0" title="0">{
-                wrong := dt.Float("BadCSGate", ri)
-                for _, st := range ss.Config.Log.AggStats </span><span class="cov0" title="0">{
+                wrong := dt.Float("BadUSGate", ri)
+                for _, st := range USAggStats </span><span class="cov0" title="0">{
                         ss.Stats.SetFloat(fmt.Sprintf("%s_%s", stNm[int(wrong)], st), dt.Float(st, ri))
                 }</span>
         }
-
         <span class="cov0" title="0">if ss.Config.GUI </span><span class="cov0" title="0">{
                 plt := ss.GUI.Plots[etime.ScopeKey(lgnm)]
                 plt.SetTable(dt)
                 plt.GoUpdatePlot()
         }</span>
-
 }
 
 // Log is the main logging function, handles special things for different scopes
@@ -30562,7 +30624,8 @@ func (ss *Sim) Log(mode etime.Modes, time etime.Times) <span class="cov0" title=
                 }
         case mode == etime.Train &amp;&amp; time == etime.Epoch:<span class="cov0" title="0">
                 axon.LayerActsLogAvg(ss.Net, &amp;ss.Logs, &amp;ss.GUI, true) // reset recs
-                ss.EpochBadStats()</span>
+                ss.EpochCSBadStats()
+                ss.EpochUSBadStats()</span>
         }
 
         <span class="cov0" title="0">ss.Logs.LogRow(mode, time, row)</span> // also logs to file, etc
@@ -30629,12 +30692,20 @@ func (ss *Sim) ConfigGUI() <span class="cov0" title="0">{
 
         axon.LayerActsLogConfigGUI(&amp;ss.Logs, &amp;ss.GUI)
 
-        lgnm := "EpochBadStats"
+        lgnm := "EpochCSBadStats"
         dt := ss.Logs.MiscTable(lgnm)
         plt := plotview.NewSubPlot(ss.GUI.Tabs.NewTab(lgnm + " Plot"))
         ss.GUI.Plots[etime.ScopeKey(lgnm)] = plt
         plt.Params.Title = lgnm
         plt.Params.XAxisColumn = "BadCSGate"
+        plt.SetTable(dt)
+
+        lgnm = "EpochUSBadStats"
+        dt = ss.Logs.MiscTable(lgnm)
+        plt = plotview.NewSubPlot(ss.GUI.Tabs.NewTab(lgnm + " Plot"))
+        ss.GUI.Plots[etime.ScopeKey(lgnm)] = plt
+        plt.Params.Title = lgnm
+        plt.Params.XAxisColumn = "BadUSGate"
         plt.SetTable(dt)
 
         ss.GUI.Body.AddAppBar(func(tb *core.Toolbar) </span><span class="cov0" title="0">{
@@ -30872,9 +30943,6 @@ type RunConfig struct {
 
 // LogConfig has config parameters related to logging data
 type LogConfig struct {
-
-        // stats to aggregate separately for good and bad choices
-        AggStats []string `default:"['Rew_R', 'DA_R', 'RewPred_R', 'VtaDA', 'PVposEst', 'PVnegEst', 'PVposVar', 'PVnegVar', 'GateVMtxGo', 'GateVMtxNo', 'GateVMtxGoNo', 'GateBLApos']"`
 
         // if true, save final weights after each run
         SaveWts bool
