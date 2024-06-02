@@ -29246,15 +29246,18 @@ func (ev *Env) ConfigGroupGoodBad() <span class="cov0" title="0">{
 
         ai := 0
         for gi := 0; gi &lt; 2; gi++ </span><span class="cov0" title="0">{
-                length := cfg.LengthRange.Min
-                eff := cfg.EffortRange.Min
-                mag := cfg.USMagRange.Max
-                prob := cfg.USProbRange.Max
-                if gi == 1 </span><span class="cov0" title="0">{
+                var eff, mag, prob float32
+                var length int
+                if gi == 1 </span><span class="cov0" title="0">{ // note: this is critical: if bad is at 0, it can randomly get stuck
                         length = cfg.LengthRange.Max
                         eff = cfg.EffortRange.Max
                         mag = cfg.USMagRange.Min
                         prob = cfg.USProbRange.Min
+                }</span> else<span class="cov0" title="0"> { // good case
+                        length = cfg.LengthRange.Min
+                        eff = cfg.EffortRange.Min
+                        mag = cfg.USMagRange.Max
+                        prob = cfg.USProbRange.Max
                 }</span>
 
                 <span class="cov0" title="0">for ui := 0; ui &lt; cfg.NUSs; ui++ </span><span class="cov0" title="0">{
@@ -30045,6 +30048,7 @@ func (ss *Sim) InitStats() <span class="cov0" title="0">{
         ss.Stats.SetInt("Di", 0)
         ss.Stats.SetFloat("PctCortex", 0)
         ss.Stats.SetFloat("Pos", 0)
+        ss.Stats.SetFloat("Arm", 0)
         ss.Stats.SetFloat("Dist", 0)
         ss.Stats.SetFloat("Drive", 0)
         ss.Stats.SetFloat("CS", 0)
@@ -30100,9 +30104,9 @@ func (ss *Sim) StatCounters(di int) <span class="cov0" title="0">{
         ss.Stats.SetInt("Di", di)
         ss.Stats.SetInt("Cycle", int(ctx.Cycle))
         ss.Stats.SetFloat32("PctCortex", ss.Config.Env.PctCortex)
+        ss.Stats.SetFloat32("Arm", float32(ev.Arm))
         ss.Stats.SetFloat32("Pos", float32(ev.Pos))
         ss.Stats.SetFloat32("Dist", float32(ev.Dist))
-        ss.Stats.SetFloat32("Arm", float32(ev.Arm))
         // ss.Stats.SetFloat32("Drive", float32(ev.Drive))
         ss.Stats.SetFloat32("CS", float32(ev.CurCS()))
         ss.Stats.SetFloat32("US", float32(ev.USConsumed))
@@ -30235,11 +30239,13 @@ func (ss *Sim) GatedStats(di int) <span class="cov0" title="0">{
         ss.Stats.SetFloat32("GateBLAposExt", nan)
         ss.Stats.SetFloat32("GateBLAposAcqExt", nan)
         hasPos := rp.HasPosUS(ctx, diu)
+        armIsBest := ev.ArmIsBest(ev.Arm)
+        armIsBad := num.FromBool[float32](!armIsBest)
         if justGated </span><span class="cov0" title="0">{
                 if hasPos </span><span class="cov0" title="0">{
-                        ss.Stats.SetFloat32("BadUSGate", num.FromBool[float32](!ev.ArmIsBest(ev.Arm)))
+                        ss.Stats.SetFloat32("BadUSGate", armIsBad)
                 }</span> else<span class="cov0" title="0"> {
-                        ss.Stats.SetFloat32("BadCSGate", num.FromBool[float32](!ev.ArmIsBest(ev.Arm)))
+                        ss.Stats.SetFloat32("BadCSGate", armIsBad)
                         vsgo := net.AxonLayerByName("VMtxGo")
                         vsno := net.AxonLayerByName("VMtxNo")
                         goact := ss.MaxPoolSpkMax(vsgo, diu)
@@ -30346,7 +30352,7 @@ func (ss *Sim) ConfigLogs() <span class="cov0" title="0">{
         ss.Logs.AddStatStringItem(etime.AllModes, etime.AllTimes, "RunName")
         // ss.Logs.AddStatStringItem(etime.AllModes, etime.Trial, "TrialName")
         ss.Logs.AddStatFloatNoAggItem(etime.AllModes, etime.AllTimes, "PctCortex")
-        ss.Logs.AddStatFloatNoAggItem(etime.AllModes, etime.Trial, "Drive", "CS", "Pos", "Dist", "US")
+        ss.Logs.AddStatFloatNoAggItem(etime.AllModes, etime.Trial, "Drive", "CS", "Arm", "Pos", "Dist", "US")
         ss.Logs.AddStatStringItem(etime.AllModes, etime.Trial, "NetAction", "Instinct", "ActAction", "TraceState")
 
         ss.Logs.AddPerTrlMSec("PerTrlMSec", etime.Run, etime.Epoch, etime.Trial)
