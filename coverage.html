@@ -28990,6 +28990,18 @@ func (ev *Env) ArmIsBest(armIdx int) bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return ev.Drives[arm.US] &gt; ev.Config.Params.ActiveDriveThr</span>
 }
 
+func (ev *Env) MaxDrive() int <span class="cov0" title="0">{
+        mx := float32(0)
+        mi := 0
+        for i, d := range ev.Drives </span><span class="cov0" title="0">{
+                if d &gt; mx </span><span class="cov0" title="0">{
+                        mx = d
+                        mi = i
+                }</span>
+        }
+        <span class="cov0" title="0">return mi</span>
+}
+
 // ArmIsNegative returns true if the given arm has a negative outcome
 func (ev *Env) ArmIsNegative(armIdx int) bool <span class="cov0" title="0">{
         arm := ev.Config.Arms[armIdx]
@@ -30107,7 +30119,7 @@ func (ss *Sim) StatCounters(di int) <span class="cov0" title="0">{
         ss.Stats.SetFloat32("Arm", float32(ev.Arm))
         ss.Stats.SetFloat32("Pos", float32(ev.Pos))
         ss.Stats.SetFloat32("Dist", float32(ev.Dist))
-        // ss.Stats.SetFloat32("Drive", float32(ev.Drive))
+        ss.Stats.SetFloat32("Drive", float32(ev.MaxDrive()))
         ss.Stats.SetFloat32("CS", float32(ev.CurCS()))
         ss.Stats.SetFloat32("US", float32(ev.USConsumed))
         ss.Stats.SetString("TrialName", "trl") // todo: could have dist, US etc
@@ -30260,6 +30272,10 @@ func (ss *Sim) GatedStats(di int) <span class="cov0" title="0">{
                         ss.Stats.SetFloat32("GateBLAposAcq", blaact)
                         ss.Stats.SetFloat32("GateBLAposExt", bleact)
                         ss.Stats.SetFloat32("GateBLAposAcqExt", blaact-bleact)
+
+                        blanov := net.AxonLayerByName("BLANovelCS")
+                        blanovact := blanov.Pool(0, diu).AvgMax.SpkMax.Plus.Avg
+                        ss.Stats.SetFloat32("GateBLANovelCS", blanovact)
                 }</span>
         }
         <span class="cov0" title="0">if ev.ShouldGate </span><span class="cov0" title="0">{
@@ -30408,6 +30424,7 @@ func (ss *Sim) ConfigLogItems() <span class="cov0" title="0">{
         ss.Logs.AddStatAggItem("GateBLAposAcq", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("GateBLAposExt", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("GateBLAposAcqExt", etime.Run, etime.Epoch, etime.Trial)
+        ss.Logs.AddStatAggItem("GateBLANovelCS", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("BadCSGate", etime.Run, etime.Epoch, etime.Trial)
         ss.Logs.AddStatAggItem("BadUSGate", etime.Run, etime.Epoch, etime.Trial)
 
@@ -30614,12 +30631,12 @@ func (ss *Sim) Log(mode etime.Modes, time etime.Times) <span class="cov0" title=
                                                         ss.Loops.Stop(etime.Trial)
                                                 }</span>
                                         }
-                                        <span class="cov0" title="0">ss.GUI.UpdateTableView(etime.Debug, etime.Trial)</span>
+                                        <span class="cov0" title="0">ss.GUI.UpdateTableView(etime.Debug, etime.Trial)
+                                        if ss.StopOnErr &amp;&amp; ss.Stats.Float("GatedEarly") &gt; 0 </span><span class="cov0" title="0">{
+                                                fmt.Println("STOPPED due to gated early")
+                                                ss.Loops.Stop(etime.Trial)
+                                        }</span>
                                 }
-                                // if ss.Stats.Float("GatedEarly") &gt; 0 {
-                                //         fmt.Printf("STOPPED due to gated early: %d  %g\n", ev.US, ev.Rew)
-                                //         ss.Loops.Stop(etime.Trial)
-                                // }
                                 // ev := ss.Envs.ByModeDi(etime.Train, di).(*armaze.Env)
                                 // if ss.StopOnErr &amp;&amp; trnEpc &gt; 5 &amp;&amp; ss.Stats.Float("MaintEarly") &gt; 0 {
                                 //         fmt.Printf("STOPPED due to early maint for US: %d\n", ev.US)
