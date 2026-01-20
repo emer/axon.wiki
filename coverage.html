@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (44.2%)</option>
 				
-				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (64.4%)</option>
+				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (64.1%)</option>
 				
 				<option value="file2">github.com/emer/axon/v2/axon/act-path.go (83.0%)</option>
 				
@@ -101,7 +101,7 @@
 				
 				<option value="file22">github.com/emer/axon/v2/axon/learn-net.go (26.2%)</option>
 				
-				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (24.2%)</option>
+				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (23.8%)</option>
 				
 				<option value="file24">github.com/emer/axon/v2/axon/learn.go (69.5%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/emer/axon/v2/axon/neuron.go (96.3%)</option>
 				
-				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (14.3%)</option>
+				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.3%)</option>
 				
 				<option value="file30">github.com/emer/axon/v2/axon/nuclear-net.go (0.0%)</option>
 				
@@ -1042,9 +1042,10 @@ func (ly *LayerParams) GNeuroMod(ctx *Context, ni, di uint32) {
 // SpikeFromG computes Vm from Ge, Gi, Gl conductances and then Spike from that
 func (ly *LayerParams) SpikeFromG(ctx *Context, lpi, ni, di uint32) {
         ly.Acts.VmFromG(ctx, ni, di)
-</span>        ly.Acts.SpikeFromVm(ctx, ni, di)
-        if ly.Type != IOLayer {
-</span>                ly.Learn.CaFromSpike(ctx, ni, di)
+        ly.Acts.SpikeFromVm(ctx, ni, di)
+</span>        ly.Learn.CaFromSpike(ctx, ni, di)
+        if !ly.IsNuclear() {
+</span>                ly.Learn.GaMFromSpike(ctx, ni, di)
                 if !ly.IsTarget() {
 </span>                        learnNow := ly.Learn.Timing.LearnTiming(ctx, ni, di)
                         if learnNow {
@@ -1134,9 +1135,11 @@ func (ly *LayerParams) PostSpikeSpecial(ctx *Context, lpi, pi, ni, di uint32) {
                 Neurons.Set(dr, int(ni), int(di), int(Act))
 
 </span>        case IOLayer:
-                ly.IOUpdate(ctx, lpi, pi, ni, di)
-</span>        case CNeLayer, CNiIOLayer, CNiUpLayer:
-                ly.IOLearn(ctx, ni-ly.Indexes.NeurSt, lpi, pi, ni, di)
+                ly.IOLearn(ctx, lpi, pi, ni, di)
+</span>        case CNeLayer:
+                ly.CNeLearn(ctx, lpi, pi, ni, di)
+</span>        case CNiIOLayer, CNiUpLayer:
+                ly.CNiLearn(ctx, lpi, pi, ni, di)
 </span>        case BLALayer:
 </span>                if ctx.Cycle == ctx.ThetaCycles-1 {
                         if hasRew {
@@ -1957,30 +1960,9 @@ func (nt *Network) Cycle(getNeurons bool) {
 </span>
         if getNeurons {
 </span>                RunDoneLayersNeurons()
+        } else {
+</span>                RunDone() // note: this is critical for Nuclear cerebellum model IOUpdate code! very minor perf penalty
         }
-
-        // todo: fix this:
-        // var ldt, vta *Layer
-        //
-        //        for _, ly := range nt.Layers {
-        //                if ly.Type == VTALayer {
-        //                        vta = ly
-        //                } else if ly.Type == LDTLayer {
-        //                        ldt = ly
-        //                } else {
-        //                        ly.CyclePost(ctx)
-        //                }
-        //        }
-        //
-        // // ordering of these is important
-        //
-        //        if ldt != nil {
-        //                ldt.CyclePost(ctx)
-        //        }
-        //
-        //        if vta != nil {
-        //                vta.CyclePost(ctx)
-        //        }
 }
 
 // ThetaCycleStart starts a new theta cycle, resetting the ctx.Cycle counter
@@ -2091,8 +2073,7 @@ func (nt *Network) PlusPhaseEnd() {
         RunPlusPhaseEndPool(pd)
         RunPlusPhaseEndNeuron(nd)
         RunPlusPhaseEndPost(int(nix.NLayers))
-        RunDoneLayersNeurons()
-</span>        // fmt.Println("plus post sync:", ctx.Cycle)
+</span>        RunDoneLayersNeurons()
 }
 
 // TargToExt sets external input Ext from target values Target
@@ -12827,6 +12808,10 @@ func (pt *PathParams) DWtCNIO(ctx *Context, rlay *LayerParams, syni, si, ri, lpi
                 SynapseTraces.Set(0.0, int(syni), int(di), int(DiDWt))
 </span>                return
         }
+</span>        isErrSpike := Neurons.Value(int(ri), int(di), int(TimePeak)) == 1
+        if !isErrSpike {
+</span>                learnNow = int32(Neurons.Value(int(ri), int(di), int(TimeDiff))) // learn at peak
+        }
         stcyc := learnNow - rlay.Nuclear.SendTimeOff
         nbins := rlay.Nuclear.SendTimeBins
 </span>        sact := float32(0)
@@ -12837,8 +12822,8 @@ func (pt *PathParams) DWtCNIO(ctx *Context, rlay *LayerParams, syni, si, ri, lpi
         // todo: rlrate? Neurons[ri, di, RLRate]
 </span>        dwt := sact
         if Neurons.Value(int(ri), int(di), int(TimePeak)) == 0 { // means that we got to end of cycle with no err: decay
-                aerr := rlay.Nuclear.ActTarget - Neurons.Value(int(ri), int(di), int(CaD))
-</span>                dwt = sact * aerr * rlay.Nuclear.Decay
+                ract := Neurons.Value(int(ri), int(di), int(GaP)) // peak act
+</span>                dwt = -sact * ract * rlay.Nuclear.Decay
         }
 </span>        // todo: softbound?
         pt.DWtSynSoftBound(ctx, syni, di, dwt)
@@ -12852,18 +12837,22 @@ func (pt *PathParams) DWtCNIO(ctx *Context, rlay *LayerParams, syni, si, ri, lpi
 // input alone because it is ground truth. If too active, increase inhib
 // if below, decrease inhib. This is only used on the inhib pathway.
 func (pt *PathParams) DWtCNeUp(ctx *Context, rlay *LayerParams, syni, si, ri, lpi, pi, di uint32) {
-        learnNow := int32(Neurons.Value(int(ri), int(di), int(LearnNow)))
-</span>        timePeak := Neurons.Value(int(ri), int(di), int(TimePeak))
-        if learnNow-(ctx.CyclesTotal-ctx.ThetaCycles) &lt; 0 || timePeak == 0 { // no learn at baseline
+</span>        learnNow := int32(Neurons.Value(int(ri), int(di), int(LearnNow)))
+        if learnNow-(ctx.CyclesTotal-ctx.ThetaCycles) &lt; 0 {
                 SynapseTraces.Set(0.0, int(syni), int(di), int(DTr))
                 SynapseTraces.Set(0.0, int(syni), int(di), int(DiDWt))
 </span>                return
         }
-        bi := CaBinForCycle(learnNow - rlay.Nuclear.SendTimeOff)
-        sact := Neurons.Value(int(si), int(di), int(CaBins+NeuronVars(bi))) // sending activity
+        stcyc := CaBinForCycle(learnNow - rlay.Nuclear.SendTimeOff)
+        nbins := rlay.Nuclear.SendTimeBins
+</span>        sact := float32(0)
+        for i := range nbins {
+                bi := CaBinForCycle(stcyc + i*CaBinCycles)
+</span>                sact += Neurons.Value(int(si), int(di), int(CaBins+NeuronVars(bi)))
+        }
         // todo: rlrate? Neurons[ri, di, RLRate]
-        aerr := rlay.Nuclear.ActTarget - Neurons.Value(int(ri), int(di), int(CaP)) // shorter time window here
-        dwt := -sact * aerr                                                        // opposite sign because inhibitory
+        aerr := Neurons.Value(int(ri), int(di), int(GaM)) // signed deviation, target - act, at point of max
+        dwt := -sact * aerr                               // opposite sign because inhibitory
 </span>        // todo: softbound?
         SynapseTraces.Set(pt.Learn.LRate.Eff*dwt, int(syni), int(di), int(DiDWt))
 }
@@ -13661,6 +13650,15 @@ func (ln *LearnNeuronParams) CaFromSpike(ctx *Context, ni, di uint32) {
         Neurons.Set(caP, int(ni), int(di), int(CaP))
         Neurons.Set(caD, int(ni), int(di), int(CaD))
 
+        caSyn := Neurons.Value(int(ni), int(di), int(CaSyn))
+        caSyn = ln.CaSpike.CaSynFromSpike(spike, caSyn)
+        Neurons.Set(caSyn, int(ni), int(di), int(CaSyn))
+
+</span>        ln.CaLearn.LearnCas(ctx, ni, di)
+}
+
+// GaMFromSpike updates GaM, GaP, and GaD, used for timing learning.
+func (ln *LearnNeuronParams) GaMFromSpike(ctx *Context, ni, di uint32) {
         ga := Neurons.Value(int(ni), int(di), int(Ge)) + Neurons.Value(int(ni), int(di), int(Gi))
         gaM := Neurons.Value(int(ni), int(di), int(GaM))
         gaP := Neurons.Value(int(ni), int(di), int(GaP))
@@ -13668,13 +13666,7 @@ func (ln *LearnNeuronParams) CaFromSpike(ctx *Context, ni, di uint32) {
         ln.CaSpike.Dt.FromCa(ga, &amp;gaM, &amp;gaP, &amp;gaD)
         Neurons.Set(gaM, int(ni), int(di), int(GaM))
         Neurons.Set(gaP, int(ni), int(di), int(GaP))
-        Neurons.Set(gaD, int(ni), int(di), int(GaD))
-
-        caSyn := Neurons.Value(int(ni), int(di), int(CaSyn))
-        caSyn = ln.CaSpike.CaSynFromSpike(spike, caSyn)
-        Neurons.Set(caSyn, int(ni), int(di), int(CaSyn))
-
-</span>        ln.CaLearn.LearnCas(ctx, ni, di)
+</span>        Neurons.Set(gaD, int(ni), int(di), int(GaD))
 }
 
 ////////  SWtParams
@@ -16985,7 +16977,10 @@ func NeuronVarIndexByName(varNm string) (int, error) <span class="cov8" title="1
 
 package axon
 
-// import "fmt"
+import (
+        // "fmt"
+        "cogentcore.org/core/math32"
+)
 
 //gosl:start
 
@@ -17046,21 +17041,23 @@ func (ly *LayerParams) IsNuclear() bool {
 </span>        return ly.Type &gt;= IOLayer &amp;&amp; ly.Type &lt;= CNiUpLayer
 }
 
-// IOLearn gets the IO layer [LearnNow] signal.
-func (ly *LayerParams) IOLearn(ctx *Context, lni, lpi, pi, ni, di uint32) {
-        ioi := uint32(ly.Nuclear.IOLayIndex)
-        ioly := GetLayers(ioi)
-        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(LearnNow)), int(ni), int(di), int(LearnNow))
-</span>        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(TimePeak)), int(ni), int(di), int(TimePeak))
-}
-
 // NuclearLearnReset resets LearnNow if past envelope time, in new state
-func (ly *LayerParams) NuclearLearnReset(ctx *Context, ni, di uint32) {
+</span>func (ly *LayerParams) NuclearLearnReset(ctx *Context, ni, di uint32) {
+        if Neurons.Value(int(ni), int(di), int(LearnNow)) == 0.0 { // not done yet
+</span>                return
+        }
+</span>
+        if ly.Type == CNeLayer {
+                Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
+                Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
+                Neurons.Set(0.0, int(ni), int(di), int(GaM))
+                Neurons.Set(0.0, int(ni), int(di), int(GaP))
+                Neurons.Set(0.0, int(ni), int(di), int(GaD))
+</span>                return
+        }
+
 </span>        effAct := int32(Neurons.Value(int(ni), int(di), int(TimeCycle)))
         if effAct == 0 {
-</span>                return
-</span>        }
-        if Neurons.Value(int(ni), int(di), int(LearnNow)) == 0.0 { // not done yet
 </span>                return
         }
 </span>        envCyc := ctx.CyclesTotal - effAct // cycle within envelope
@@ -17144,14 +17141,24 @@ func (tp *IOParams) Defaults() {
 </span>        tp.Update()
 }
 
+// IOCopy copies the IO layer [LearnNow] signal.
+func (ly *LayerParams) IOCopy(ctx *Context, lpi, pi, ni, di uint32) {
+        lni := ni - ly.Indexes.NeurSt
+        ioi := uint32(ly.Nuclear.IOLayIndex)
+        ioly := GetLayers(ioi)
+        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(LearnNow)), int(ni), int(di), int(LearnNow))
+        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(TimePeak)), int(ni), int(di), int(TimePeak))
+</span>        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(TimeCycle)), int(ni), int(di), int(TimeCycle))
+}
+
 // TODO: IO neurons integrate across many distinct comparisons!
 // here, we just have 1 IO per pairwise comparison.
 // Need to get layer and do indexing or something. Figure out
 // best way to organize later.
 
-// IOUpdate is the main IO update routine, called in
-// LayerParams::PostSpikeSpecial
-func (ly *LayerParams) IOUpdate(ctx *Context, lpi, pi, ni, di uint32) {
+// IOLearn computes when an IO learning spike occurs.
+// Called in LayerParams::PostSpikeSpecial.
+func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
         cycTot := float32(ctx.CyclesTotal)
         effAct := int32(Neurons.Value(int(ni), int(di), int(TimeCycle)))
         envCyc := ctx.CyclesTotal - effAct // cycle within envelope
@@ -17163,6 +17170,7 @@ func (ly *LayerParams) IOUpdate(ctx *Context, lpi, pi, ni, di uint32) {
         gaM := Neurons.Value(int(ni), int(di), int(GaM))
         gaM += ly.IO.GDt * (Neurons.Value(int(ni), int(di), int(GiSyn)) - gaM)
         Neurons.Set(gaM, int(ni), int(di), int(GaM))
+
         inhibAct := gaM
 </span>        // CaBinCycles to ensure that full bin is filled
         if effAct &gt; 0 &amp;&amp; envCyc &lt;= ly.IO.EfferentOff+CaBinCycles {
@@ -17208,12 +17216,56 @@ func (ly *LayerParams) IOUpdate(ctx *Context, lpi, pi, ni, di uint32) {
         errVal := gaP - oldInhib
 </span>        Neurons.Set(errVal, int(ni), int(di), int(TimeDiff))
         if gaP &gt; ly.Learn.Timing.LearnThr &amp;&amp; errVal &gt; ly.IO.ErrThr {
-                //        if ni == 1664 {
-                //                fmt.Println("act:", gaP, oldInhib, errVal)
-                //        }
                 Neurons.Set(1.0, int(ni), int(di), int(Spike))       // error spike
                 Neurons.Set(cycTot, int(ni), int(di), int(LearnNow)) // record point of error
 </span>                Neurons.Set(1.0, int(ni), int(di), int(TimePeak))    // records that we got err spike
+        }
+}
+
+// CNeLearn updates LearnNow for CNeLayer, based on maximum excitatory
+// deviation from target. Also records max negative deviation in GaD.
+// called in LayerParams::PostSpikeSpecial
+func (ly *LayerParams) CNeLearn(ctx *Context, lpi, pi, ni, di uint32) {
+        // lni := ni - ly.Indexes.NeurSt
+        // ioi := uint32(ly.Nuclear.IOLayIndex)
+        // ioly := GetLayers(ioi)
+        // Neurons[ni, di, TimeCycle] = Neurons[ioly.Indexes.NeurSt+lni, di, TimeCycle]
+
+        cycTot := float32(ctx.CyclesTotal)
+
+        act := Neurons.Value(int(ni), int(di), int(CaP))
+</span>        dev := ly.Nuclear.ActTarget - act // deviation
+</span>        if act &lt; ly.Nuclear.ActTarget {
+                if dev &gt; Neurons.Value(int(ni), int(di), int(GaD)) { // record stats
+</span>                        Neurons.Set(dev, int(ni), int(di), int(GaD))
+                }
+        }
+
+</span>        adev := math32.Abs(dev)
+        if adev &gt; Neurons.Value(int(ni), int(di), int(GaP)) {
+                Neurons.Set(adev, int(ni), int(di), int(GaP))
+                Neurons.Set(dev, int(ni), int(di), int(GaM))         // actual direction for learning
+                Neurons.Set(cycTot, int(ni), int(di), int(LearnNow)) // learn at max
+</span>                Neurons.Set(1.0, int(ni), int(di), int(TimePeak))    // for visualization
+        } else {
+</span>                Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
+        }
+}
+
+// CNiLearn updates LearnNow for CNiLayer, based on maximum
+// activity time.
+// called in LayerParams::PostSpikeSpecial
+func (ly *LayerParams) CNiLearn(ctx *Context, lpi, pi, ni, di uint32) {
+        ly.IOCopy(ctx, lpi, pi, ni, di)
+        cycTot := float32(ctx.CyclesTotal)
+
+</span>        act := Neurons.Value(int(ni), int(di), int(CaP))
+        if act &gt; Neurons.Value(int(ni), int(di), int(GaP)) {
+                Neurons.Set(act, int(ni), int(di), int(GaP))
+                Neurons.Set(cycTot, int(ni), int(di), int(TimeDiff)) // learn at max
+</span>                Neurons.Set(1.0, int(ni), int(di), int(GaD))         // for visualization
+        } else {
+</span>                Neurons.Set(0.0, int(ni), int(di), int(GaD))
         }
 }
 
@@ -40458,7 +40510,7 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">ss.ConfigStatAdaptFilt()
         ss.ConfigStatVis()
-        ss.ConfigStatNuclear()
+        ss.ConfigStatNuclearCycle()
 
         lays := net.LayersByType(axon.SuperLayer, axon.CTLayer, axon.TargetLayer, axon.InputLayer, axon.PulvinarLayer)
         actGeFunc := axon.StatLayerActGe(ss.Stats, net, Train, Trial, Run, lays...)
@@ -40528,7 +40580,7 @@ func (ss *Sim) ConfigStatVis() <span class="cov0" title="0">{
         })
 }
 
-func (ss *Sim) ConfigStatNuclear() <span class="cov0" title="0">{
+func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
         net := ss.Net
         prefix := "VSRotHVel"
         pool := 1 // 0 = layer pool, get first pool
@@ -40539,19 +40591,22 @@ func (ss *Sim) ConfigStatNuclear() <span class="cov0" title="0">{
                 layers[li] = net.LayerByName(prefix + lnm)
                 pools[li] = layers[li].Params.PoolIndex(1) // 4D
         }</span>
-        <span class="cov0" title="0">statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi"}
+        <span class="cov0" title="0">statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi", "CNeUpLearn", "CNeUpAbsDev", "CNeUpNegDev"}
         statDescs := map[string]string{
-                "IOenv":   "IO envelope initiated by action input to IO neurons",
-                "IOe":     "Integrated excitatory input to IO",
-                "IOi":     "Integrated inhibitory input to IO at the current time",
-                "IOioff":  "Integrated inhibitory input to IO offset from TimeOff, which is compared against IOe",
-                "IOerr":   "IOe - IOi (positive only): the error signal that drives IO spiking, if above threshold",
-                "IOspike": "IO spike, either from IOerr or at end of the IOenv for the baseline spiking",
-                "CNiIO":   "integrated activity (CaP) of CNiIO predictive inhibitory input to IO, generates IOi at a temporal offset 'in the future'",
-                "CNiUp":   "inhibitory interneuron that projects to CNeUp, learns to inhibit CNeUp just prior to its activation",
-                "CNeUp":   "excitatory output, driven directly by excitatory sensory input, which should be cancelled by CNiUp inputs",
-                "CNeUpGe": "excitatory conductance into CNeUp, from sensory input",
-                "CNeUpGi": "inhibitory conductance into CNeUp, from CNiUp",
+                "IOenv":       "IO envelope initiated by action input to IO neurons",
+                "IOe":         "Integrated excitatory input to IO",
+                "IOi":         "Integrated inhibitory input to IO at the current time",
+                "IOioff":      "Integrated inhibitory input to IO offset from TimeOff, which is compared against IOe",
+                "IOerr":       "IOe - IOi (positive only): the error signal that drives IO spiking, if above threshold",
+                "IOspike":     "IO spike, either from IOerr or at end of the IOenv for the baseline spiking",
+                "CNiIO":       "integrated activity (CaP) of CNiIO predictive inhibitory input to IO, generates IOi at a temporal offset 'in the future'",
+                "CNiUp":       "inhibitory interneuron that projects to CNeUp, learns to inhibit CNeUp just prior to its activation",
+                "CNeUp":       "excitatory output, driven directly by excitatory sensory input, which should be cancelled by CNiUp inputs",
+                "CNeUpGe":     "excitatory conductance into CNeUp, from sensory input",
+                "CNeUpGi":     "inhibitory conductance into CNeUp, from CNiUp",
+                "CNeUpLearn":  "CNeUp learning point",
+                "CNeUpAbsDev": "CNeUp max absolute deviation from target",
+                "CNeUpNegDev": "CNeUp max negative deviation from target",
         }
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
                 if level != Cycle </span><span class="cov0" title="0">{
@@ -40603,6 +40658,12 @@ func (ss *Sim) ConfigStatNuclear() <span class="cov0" title="0">{
                                 stat = layers[3].AvgMaxVarByPool("Ge", pool, di).Avg</span>
                         case "CNeUpGi":<span class="cov0" title="0">
                                 stat = layers[3].AvgMaxVarByPool("Gi", pool, di).Avg</span>
+                        case "CNeUpLearn":<span class="cov0" title="0">
+                                stat = layers[3].AvgMaxVarByPool("TimePeak", pool, di).Avg</span>
+                        case "CNeUpAbsDev":<span class="cov0" title="0">
+                                stat = layers[3].AvgMaxVarByPool("GaP", pool, di).Avg</span>
+                        case "CNeUpNegDev":<span class="cov0" title="0">
+                                stat = layers[3].AvgMaxVarByPool("GaD", pool, di).Avg</span>
                         }
                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
                         tsr.AppendRowFloat(float64(stat))</span>
@@ -40617,9 +40678,10 @@ func (ss *Sim) ConfigStatAdaptFilt() <span class="cov0" title="0">{
         cnepi := cnely.Params.PoolIndex(0)
         ioly := net.LayerByName(prefix + "IO")
         // iopi := ioly.Params.PoolIndex(0)
-        statNames := []string{"CNeUpMax", "IOErrs"}
+        statNames := []string{"CNeUpMax", "CNeUpDev", "IOErrs"}
         statDescs := map[string]string{
-                "CNeUpMax": "Maximum activity across the trial for CNeUp Adaptive Filtering layer. Should be around .5 in general",
+                "CNeUpMax": "Maximum activity across the trial for CNeUp Adaptive Filtering layer. Should be around .5 (ActTarget) in general",
+                "CNeUpDev": "Maximum negative deviation from ActTarget, with larger values indicating excessive inhibition from CNi",
                 "IOErrs":   "Average number of IO error spikes across trials",
         }
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
@@ -40649,6 +40711,8 @@ func (ss *Sim) ConfigStatAdaptFilt() <span class="cov0" title="0">{
                                         switch name </span>{
                                         case "CNeUpMax":<span class="cov0" title="0">
                                                 stat = axon.PoolAvgMax(axon.AMCaPMax, axon.AMCycle, axon.Max, cnepi, uint32(di))</span>
+                                        case "CNeUpDev":<span class="cov0" title="0">
+                                                stat = cnely.AvgMaxVarByPool("GaD", 0, di).Avg</span>
                                         case "IOErrs":<span class="cov0" title="0">
                                                 stat = ioly.AvgMaxVarByPool("TimePeak", 0, di).Avg</span>
                                         }
@@ -40708,7 +40772,7 @@ func (ss *Sim) ConfigGUI(b tree.Node) <span class="cov0" title="0">{
         nv.Options.Raster.Max = ss.Config.Run.Cycles()
         nv.Options.LayerNameSize = 0.03
         nv.SetNet(ss.Net)
-        ss.TrainUpdate.Config(nv, axon.Cycle, ss.StatCounters) // Theta
+        ss.TrainUpdate.Config(nv, axon.Theta, ss.StatCounters) // Theta
         ss.GUI.OnStop = func(mode, level enums.Enum) </span><span class="cov0" title="0">{
                 vu := ss.NetViewUpdater(mode)
                 vu.UpdateWhenStopped(mode, level)
@@ -40965,6 +41029,7 @@ func (em *Emery) Make(wl *builder.World, sc *phyxyz.Scene, ev *EmeryEnv) <span c
         //         })
         // }
         em.XZ = obj.NewJointPlaneXZ(nil, emr, math32.Vec3(0, 0, 0), math32.Vec3(0, -hh, 0))
+        em.XZ.DoF(2).Limit.Set(-2.5, 2.5)
 
         headPos := math32.Vec3(0, hh, -(hl + headsz))
         head := obj.NewDynamicSkin(sc, name+"_head", physics.Box, "tan", mass*.1, math32.Vec3(headsz, headsz, headsz), headPos, rot)
@@ -42584,19 +42649,19 @@ var LayerParams = axon.LayerSheets{
                 {Sel: ".IOLayer", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.IO.ErrThr = 0.02
-                                ly.IO.TimeOff = 50
+                                ly.IO.TimeOff = 60
                                 ly.IO.EfferentOff = 30
                                 ly.IO.GTau = 20
                         }</span>},
                 {Sel: ".CNiIOLayer", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Nuclear.Decay = 0.5
-                                ly.Nuclear.SendTimeOff = 40
+                                ly.Nuclear.Decay = 0.1
+                                ly.Nuclear.SendTimeOff = 60
                                 ly.Nuclear.SendTimeWindow = 30
                         }</span>},
                 {Sel: ".CNiUpLayer", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Nuclear.Decay = 0.5
+                                ly.Nuclear.Decay = 0.1
                                 ly.Nuclear.SendTimeOff = 10
                                 ly.Nuclear.SendTimeWindow = 30
                         }</span>},
@@ -42606,6 +42671,8 @@ var LayerParams = axon.LayerSheets{
                                 ly.Nuclear.GeBaseLRate = 0.0001
                                 ly.Acts.GabaB.Gk = 0 // 0 &gt; 0.005 &gt; 0.010 &gt; 0.015 def
                                 ly.Acts.NMDA.Ge = 0  // 0 &gt; 0.006 def
+                                ly.Nuclear.SendTimeOff = 10
+                                ly.Nuclear.SendTimeWindow = 30
                         }</span>},
         },
 }
