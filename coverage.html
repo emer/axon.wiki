@@ -55,9 +55,9 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (43.8%)</option>
+				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (44.2%)</option>
 				
-				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (64.1%)</option>
+				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (62.6%)</option>
 				
 				<option value="file2">github.com/emer/axon/v2/axon/act-path.go (83.0%)</option>
 				
@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/emer/axon/v2/axon/enumgen.go (7.7%)</option>
 				
-				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (8.7%)</option>
+				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (8.3%)</option>
 				
 				<option value="file11">github.com/emer/axon/v2/axon/helpers.go (0.0%)</option>
 				
@@ -91,7 +91,7 @@
 				
 				<option value="file17">github.com/emer/axon/v2/axon/init-path.go (57.7%)</option>
 				
-				<option value="file18">github.com/emer/axon/v2/axon/layer.go (39.5%)</option>
+				<option value="file18">github.com/emer/axon/v2/axon/layer.go (39.4%)</option>
 				
 				<option value="file19">github.com/emer/axon/v2/axon/layerparams.go (53.4%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/emer/axon/v2/axon/neuron.go (96.3%)</option>
 				
-				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.5%)</option>
+				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.7%)</option>
 				
 				<option value="file30">github.com/emer/axon/v2/axon/nuclear-net.go (0.0%)</option>
 				
@@ -1146,9 +1146,9 @@ func (ly *LayerParams) PostSpikeSpecial(ctx *Context, lpi, pi, ni, di uint32) {
 
 </span>        case IOLayer:
                 ly.IOLearn(ctx, lpi, pi, ni, di)
-</span>        case CNeUpLayer, CNeDnLayer:
+</span>        case CNeUpLayer:
                 ly.CNeLearn(ctx, lpi, pi, ni, di)
-</span>        case CNiIOLayer, CNiUpLayer:
+</span>        case CNiIOLayer, CNiUpLayer, CNeDnLayer:
                 ly.CNiLearn(ctx, lpi, pi, ni, di)
 </span>        case BLALayer:
 </span>                if ctx.Cycle == ctx.ThetaCycles-1 {
@@ -1462,6 +1462,14 @@ func (ly *LayerParams) NewStateLayer(ctx *Context) {
 </span>        actPlusAvg *= davg
         for di := uint32(0); di &lt; ctx.NData; di++ {
 </span>                ly.NewStateLayerActAvg(ctx, di, actMinusAvg, actPlusAvg)
+        }
+</span>
+</span>        if ly.Acts.Decay.GBuffs.IsTrue() {
+                for pti := uint32(0); pti &lt; ly.Indexes.RecvN; pti++ {
+                        npti := RecvPathIxs.Value1D(int(ly.Indexes.RecvSt + pti))
+                        pt := GetPaths(npti)
+</span>                        pt.InitGBuffs(ctx)
+                }
         }
 }
 
@@ -1994,9 +2002,7 @@ func (nt *Network) MinusPhaseStart() {
         ctx.MinusPhaseStart()
         ToGPUCtxGlobal()
         RunNewStateLayer(int(nix.NLayers))
-        RunNewStateNeuron(nd)
-        RunInitGBuffsPath(int(nix.NPaths))
-</span>        // note: not completed until run cycles
+</span>        RunNewStateNeuron(nd)
 }
 
 // InitExt initializes external input state.
@@ -2705,7 +2711,7 @@ func (pt *PathParams) SendSpike(ctx *Context, ni, di, lni uint32) {
 
 // InitGBuffs initializes the per-pathway synaptic conductance buffers.
 // This is not typically needed (called during InitWeights, InitActs)
-// but can be called when needed.  Must be called to completely initialize
+// but can be called when needed. Must be called to completely initialize
 // prior activity, e.g., full Glong clearing.
 func (pt *PathParams) InitGBuffs(ctx *Context) {
         nix := GetNetworkIxs(0)
@@ -3071,7 +3077,11 @@ type DecayParams struct {
         // true by default for PTPred, PTMaint and PFC Super layers.
         OnRew slbool.Bool
 
-        pad, pad1, pad2 float32
+        // GBuffs resets the spike conductance buffers for receiving pathways into
+        // this layer, creating a mild form of decay that cuts off prior inputs.
+        GBuffs slbool.Bool
+
+        pad, pad1 float32
 }
 
 </span>func (dp *DecayParams) Update() {
@@ -6192,7 +6202,7 @@ const PathTypesN PathTypes = 14
 
 var _PathTypesValueMap = map[string]PathTypes{`ForwardPath`: 0, `BackPath`: 1, `LateralPath`: 2, `InhibPath`: 3, `CTCtxtPath`: 4, `DSPatchPath`: 5, `VSPatchPath`: 6, `VSMatrixPath`: 7, `DSMatrixPath`: 8, `CNIOPath`: 9, `RWPath`: 10, `TDPredPath`: 11, `BLAPath`: 12, `HipPath`: 13}
 
-var _PathTypesDescMap = map[PathTypes]string{0: `Forward is a feedforward, bottom-up pathway from sensory inputs to higher layers`, 1: `Back is a feedback, top-down pathway from higher layers back to lower layers`, 2: `Lateral is a lateral pathway within the same layer / area`, 3: `Inhib is an inhibitory pathway that drives inhibitory synaptic conductances instead of the default excitatory ones.`, 4: `CTCtxt are pathways from Superficial layers to CT layers that send Burst activations drive updating of CtxtGe excitatory conductance, at end of plus (51B Bursting) phase. Biologically, this pathway comes from the PT layer 5IB neurons, but it is simpler to use the Super neurons directly, and PT are optional for most network types. These pathways also use a special learning rule that takes into account the temporal delays in the activation states. Can also add self context from CT for deeper temporal context.`, 5: `DSPatchPath implements the DSPatch learning rule: dW = ACh * DA * X * Y where DA is D1 vs. D2 modulated DA level, X = sending activity factor, Y = receiving activity factor, and ACh provides overall modulation.`, 6: `VSPatchPath implements the VSPatch learning rule: dW = ACh * DA * X * Y where DA is D1 vs. D2 modulated DA level, X = sending activity factor, Y = receiving activity factor, and ACh provides overall modulation.`, 7: `VSMatrixPath is for ventral striatum matrix (SPN / MSN) neurons supporting trace-based learning, where an initial trace of synaptic co-activity is formed, and then modulated by subsequent phasic dopamine &amp;amp; ACh when an outcome occurs. This bridges the temporal gap between gating activity and subsequent outcomes, and is based biologically on synaptic tags. Trace is reset at time of reward based on ACh level (from CINs in biology).`, 8: `DSMatrixPath is for dorsal striatum matrix (SPN / MSN) neurons supporting trace-based learning, where an initial trace of synaptic co-activity is formed, and then modulated by subsequent phasic dopamine &amp;amp; ACh when an outcome occurs. This bridges the temporal gap between gating activity and subsequent outcomes, and is based biologically on synaptic tags. Trace is reset at time of reward based on ACh level (from CINs in biology).`, 9: `CNIOPath is a cerebellar nucleus pathway trained by IO error signals.`, 10: `RWPath does dopamine-modulated learning for reward prediction: Da * Send.CaP (integrated current spiking activity). Uses RLPredPath parameters. Use in RWPredLayer typically to generate reward predictions. If the Da sign is positive, the first recv unit learns fully; for negative, second one learns fully. Lower lrate applies for opposite cases. Weights are positive-only.`, 11: `TDPredPath does dopamine-modulated learning for reward prediction: DWt = Da * Send.CaDPrev (activity on *previous* timestep) Uses RLPredPath parameters. Use in TDPredLayer typically to generate reward predictions. If the Da sign is positive, the first recv unit learns fully; for negative, second one learns fully. Lower lrate applies for opposite cases. Weights are positive-only.`, 12: `BLAPath implements the Rubicon BLA learning rule: dW = ACh * X_t-1 * (Y_t - Y_t-1) The recv delta is across trials, where the US should activate on trial boundary, to enable sufficient time for gating through to OFC, so BLA initially learns based on US present - US absent. It can also learn based on CS onset if there is a prior CS that predicts that.`, 13: `HipPath is a special pathway for the hippocampus. TODO: fixme.`}
+var _PathTypesDescMap = map[PathTypes]string{0: `Forward is a feedforward, bottom-up pathway from sensory inputs to higher layers`, 1: `Back is a feedback, top-down pathway from higher layers back to lower layers`, 2: `Lateral is a lateral pathway within the same layer / area`, 3: `Inhib is an inhibitory pathway that drives inhibitory synaptic conductances instead of the default excitatory ones.`, 4: `CTCtxt are pathways from Superficial layers to CT layers that send Burst activations drive updating of CtxtGe excitatory conductance, at end of plus (51B Bursting) phase. Biologically, this pathway comes from the PT layer 5IB neurons, but it is simpler to use the Super neurons directly, and PT are optional for most network types. These pathways also use a special learning rule that takes into account the temporal delays in the activation states. Can also add self context from CT for deeper temporal context.`, 5: `DSPatchPath implements the DSPatch learning rule: dW = ACh * DA * X * Y where DA is D1 vs. D2 modulated DA level, X = sending activity factor, Y = receiving activity factor, and ACh provides overall modulation.`, 6: `VSPatchPath implements the VSPatch learning rule: dW = ACh * DA * X * Y where DA is D1 vs. D2 modulated DA level, X = sending activity factor, Y = receiving activity factor, and ACh provides overall modulation.`, 7: `VSMatrixPath is for ventral striatum matrix (SPN / MSN) neurons supporting trace-based learning, where an initial trace of synaptic co-activity is formed, and then modulated by subsequent phasic dopamine &amp;amp; ACh when an outcome occurs. This bridges the temporal gap between gating activity and subsequent outcomes, and is based biologically on synaptic tags. Trace is reset at time of reward based on ACh level (from CINs in biology).`, 8: `DSMatrixPath is for dorsal striatum matrix (SPN / MSN) neurons supporting trace-based learning, where an initial trace of synaptic co-activity is formed, and then modulated by subsequent phasic dopamine &amp;amp; ACh when an outcome occurs. This bridges the temporal gap between gating activity and subsequent outcomes, and is based biologically on synaptic tags. Trace is reset at time of reward based on ACh level (from CINs in biology).`, 9: `CNIOPath is a cerebellar nucleus mossy fiber sensory input pathway trained by IO error signals. It is used for inputs to CNiIO layers, CNiUp, and CNeDn.`, 10: `RWPath does dopamine-modulated learning for reward prediction: Da * Send.CaP (integrated current spiking activity). Uses RLPredPath parameters. Use in RWPredLayer typically to generate reward predictions. If the Da sign is positive, the first recv unit learns fully; for negative, second one learns fully. Lower lrate applies for opposite cases. Weights are positive-only.`, 11: `TDPredPath does dopamine-modulated learning for reward prediction: DWt = Da * Send.CaDPrev (activity on *previous* timestep) Uses RLPredPath parameters. Use in TDPredLayer typically to generate reward predictions. If the Da sign is positive, the first recv unit learns fully; for negative, second one learns fully. Lower lrate applies for opposite cases. Weights are positive-only.`, 12: `BLAPath implements the Rubicon BLA learning rule: dW = ACh * X_t-1 * (Y_t - Y_t-1) The recv delta is across trials, where the US should activate on trial boundary, to enable sufficient time for gating through to OFC, so BLA initially learns based on US present - US absent. It can also learn based on CS onset if there is a prior CS that predicts that.`, 13: `HipPath is a special pathway for the hippocampus. TODO: fixme.`}
 
 var _PathTypesMap = map[PathTypes]string{0: `ForwardPath`, 1: `BackPath`, 2: `LateralPath`, 3: `InhibPath`, 4: `CTCtxtPath`, 5: `DSPatchPath`, 6: `VSPatchPath`, 7: `VSMatrixPath`, 8: `DSMatrixPath`, 9: `CNIOPath`, 10: `RWPath`, 11: `TDPredPath`, 12: `BLAPath`, 13: `HipPath`}
 
@@ -6976,8 +6986,12 @@ func GPUInit() <span class="cov0" title="0">{
                 pl.AddVarUsed(2, "LayerStates")
                 pl.AddVarUsed(0, "Layers")
                 pl.AddVarUsed(1, "NetworkIxs")
+                pl.AddVarUsed(3, "PathGBuf")
+                pl.AddVarUsed(3, "PathGSyns")
+                pl.AddVarUsed(0, "Paths")
                 pl.AddVarUsed(2, "Pools")
                 pl.AddVarUsed(2, "PoolsInt")
+                pl.AddVarUsed(1, "RecvPathIxs")
                 pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/NewStateNeuron.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
@@ -7660,10 +7674,10 @@ func RunOneGatherSpikes(n int, syncVars ...GPUVars) <span class="cov0" title="0"
 // MUST call RunDone (with optional vars to sync) after all Run calls.
 // Alternatively, a single-shot RunOneInitGBuffsPath call does Run and Done for a
 // single run-and-sync case.
-func RunInitGBuffsPath(n int) <span class="cov8" title="1">{
+func RunInitGBuffsPath(n int) <span class="cov0" title="0">{
         if UseGPU </span><span class="cov0" title="0">{
                 RunInitGBuffsPathGPU(n)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 RunInitGBuffsPathCPU(n)
         }</span>
 }
@@ -7677,7 +7691,7 @@ func RunInitGBuffsPathGPU(n int) <span class="cov0" title="0">{
 }</span>
 
 // RunInitGBuffsPathCPU runs the InitGBuffsPath kernel on the CPU.
-func RunInitGBuffsPathCPU(n int) <span class="cov8" title="1">{
+func RunInitGBuffsPathCPU(n int) <span class="cov0" title="0">{
         gpu.VectorizeFunc(0, n, InitGBuffsPath)
 }</span>
 
@@ -10461,8 +10475,10 @@ func (ly *Layer) Defaults() { //types:add
                 ly.Params.CNiIODefaults()
 </span>        case CNiUpLayer:
                 ly.Params.CNiUpDefaults()
-</span>        case CNeUpLayer, CNeDnLayer:
+</span>        case CNeUpLayer:
                 ly.Params.NuclearDefaults()
+</span>        case CNeDnLayer:
+                ly.Params.CNeDnDefaults()
 
 </span>        case LDTLayer:
                 ly.LDTDefaults()
@@ -12841,10 +12857,8 @@ func (pt *PathParams) DWtCNIO(ctx *Context, rlay *LayerParams, syni, si, ri, lpi
         if Neurons.Value(int(ri), int(di), int(TimePeak)) == 0 { // means that we got to end of cycle with no err: decay
                 ract := Neurons.Value(int(ri), int(di), int(GaP)) // peak act
 </span>                dwt = -sact * ract * rlay.Nuclear.Decay
-        }
-</span>        // todo: softbound?
+</span>        }
         pt.DWtSynSoftBound(ctx, syni, di, dwt)
-        // SynapseTraces[syni, di, DiDWt] = pt.Learn.LRate.Eff * dwt
 }
 
 //////// WtFromDWt
@@ -17004,12 +17018,19 @@ type NuclearParams struct {
         // excitatory conductance, to maintain target activity levels.
         GeBaseLRate float32 `default:"0.01"`
 
+        // CNeDnGiThr is the threshold on integrated GiSyn for triggering learning
+        // in CNeCn excitatory downgoing forward-model neurons, which are disinhibited
+        // by CNiIO -&gt; CNiDn. Lower values are more stringent (more disinhibition).
+        CNeDnGiThr float32 `default:"0.2"`
+
         // IOLayIndex of IO (inferior olive) layer for sending error signals
         // to this layer. Set via SetBuildConfig(IOLayName) setting.
         IOLayIndex int32 `edit:"-"`
 
         // SendTimeBins = SendTimeWindow / [CaBinCycles].
         SendTimeBins int32 `edit:"-"`
+
+        pad, pad1, pad2 int32
 }
 
 func (tp *NuclearParams) Update() {
@@ -17023,6 +17044,7 @@ func (tp *NuclearParams) Defaults() {
         tp.ActTarget = 0.5
         tp.Decay = 0.01
         tp.GeBaseLRate = 0.01
+        tp.CNeDnGiThr = 0.2
 </span>        tp.Update()
 }
 
@@ -17320,6 +17342,15 @@ func (ly *LayerParams) CNiUpDefaults() {
         ly.Nuclear.ActTarget = 0
 </span>        ly.Nuclear.SendTimeOff = 10 // match the excitatory
 }
+
+// called in Defaults for [CNeDnLayer] type
+func (ly *LayerParams) CNeDnDefaults() {
+        ly.NuclearDefaults()
+        ly.Acts.Init.GeBase = 0.25
+        ly.Nuclear.ActTarget = 0.0
+        ly.Nuclear.GeBaseLRate = 0
+</span>        ly.Nuclear.SendTimeOff = 20
+}
 </pre>
 		
 		<pre class="file" id="file30" style="display: none">// Copyright (c) 2025, The Emergent Authors. All rights reserved.
@@ -17339,13 +17370,13 @@ func (net *Network) AddNuclearCNUp(sense, actEff *Layer, actEnv int, space float
         name := sense.Name
         shp := sense.Shape
         if shp.NumDims() == 2 </span><span class="cov0" title="0">{
-                ioUp = net.AddLayer2D(name+"IO", IOLayer, shp.DimSize(0), shp.DimSize(1))
-                cniIOUp = net.AddLayer2D(name+"CNiIO", CNiIOLayer, shp.DimSize(0), shp.DimSize(1))
+                ioUp = net.AddLayer2D(name+"IOUp", IOLayer, shp.DimSize(0), shp.DimSize(1))
+                cniIOUp = net.AddLayer2D(name+"CNiIOup", CNiIOLayer, shp.DimSize(0), shp.DimSize(1))
                 cniUp = net.AddLayer2D(name+"CNiUp", CNiUpLayer, shp.DimSize(0), shp.DimSize(1))
                 cneUp = net.AddLayer2D(name+"CNeUp", CNeUpLayer, shp.DimSize(0), shp.DimSize(1))
         }</span> else<span class="cov0" title="0"> {
-                ioUp = net.AddLayer4D(name+"IO", IOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
-                cniIOUp = net.AddLayer4D(name+"CNiIO", CNiIOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
+                ioUp = net.AddLayer4D(name+"IOUp", IOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
+                cniIOUp = net.AddLayer4D(name+"CNiIOUp", CNiIOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
                 cniUp = net.AddLayer4D(name+"CNiUp", CNiUpLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
                 cneUp = net.AddLayer4D(name+"CNeUp", CNeUpLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
         }</span>
@@ -17391,6 +17422,59 @@ func (net *Network) AddNuclearCNUp(sense, actEff *Layer, actEnv int, space float
         <span class="cov0" title="0">cniUp.PlaceBehind(cniIOUp, space)
         cneUp.PlaceBehind(cniUp, space)
         ioUp.PlaceBehind(cneUp, space)
+        return</span>
+}
+
+// AddNuclearCNDn adds Nuclear model cerebellar downbound nucleus
+// for forward model learning from given sensory input layer,
+// from which they copy their shape. actEff layer is the efferent
+// copy of the action layer, which sends a full modulatory projection.
+// actEnv is the default ActionEnv environment timing value in cycles.
+func (net *Network) AddNuclearCNDn(sense, actEff *Layer, actEnv int, space float32) (ioDn, cniIODn, cneDn *Layer) <span class="cov0" title="0">{
+        name := sense.Name
+        shp := sense.Shape
+        if shp.NumDims() == 2 </span><span class="cov0" title="0">{
+                ioDn = net.AddLayer2D(name+"IODn", IOLayer, shp.DimSize(0), shp.DimSize(1))
+                cniIODn = net.AddLayer2D(name+"CNiIODn", CNiIOLayer, shp.DimSize(0), shp.DimSize(1))
+                cneDn = net.AddLayer2D(name+"CNeDn", CNeDnLayer, shp.DimSize(0), shp.DimSize(1))
+        }</span> else<span class="cov0" title="0"> {
+                ioDn = net.AddLayer4D(name+"IODn", IOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
+                cniIODn = net.AddLayer4D(name+"CNiIODn", CNiIOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
+                cneDn = net.AddLayer4D(name+"CNeDn", CNeDnLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
+        }</span>
+        <span class="cov0" title="0">cniIODn.SetBuildConfig("IOLayName", ioDn.Name)
+        cneDn.SetBuildConfig("IOLayName", ioDn.Name)
+        cniIODn.AddClass("CNLayer", "CNiLayer")
+        cneDn.AddClass("CNLayer")
+
+        aep := func(ly *LayerParams) </span><span class="cov0" title="0">{
+                ly.Nuclear.ActionEnv = int32(actEnv)
+        }</span>
+        <span class="cov0" title="0">ioDn.AddDefaultParams(aep)
+        cniIODn.AddDefaultParams(aep)
+        cneDn.AddDefaultParams(aep)
+
+        full := paths.NewFull()
+        one2one := paths.NewPoolOneToOne()
+
+        pt := net.ConnectLayers(actEff, ioDn, full, ForwardPath).AddClass("EffToIO")
+        pt.AddDefaultParams(func(pt *PathParams) </span><span class="cov0" title="0">{
+                pt.SetFixedWts()
+                pt.Com.GType = ModulatoryG
+        }</span>)
+        <span class="cov0" title="0">pt = net.ConnectLayers(sense, ioDn, one2one, ForwardPath).AddClass("SenseToIO")
+        pt.AddDefaultParams(func(pt *PathParams) </span><span class="cov0" title="0">{
+                pt.SetFixedWts()
+        }</span>)
+
+        <span class="cov0" title="0">pt = net.ConnectLayers(cniIODn, ioDn, one2one, InhibPath).AddClass("CNiIOToIO")
+        pt.AddDefaultParams(func(pt *PathParams) </span><span class="cov0" title="0">{
+                pt.SetFixedWts()
+        }</span>)
+
+        // CNiIO in front, as most important learning
+        <span class="cov0" title="0">cneDn.PlaceBehind(cniIODn, space)
+        ioDn.PlaceBehind(cneDn, space)
         return</span>
 }
 </pre>
@@ -24251,7 +24335,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.DendPa
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.ActInitParams", IDName: "act-init-params", Doc: "ActInitParams are initial values for key network state variables.\nInitialized in InitActs called by InitWeights, and provides target values\nfor DecayState.", Fields: []types.Field{{Name: "Vm", Doc: "Vm initial membrane potential in mV (millivolts).\nSee Erev.L for the resting potential, typically -70."}, {Name: "Act", Doc: "Act is the initial activation value. Typically 0."}, {Name: "GeBase", Doc: "GeBase is the baseline level of excitatory conductance (net input).\nGe is initialized to this value, and it is added in as a constant\nbackground level of excitatory input, to capture all the other\ninputs not represented in the model, and intrinsic excitability, etc."}, {Name: "GiBase", Doc: "GiBase baseline level of inhibitory conductance (net input)\nGi is initialized to this value, and it is added in as a constant\nbackground level of inhibitory input. Captures all the other inputs\nnot represented in the model."}, {Name: "GeVar", Doc: "GeVar is the variance (sigma) of gaussian distribution around baseline\nGe values, per neuron, to establish variability in intrinsic excitability.\nValue never goes &lt; 0."}, {Name: "GiVar", Doc: "GiVar is the variance (sigma) of gaussian distribution around baseline\nGi values, per neuron, to establish variability in intrinsic excitability.\nValue never goes &lt; 0"}, {Name: "pad"}, {Name: "pad1"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.DecayParams", IDName: "decay-params", Doc: "DecayParams control the decay of activation state in the DecayState function\ncalled in NewState when a new state is to be processed.", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}}, Fields: []types.Field{{Name: "Act", Doc: "Act is proportion to decay most activation state variables toward initial\nvalues at start of every ThetaCycle (except those controlled separately below).\nIf 1 it is effectively equivalent to full clear, resetting other derived values.\nISI is reset every AlphaCycle to get a fresh sample of activations\n(doesn't affect direct computation -- only readout)."}, {Name: "Glong", Doc: "Glong is proportion to decay long-lasting conductances, NMDA and GABA,\nand also the dendritic membrane potential -- when using random stimulus\norder, it is important to decay this significantly to allow a fresh start,\nbut set Act to 0 to enable ongoing activity to keep neurons in their\nsensitive regime."}, {Name: "AHP", Doc: "AHP is decay of afterhyperpolarization currents, including mAHP, sAHP,\nand KNa, Kir. Has a separate decay because often useful to have this\nnot decay at all even if decay is on."}, {Name: "LearnCa", Doc: "LearnCa is decay of Ca variables driven by spiking activity used in learning:\nCaSpike* and Ca* variables. These are typically not decayed but may\nneed to be in some situations."}, {Name: "OnRew", Doc: "OnRew means decay layer at end of ThetaCycle when there is a global reward.\ntrue by default for PTPred, PTMaint and PFC Super layers."}, {Name: "pad"}, {Name: "pad1"}, {Name: "pad2"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.DecayParams", IDName: "decay-params", Doc: "DecayParams control the decay of activation state in the DecayState function\ncalled in NewState when a new state is to be processed.", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}}, Fields: []types.Field{{Name: "Act", Doc: "Act is proportion to decay most activation state variables toward initial\nvalues at start of every ThetaCycle (except those controlled separately below).\nIf 1 it is effectively equivalent to full clear, resetting other derived values.\nISI is reset every AlphaCycle to get a fresh sample of activations\n(doesn't affect direct computation -- only readout)."}, {Name: "Glong", Doc: "Glong is proportion to decay long-lasting conductances, NMDA and GABA,\nand also the dendritic membrane potential -- when using random stimulus\norder, it is important to decay this significantly to allow a fresh start,\nbut set Act to 0 to enable ongoing activity to keep neurons in their\nsensitive regime."}, {Name: "AHP", Doc: "AHP is decay of afterhyperpolarization currents, including mAHP, sAHP,\nand KNa, Kir. Has a separate decay because often useful to have this\nnot decay at all even if decay is on."}, {Name: "LearnCa", Doc: "LearnCa is decay of Ca variables driven by spiking activity used in learning:\nCaSpike* and Ca* variables. These are typically not decayed but may\nneed to be in some situations."}, {Name: "OnRew", Doc: "OnRew means decay layer at end of ThetaCycle when there is a global reward.\ntrue by default for PTPred, PTMaint and PFC Super layers."}, {Name: "GBuffs", Doc: "GBuffs resets the spike conductance buffers for receiving pathways into\nthis layer, creating a mild form of decay that cuts off prior inputs."}, {Name: "pad"}, {Name: "pad1"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.DtParams", IDName: "dt-params", Doc: "DtParams are time and rate constants for temporal derivatives in Axon (Vm, G)", Fields: []types.Field{{Name: "Integ", Doc: "Integ is the overall rate constant for numerical integration, for all equations\nat the neuron level. All time constants are specified in ms millisecond units,\nwith one cycle = 1 ms. If you instead want to make one cycle = 2 ms, you can do\nthis globally by setting this integ value to 2 (etc).\nHowever, stability issues will likely arise if you go too high.\nFor improved numerical stability, you may even need to reduce this value\nto 0.5 or possibly even lower (typically however this is not necessary)."}, {Name: "VmC", Doc: "VmC is the membrane potential capacitance in pF (picofarads), which\ndetermines the rate of Vm updating over time."}, {Name: "VmDendC", Doc: "VmDendC is the effective dendritic membrane capacitance in pF (picofarads),\nwhich is typically slower than VmC (also reflecting other dendritic dynamics)."}, {Name: "VmSteps", Doc: "VmSteps are the number of integration steps to take in computing new Vm value.\nThis is the one computation that can be most numerically unstable\nso taking multiple steps with proportionally smaller dt is beneficial."}, {Name: "GeTau", Doc: "GeTau is the time constant for decay of excitatory AMPA receptor\nconductance in ms (milliseconds)."}, {Name: "GiTau", Doc: "GiTau is the time constant for decay of inhibitory GABA-A receptor\nconductance in ms (milliseconds)."}, {Name: "IntTau", Doc: "IntTau is a time constant for integrating values over timescale of an\nindividual input state (e.g., roughly the 200 msec theta cycle),\nused in computing ActInt, GeInt from Ge, and GiInt from GiSyn.\nThis is used for scoring performance, not for learning, in cycles,\nwhich should be milliseconds typically\n(Tau is roughly 2/3 of the way to asymptote)."}, {Name: "LongAvgTau", Doc: "LongAvgTau is a time constant for integrating slower long-time-scale averages,\nsuch as ActAvg, Pool.ActsMAvg, ActsPAvg. Computed in NewState\nwhen a new input state is present (i.e., not msec but in units\nof a theta cycle) (Tau is roughly 2/3 of the way to asymptote).\nSet lower for smaller models."}, {Name: "MaxCycStart", Doc: "maxCycStart is the cycle to start updating the CaPMaxCa, CaPMax values\nwithin a theta cycle. Early cycles often reflect prior state."}, {Name: "VmDt", Doc: "VmDT = Integ / VmC"}, {Name: "VmDendDt", Doc: "VmDendDt = Integ / VmDendC"}, {Name: "DtStep", Doc: "DtStep = 1 / VmSteps"}, {Name: "GeDt", Doc: "GeDt = Integ / GeTau"}, {Name: "GiDt", Doc: "GiDt = Integ / GiTau"}, {Name: "IntDt", Doc: "IntDt = Integ / IntTau"}, {Name: "LongAvgDt", Doc: "LongAvgDt = 1 / LongAvgTau"}, {Name: "MaxI", Doc: "MaxI = VmC * 100 nS nominal max conductance = maximum I current step."}, {Name: "pad"}, {Name: "pad1"}, {Name: "pad2"}}})
 
@@ -24457,7 +24541,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Neuron
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.NeuronIndexVars", IDName: "neuron-index-vars", Doc: "NeuronIndexVars are neuron-level indexes used to access layers and pools\nfrom the individual neuron level."})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.NuclearParams", IDName: "nuclear-params", Doc: "NuclearParams has parameters that apply to all cerebellum Nuclear model neurons.\nNot just cerebellar nuclei neurons: also applies to PC.", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}}, Fields: []types.Field{{Name: "ActionEnv", Doc: "ActionEnv is the total time envelope for actions to be tracked,\nin ms (cycles). Must be consistent across microzone elements."}, {Name: "SendTimeOff", Doc: "SendTimeOff is the time offset for sending activations used in learning,\nrelative to the IO-driven LearnNow time. Should be 0 for CNiUp.\nMust be an even multiple of [CaBinCycles]."}, {Name: "SendTimeWindow", Doc: "SendTimeWindow is the time window to integrate sending activations\nused in learning. Must be an even multiple of [CaBinCycles]."}, {Name: "ActTarget", Doc: "ActTarget is the target activity level, as measured by CaD.\nGeBase is adapted, along with excitatory MF inputs in proportion to activity,\nwhich is the source of very slow synaptic decay in these pathways."}, {Name: "Decay", Doc: "Decay is the rate of decay (prior to the learning rate multiplier)\nfor baseline non-learning trials."}, {Name: "GeBaseLRate", Doc: "GeBaseLRate is the learning rate for neuron-level [GeBase] baseline\nexcitatory conductance, to maintain target activity levels."}, {Name: "IOLayIndex", Doc: "IOLayIndex of IO (inferior olive) layer for sending error signals\nto this layer. Set via SetBuildConfig(IOLayName) setting."}, {Name: "SendTimeBins", Doc: "SendTimeBins = SendTimeWindow / [CaBinCycles]."}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.NuclearParams", IDName: "nuclear-params", Doc: "NuclearParams has parameters that apply to all cerebellum Nuclear model neurons.\nNot just cerebellar nuclei neurons: also applies to PC.", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}}, Fields: []types.Field{{Name: "ActionEnv", Doc: "ActionEnv is the total time envelope for actions to be tracked,\nin ms (cycles). Must be consistent across microzone elements."}, {Name: "SendTimeOff", Doc: "SendTimeOff is the time offset for sending activations used in learning,\nrelative to the IO-driven LearnNow time. Should be 0 for CNiUp.\nMust be an even multiple of [CaBinCycles]."}, {Name: "SendTimeWindow", Doc: "SendTimeWindow is the time window to integrate sending activations\nused in learning. Must be an even multiple of [CaBinCycles]."}, {Name: "ActTarget", Doc: "ActTarget is the target activity level, as measured by CaD.\nGeBase is adapted, along with excitatory MF inputs in proportion to activity,\nwhich is the source of very slow synaptic decay in these pathways."}, {Name: "Decay", Doc: "Decay is the rate of decay (prior to the learning rate multiplier)\nfor baseline non-learning trials."}, {Name: "GeBaseLRate", Doc: "GeBaseLRate is the learning rate for neuron-level [GeBase] baseline\nexcitatory conductance, to maintain target activity levels."}, {Name: "CNeDnGiThr", Doc: "CNeDnGiThr is the threshold on integrated GiSyn for triggering learning\nin CNeCn excitatory downgoing forward-model neurons, which are disinhibited\nby CNiIO -&gt; CNiDn. Lower values are more stringent (more disinhibition)."}, {Name: "IOLayIndex", Doc: "IOLayIndex of IO (inferior olive) layer for sending error signals\nto this layer. Set via SetBuildConfig(IOLayName) setting."}, {Name: "SendTimeBins", Doc: "SendTimeBins = SendTimeWindow / [CaBinCycles]."}, {Name: "pad"}, {Name: "pad1"}, {Name: "pad2"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.IOParams", IDName: "io-params", Doc: "IOParams has parameters for the IO inferior olive neurons,\nwhich compute a temporal offset error signal between CNiIO inhibitory\npredictions and excitatory sensory input, contingent on initial\nabove-threshold efferent copy motor trigger input (modulatory).\nNeuron [CaBins] are used to store TimeOff past inhibitory inputs.", Fields: []types.Field{{Name: "TimeOff", Doc: "TimeOff is the time offset for earlier predictive inhibitory inputs to\ncompare against current excitatory inputs to trigger an error,\nin ms (cycles). Must be an even multiple of [CaBinCycles]."}, {Name: "ErrThr", Doc: "ErrThr is the threshold on the GeSyn - GiSyn_(t-TimeOff) difference\nto trigger an error."}, {Name: "EfferentThr", Doc: "EfferentThr is the threshold for modulatory [GModSyn] from efferent copy\ninputs to trigger an activated IO window where error comparison occurs.\nEfferent inputs can continue post-threshold, but this is the point at which\nthe envelope opens."}, {Name: "EfferentOff", Doc: "EfferentOff is the offset from the time of the efferent signal before\nmeaningful sensory comparison can occur. The inhibitory prediction values\nare assumed to be strongly activated at this time.\nin ms (cycles). Must be an even multiple of [CaBinCycles]."}, {Name: "GTau", Doc: "GTau is the time constant in ms for integrating [GeSyn] and [GiSyn]\nexcitatory and inhibitory conductances for comparison.\nIntegration goes into GaM (only for IO neurons)."}, {Name: "GDt", Doc: "Dt = 1 / Tau"}, {Name: "pad"}, {Name: "pad1"}}})
 
@@ -29282,9 +29366,8 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         _ = one2one
         full := paths.NewFull()
         _ = full
-        mtxRandPath := paths.NewUniformRand()
-        mtxRandPath.PCon = 0.5
-        _ = mtxRandPath
+        // mtxRandPath := paths.NewUniformRand()
+        // mtxRandPath.PCon = 0.5
         actPath := paths.NewPoolRect()
         actPath.Size.Set(1, nActPool)
         actPath.AutoScale = true
@@ -30135,6 +30218,7 @@ func (ss *Sim) ConfigGUI(b tree.Node) <span class="cov0" title="0">{
         ss.GUI.MakeBody(b, ss, ss.Root, ss.Config.Name, ss.Config.Title, ss.Config.Doc)
         ss.GUI.StopLevel = Trial
         nv := ss.GUI.AddNetView("Network")
+        nv.Options.Paths = false
         nv.Options.MaxRecs = 2 * ss.Config.Run.Cycles()
         nv.Options.Raster.Max = ss.Config.Run.Cycles()
         nv.Options.LayerNameSize = 0.03
@@ -30720,6 +30804,7 @@ func (ev *MotorSeqEnv) String() string <span class="cov0" title="0">{
 }</span>
 
 func (ev *MotorSeqEnv) Init(run int) <span class="cov0" title="0">{
+        ev.Rand.NewRand(ev.RandSeed + int64(run)*113)
         ev.Trial.Max = ev.SeqLen + 1 // rew
         ev.Trial.Init()
         ev.Trial.Cur = 0
@@ -30883,9 +30968,11 @@ var LayerParams = axon.LayerSheets{
                                 ly.Acts.Noise.Ge = 0.0001      // 0.0001 &gt; others; could just be noise ;)
                                 ly.Acts.Noise.Gi = 0.0001      // 0.0001 perhaps better than others
 
-                                ly.Learn.Timing.On.SetBool(true)
+                                ly.Acts.Decay.GBuffs.SetBool(true) // this is important for non-PFC layers
+
+                                ly.Learn.Timing.On.SetBool(false)
                                 // ly.Learn.Timing.Refractory.SetBool(true)
-                                ly.Learn.Timing.LearnThr = 0.05
+                                ly.Learn.Timing.LearnThr = 0.1 // 0.1 &gt; 0.15 &gt; 0.05 -- key even without timing!!!
 
                                 ly.Learn.Timing.SynCaCycles = 200 // 200 &gt; 180 &gt; 220 &gt; 250, 160 for 250/50 cyc
                                 ly.Learn.Timing.Cycles = 210      // 210 &gt;= 200 &gt;= 190 &gt; 220
@@ -30898,7 +30985,10 @@ var LayerParams = axon.LayerSheets{
                                 // ly.Learn.NeuroMod.DipGain = 0                // 0 &gt; higher
                                 ly.Learn.RLRate.SigmoidLinear.SetBool(false) // false &gt;&gt; true; orig = true
 
-                                ly.Acts.Decay.Glong = 0             // 0 ==? 0.1; &gt; higher
+                                ly.Acts.Decay.Glong = 0 // 0 ==? 0.1; &gt; higher
+                                ly.Acts.Decay.Act = 0   // 0.2 best w/out GBuffs, but much worse that Decay.GBuffs
+                                // ly.Acts.Decay.GBuffs.SetBool(false) // PFC not essential for this (false is ok)
+
                                 ly.Learn.CaLearn.ETraceTau = 4      // 4 &gt; 3?
                                 ly.Learn.CaLearn.ETraceScale = 0.02 // 0 == 0.02 &gt;= 0.05 &gt; 0.1 -- todo..
 
@@ -39935,6 +40025,8 @@ package deepspace
 
 //go:generate core generate -add-types -add-funcs -gosl
 
+// TODO: add learned specific sense -&gt; CNeDn just like in Upbound -- useful for getting faster anticipatory activity after all. indeed, why not have it just learn like that guy? maybe from MF?
+
 import (
         "fmt"
         "os"
@@ -40179,16 +40271,28 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         <span class="cov0" title="0">ioUp, cniIOUp, cniUp, cneUp := net.AddNuclearCNUp(vsRotVel, rotAct, cycles-20, space)
         _, _ = ioUp, cneUp
 
+        ioDn, cniIODn, cneDn := net.AddNuclearCNDn(vsRotVel, rotAct, cycles-20, space)
+        _, _ = ioDn, cneDn
+
+        // upgoing forward model
         pt := net.ConnectLayers(vsRotVel, cneUp, p1to1, axon.ForwardPath).AddClass("SenseToCNeUp")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
-        // net.ConnectLayers(rotActPrev, cniIOUp, p1to1, axon.CNIOPath).AddClass("MFUp", "MFToCNiIOUp")
-        // net.ConnectLayers(s1ct, cniIOUp, p1to1, axon.CNIOPath).AddClass("MFUp", "MFToCNiIOUp")
-        <span class="cov0" title="0">net.ConnectLayers(rotActMF, cniIOUp, full, axon.CNIOPath).AddClass("MFUp", "MFToCNiIOUp")
+        // net.ConnectLayers(rotActPrev, cniIOUp, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiIOUp")
+        // net.ConnectLayers(s1ct, cniIOUp, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiIOUp")
+        <span class="cov0" title="0">net.ConnectLayers(rotActMF, cniIOUp, full, axon.CNIOPath).AddClass("MF", "MFToCNiIOUp")
 
-        // net.ConnectLayers(rotActPrev, cniUp, p1to1, axon.CNIOPath).AddClass("MFUp", "MFToCNiUp")
-        // net.ConnectLayers(s1ct, cniUp, p1to1, axon.CNIOPath).AddClass("MFUp", "MFToCNiUp")
-        net.ConnectLayers(rotActMF, cniUp, full, axon.CNIOPath).AddClass("MFUp", "MFToCNiUp")
+        // net.ConnectLayers(rotActPrev, cniUp, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
+        // net.ConnectLayers(s1ct, cniUp, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
+        net.ConnectLayers(rotActMF, cniUp, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
+
+        // downgoing forward model
+
+        // net.ConnectLayers(rotActPrev, cniIODn, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiIODn")
+        // net.ConnectLayers(s1ct, cniIODn, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiIODn")
+        net.ConnectLayers(rotActMF, cniIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIODn")
+
+        net.ConnectLayers(rotActMF, cneDn, full, axon.CNIOPath).AddClass("MF", "MFToCNeDn")
 
         // position
 
@@ -40201,6 +40305,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         s1.PlaceAbove(rotAct)
 
         cniIOUp.PlaceRightOf(s1, space*3)
+        cniIODn.PlaceRightOf(cniIOUp, space*3)
 
         // visHid.PlaceRightOf(s1, space)
         // if ss.Config.Params.Hid2 {
@@ -40569,14 +40674,14 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
         net := ss.Net
         prefix := "VSRotHVel"
         pool := 1 // 0 = layer pool, get first pool
-        layerNames := []string{"IO", "CNiIO", "CNiUp", "CNeUp"}
+        layerNames := []string{"IOUp", "CNiIOUp", "CNiUp", "CNeUp", "CNeDn"}
         layers := make([]*axon.Layer, len(layerNames))
         pools := make([]uint32, len(layerNames))
         for li, lnm := range layerNames </span><span class="cov0" title="0">{
                 layers[li] = net.LayerByName(prefix + lnm)
                 pools[li] = layers[li].Params.PoolIndex(1) // 4D
         }</span>
-        <span class="cov0" title="0">statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi", "CNeUpLearn", "CNeUpAbsDev"}
+        <span class="cov0" title="0">statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi", "CNeUpLearn", "CNeUpAbsDev", "CNeDn"}
         statDescs := map[string]string{
                 "IOenv":       "IO envelope initiated by action input to IO neurons",
                 "IOe":         "Integrated excitatory input to IO",
@@ -40591,6 +40696,7 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
                 "CNeUpGi":     "inhibitory conductance into CNeUp, from CNiUp",
                 "CNeUpLearn":  "CNeUp learning point",
                 "CNeUpAbsDev": "CNeUp max absolute deviation from target",
+                "CNeDn":       "excitatory output of forward model predictive side",
         }
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
                 if level != Cycle </span><span class="cov0" title="0">{
@@ -40646,6 +40752,8 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
                                 stat = layers[3].AvgMaxVarByPool("TimePeak", pool, di).Avg</span>
                         case "CNeUpAbsDev":<span class="cov0" title="0">
                                 stat = layers[3].AvgMaxVarByPool("GaP", pool, di).Avg</span>
+                        case "CNeDn":<span class="cov0" title="0">
+                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[4], diu)</span>
                         }
                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
                         tsr.AppendRowFloat(float64(stat))</span>
@@ -40658,7 +40766,7 @@ func (ss *Sim) ConfigStatAdaptFilt() <span class="cov0" title="0">{
         prefix := "VSRotHVel"
         cnely := net.LayerByName(prefix + "CNeUp")
         cnepi := cnely.Params.PoolIndex(0)
-        ioly := net.LayerByName(prefix + "IO")
+        ioly := net.LayerByName(prefix + "IOUp")
         // iopi := ioly.Params.PoolIndex(0)
         statNames := []string{"CNeUpMax", "IOErrs"}
         statDescs := map[string]string{
@@ -40737,7 +40845,7 @@ func (ss *Sim) StatCounters(mode, level enums.Enum) string <span class="cov0" ti
 
 func (ss *Sim) ConfigNetView(nv *netview.NetView) <span class="cov0" title="0">{
         // nv.ViewDefaults()
-        nv.SceneXYZ().Camera.Pose.Pos.Set(0, 2.1, 2.0)
+        nv.SceneXYZ().Camera.Pose.Pos.Set(0, 2.0, 2.1)
         nv.SceneXYZ().Camera.LookAt(math32.Vec3(0, 0, 0), math32.Vec3(0, 1, 0))
 }</span>
 
@@ -40747,6 +40855,7 @@ func (ss *Sim) ConfigGUI(b tree.Node) <span class="cov0" title="0">{
         ss.GUI.CycleUpdateInterval = 10
         ss.GUI.StopLevel = Trial
         nv := ss.GUI.AddNetView("Network")
+        nv.Options.Paths = false
         nv.Options.MaxRecs = 2 * ss.Config.Run.Cycles()
         nv.Options.Raster.Max = ss.Config.Run.Cycles()
         nv.Options.LayerNameSize = 0.03
@@ -40856,7 +40965,11 @@ package emery
 type Actions int32 //enums:enum
 
 const (
+        // Rotate is overall body rotation.
+        // Positive or negative for left vs. right.
         Rotate Actions = iota
+
+        // Forward moving forward or backward.
         Forward
 )
 
@@ -41132,7 +41245,7 @@ const ActionsN Actions = 2
 
 var _ActionsValueMap = map[string]Actions{`Rotate`: 0, `Forward`: 1}
 
-var _ActionsDescMap = map[Actions]string{0: ``, 1: ``}
+var _ActionsDescMap = map[Actions]string{0: `Rotate is overall body rotation. Positive or negative for left vs. right.`, 1: `Forward moving forward or backward.`}
 
 var _ActionsMap = map[Actions]string{0: `Rotate`, 1: `Forward`}
 
@@ -41825,7 +41938,7 @@ func (pr *Params) Defaults() <span class="cov0" title="0">{
         pr.PopCodeUnits = 12 // 12 &gt; 16 for both
         pr.ActionStiff = 1000
         pr.BufferSize = 4000
-        popSigma := float32(0.2) // .15 &gt; .2 for vnc, but opposite for eye
+        popSigma := float32(0.15) // .15 &gt; .2 for vnc, but opposite for eye
         pr.PopCode.Defaults()
         pr.PopCode.SetRange(-1.2, 1.2, popSigma) // 1.2 &gt; 1.1 for eye
 }</span>
@@ -42655,6 +42768,12 @@ var LayerParams = axon.LayerSheets{
                                 ly.Nuclear.SendTimeOff = 10
                                 ly.Nuclear.SendTimeWindow = 30
                         }</span>},
+                {Sel: ".CNeDnLayer", Doc: "",
+                        Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
+                                ly.Acts.Init.GeBase = 0.12
+                                ly.Nuclear.SendTimeOff = 80
+                                ly.Nuclear.SendTimeWindow = 30
+                        }</span>},
         },
 }
 
@@ -42715,7 +42834,7 @@ var PathParams = axon.PathSheets{
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
                                 pt.PathScale.Abs = 1 // 1 == 2
                         }</span>},
-                {Sel: ".MFToCNiIOUp", Doc: "initial weights",
+                {Sel: ".MF", Doc: "all mossy fiber inputs",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
                                 pt.Learn.LRate.Base = 0.001 // 0.001 &gt; higher
                                 pt.SWts.Init.Mean = 0.05    // weak initial
@@ -42726,10 +42845,10 @@ var PathParams = axon.PathSheets{
                 {Sel: ".MFToCNiUp", Doc: "initial weights",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
                                 pt.Learn.LRate.Base = 0.002 // 0.002 &gt; higher for IO .001
-                                pt.SWts.Init.Mean = 0.05    // ?
-                                pt.SWts.Init.Var = 0
-                                pt.SWts.Init.SPct = 0
-                                pt.SWts.Adapt.On.SetBool(false)
+                        }</span>},
+                {Sel: ".MFToCNeDn", Doc: "initial weights",
+                        Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
+                                pt.PathScale.Abs = 4
                         }</span>},
 
                 /* not used
@@ -44549,6 +44668,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.ActAvg.HiTol = 0.0
                                 ly.Acts.Dt.LongAvgTau = 100 // 100 &gt;= 200
 
+                                // ly.Acts.Decay.GBuffs.SetBool(true)
                                 ly.Acts.Decay.Act = 0.0   // 0 == .2
                                 ly.Acts.Decay.Glong = 0.3 // 0.3 &gt; 0.2, 0.1, higher
                                 ly.Acts.Dend.SSGi = 2     // 2 new default
@@ -44599,7 +44719,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.RLRate.SpikeThr = 0.1 // 0.1 def
                                 ly.Learn.RLRate.Min = 0.001
 
-                                ly.Learn.Timing.On.SetBool(false)        // time &gt; trial!
+                                ly.Learn.Timing.On.SetBool(true)         // time &gt; trial!
                                 ly.Learn.Timing.Refractory.SetBool(true) // ref &gt; not
                                 // ly.Learn.Timing.LearnThr = 0.1
                                 // ly.Learn.Timing.SynCaCycles = 160
@@ -44734,6 +44854,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.Gi = 1.05 // 1.05 &gt; 1
                                 // ly.Acts.GabaB.Gk = 0.015  // 0.015 &gt; 0.012 with shortcuts
                                 // ly.Acts.Decay.Glong = 0.3 // 0.3 &gt; 0.6
+                                ly.Acts.Decay.GBuffs.SetBool(true)
                         }</span>},
                 {Sel: "#V3CT", Doc: "more activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -44752,6 +44873,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Layer.Gi = 1.0 // 1
                                 ly.Inhib.Pool.Gi = 1.05 // 1.05 &gt; 1
+                                ly.Acts.Decay.GBuffs.SetBool(true)
                         }</span>},
                 {Sel: "#DPCT", Doc: "more activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -44771,6 +44893,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Layer.Gi = 1.0 // 1
                                 ly.Inhib.Pool.Gi = 1.05 // 1.05 &gt; 1
+                                ly.Acts.Decay.GBuffs.SetBool(true)
                         }</span>},
                 {Sel: "#V4CT", Doc: "more activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -44790,6 +44913,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Layer.Gi = 1.1 // 1
                                 ly.Inhib.Pool.Gi = 1.1  // 1.05
                                 // ly.Acts.Decay.Glong = 0 // 0.3 def &gt; 0
+                                ly.Acts.Decay.GBuffs.SetBool(true)
                                 ly.Learn.Timing.Refractory.SetBool(false)
                         }</span>},
                 {Sel: "#TEOCT", Doc: "more activity",
@@ -44811,6 +44935,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Layer.Gi = 1.1 // 1
                                 ly.Inhib.Pool.Gi = 1.1  // 1.05
                                 // ly.Acts.Decay.Glong = 0 // 0.3 def &gt; 0
+                                ly.Acts.Decay.GBuffs.SetBool(true)
                                 ly.Learn.Timing.Refractory.SetBool(false)
                         }</span>},
                 {Sel: "#TECT", Doc: "more activity",
@@ -44834,7 +44959,7 @@ var PathParams = axon.PathSheets{
                                 pt.SWts.Adapt.HiMeanDecay = 0.0008 // 0.0008 best
                                 pt.SWts.Adapt.HiMeanThr = 0.5      // 0.5, 0.0008 goes the distance
                                 pt.SWts.Init.SPct = 1              // 1 &gt; 0.5
-                                pt.Learn.LRate.Base = 0.0005       // 0.001 &gt; 0.005 &gt; higher
+                                pt.Learn.LRate.Base = 0.001        // 0.001 &gt; 0.005 &gt; higher
                                 pt.Learn.DWt.SubMean = 1           // 1 &gt; 0 for trgavg weaker
                                 pt.Learn.DWt.CaPScale = 1          // Env10: 1
                                 pt.Learn.DWt.SynCa20.SetBool(false)
@@ -51776,16 +51901,17 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.ActAvg.HiTol = 0.0
                                 ly.Acts.Dt.LongAvgTau = 200 // 200 &gt; 20 for smoothing ripples
 
-                                ly.Acts.Decay.Act = 0.0   // 0 == .2
-                                ly.Acts.Decay.Glong = 0.6 // 0.6 def
-                                ly.Acts.Dend.SSGi = 2     // 2 new default
-                                ly.Acts.Dend.GExp = 0.2   // 0.2 &gt; 0.1 &gt; 0
-                                ly.Acts.Dend.GR = 3       // 2 good for 0.2
-                                ly.Acts.Dt.VmDendC = 500  // 500 def
-                                ly.Acts.GabaB.Gk = 0.012  // 0.012 &gt; 0.015 confirmed latest dev.34
-                                ly.Acts.NMDA.Ge = 0.006   // 0.006 def
-                                ly.Acts.NMDA.MgC = 1.4    // mg1, voff0, gbarexp.2, gbarr3 = better
-                                ly.Acts.NMDA.Voff = 0     // mg1, voff0 = mg1.4, voff5 w best params
+                                ly.Acts.Decay.GBuffs.SetBool(true) // true is significantly better
+                                ly.Acts.Decay.Act = 0              // does not replace GBuffs init
+                                ly.Acts.Decay.Glong = 0.8          // 0.6 &gt; 0 -- todo try time with 0?
+                                ly.Acts.Dend.SSGi = 2              // 2 new default
+                                ly.Acts.Dend.GExp = 0.2            // 0.2 &gt; 0.1 &gt; 0
+                                ly.Acts.Dend.GR = 3                // 2 good for 0.2
+                                ly.Acts.Dt.VmDendC = 500           // 500 def
+                                ly.Acts.GabaB.Gk = 0.012           // 0.012 &gt; 0.015 confirmed latest dev.34
+                                ly.Acts.NMDA.Ge = 0.006            // 0.006 def
+                                ly.Acts.NMDA.MgC = 1.4             // mg1, voff0, gbarexp.2, gbarr3 = better
+                                ly.Acts.NMDA.Voff = 0              // mg1, voff0 = mg1.4, voff5 w best params
                                 ly.Acts.AK.Gk = 0.1
                                 ly.Acts.VGCC.Ge = 0.02 // non nmda: 0.15 good, 0.3 blows up, nmda: .02 best
                                 ly.Acts.VGCC.Ca = 25   // 25 / 10tau same as SpkVGCC
@@ -51829,7 +51955,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.RLRate.SpikeThr = 0.1 // 0.1 def
                                 ly.Learn.RLRate.Min = 0.001
 
-                                ly.Learn.Timing.On.SetBool(true) // time fails after a bit.
+                                ly.Learn.Timing.On.SetBool(false) // time fails after a bit.
                                 // ly.Learn.Timing.Refractory.SetBool(true)
                                 // ly.Learn.Timing.LearnThr = 0.1
                                 // ly.Learn.Timing.SynCaCycles = 160
@@ -51856,9 +51982,9 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.On.SetBool(true)        // needs pool-level
                                 ly.Inhib.Layer.FB = 1                 //
                                 ly.Inhib.Pool.FB = 4
-                                ly.Inhib.Layer.Gi = 1.0        // 1.1?
-                                ly.Inhib.Pool.Gi = 1.05        // was 0.95 but gi mult goes up..
-                                ly.Learn.CaLearn.PosBias = 1.1 // time: 1.1 &gt; others
+                                ly.Inhib.Layer.Gi = 1.0 // 1.1?
+                                ly.Inhib.Pool.Gi = 1.05 // was 0.95 but gi mult goes up..
+                                // ly.Learn.CaLearn.PosBias = 1.1 // time: 1.1 &gt; others
                         }</span>},
                 {Sel: ".V4", Doc: "pool inhib, sparse activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -51991,7 +52117,7 @@ var PathParams = axon.PathSheets{
                                 pt.SWts.Init.Mean = 0.4 // .4 here is key!
                                 pt.SWts.Limit.Min = 0.1 // .1-.7
                                 pt.SWts.Limit.Max = 0.7 //
-                                pt.PathScale.Abs = 1.8  // 1.4 &gt; 2.0 for color -- extra boost to get more v2 early on
+                                pt.PathScale.Abs = 1.4  // 1.4 for trial, 1.8 for time
                         }</span>},
                 {Sel: ".V1V2fmSm", Doc: "weaker",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
