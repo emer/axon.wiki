@@ -91,7 +91,7 @@
 				
 				<option value="file17">github.com/emer/axon/v2/axon/init-path.go (57.7%)</option>
 				
-				<option value="file18">github.com/emer/axon/v2/axon/layer.go (39.7%)</option>
+				<option value="file18">github.com/emer/axon/v2/axon/layer.go (40.9%)</option>
 				
 				<option value="file19">github.com/emer/axon/v2/axon/layerparams.go (53.4%)</option>
 				
@@ -103,7 +103,7 @@
 				
 				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (24.4%)</option>
 				
-				<option value="file24">github.com/emer/axon/v2/axon/learn.go (62.0%)</option>
+				<option value="file24">github.com/emer/axon/v2/axon/learn.go (63.0%)</option>
 				
 				<option value="file25">github.com/emer/axon/v2/axon/looper.go (0.0%)</option>
 				
@@ -10918,7 +10918,18 @@ func (ly *Layer) UnitVarNum() int {
         } else if varIndex &gt;= neurVars {
 </span></span>                return NeuronAvgs.Value(int(ni), int(NeuronVars(varIndex-neurVars)))
         } else if varIndex &lt; int(NeuronTraces) {
-</span>                return Neurons.Value(int(ni), int(di), int(varIndex))
+</span>                vi := NeuronVars(varIndex)
+                if vi == TPeakCycle || (vi &gt;= MinusCycle &amp;&amp; vi &lt;= LearnNow) {
+</span>                        vl := Neurons.Value(int(ni), int(di), int(varIndex))
+                        if vl &lt;= 0 {
+</span>                                return math32.NaN()
+                        }
+                        ctx := ly.Network.Context()
+</span>                        st := ((ctx.CyclesTotal - 1) / ctx.ThetaCycles) * ctx.ThetaCycles // start of current theta
+                        return vl - float32(st)
+                } else {
+</span>                        return Neurons.Value(int(ni), int(di), int(varIndex))
+                }
         } else {
 </span>                bi := (varIndex - int(NeuronTraces)) % NNeuronTraces
                 if bi &gt;= int(NetworkIxs[0].NNeuronTraceBins) {
@@ -12612,7 +12623,7 @@ func (pt *PathParams) DWtSynCortex(ctx *Context, rlay *LayerParams, syni, si, ri
 // DWtSynCortexEnabled is timing enabled version of DWtSynCortex
 func (pt *PathParams) DWtSynCortexEnabled(ctx *Context, rlay *LayerParams, syni, si, ri, lpi, pi, di uint32) {
         learnNow := int32(Neurons.Value(int(ri), int(di), int(LearnNow)))
-        enabled := int32(Neurons.Value(int(ri), int(di), int(LearnEnabled)))
+        enabled := int32(Neurons.Value(int(ri), int(di), int(LearnEnabledPrev)))
         winSt := ctx.CyclesTotal - 2*ctx.ThetaCycles
 </span>        winEd := ctx.CyclesTotal - ctx.ThetaCycles
         if learnNow == 0 || enabled &gt; learnNow || learnNow &lt; winSt || learnNow &gt; winEd { // not in this time window
@@ -12630,7 +12641,7 @@ func (pt *PathParams) DWtSynCortexEnabled(ctx *Context, rlay *LayerParams, syni,
 
 </span>        dwt := float32(0)
         if syCa &gt; pt.Learn.DWt.LearnThr { // todo: elminate?
-                bin := learnNow - int32(Neurons.Value(int(ri), int(di), int(LearnEnabledPrev))) // guaranteed to be in bounds here
+                bin := learnNow - enabled // guaranteed to be in bounds here
                 bi := NeuronTraceBinIndex(RecvLearnTrace, bin)
                 rLrn := Neurons.Value(int(ri), int(di), int(NeuronTraces+NeuronVars(bi))) // TimeDiff * RLRate * ETrLearn
                 //        if ri == 28 {
@@ -13442,7 +13453,6 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
         timeDiff += lt.TimeDiffDt * (gaDiff - timeDiff)
         Neurons.Set(timeDiff, int(ni), int(di), int(TimeDiff))
 
-        minusThr := lt.EnableCycles - 1
         minusCyc := int32(Neurons.Value(int(ni), int(di), int(MinusCycle)))
         gotMinus := minusCyc &gt; 0 &amp;&amp; ctx.CyclesTotal-minusCyc &lt;= lt.EnableCycles
 </span>
@@ -13455,71 +13465,66 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
                         Neurons.Set(timePeak, int(ni), int(di), int(TimePeak))
 </span>                        Neurons.Set(float32(peakCyc), int(ni), int(di), int(TPeakCycle))
 </span>                }
-                if ctx.CyclesTotal-peakCyc &lt; minusThr {
+                if ctx.CyclesTotal-peakCyc &lt; lt.EnableCycles {
 </span>                        return
                 }
                 minusCyc = peakCyc
                 Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
 </span>                Neurons.Set(float32(minusCyc), int(ni), int(di), int(MinusCycle))
                 Neurons.Set(timePeak, int(ni), int(di), int(MinusPeak))
+        } else {
+</span>                return // if we already have minus from the start, then we're done until next time
         }
 
-        // we have gotten the minus peak within enabled window
+        // we have just made the minus peak, at exactly EnableCycles past MinusCycle
+        // the following code only runs exactly once at this point for each neuron.
 
-        enabledThr := lt.EnableCycles
         learnImmed := lt.Cycles &gt;= 0 // LearnNow happens immediately after enabled
         // otherwise, wait for another minus peak and learn *prior* to that
-
-        enabled := int32(Neurons.Value(int(ni), int(di), int(LearnEnabled)))
-        isEnabled := enabled &gt; 0 &amp;&amp; ctx.CyclesTotal-enabled &lt;= enabledThr
-        learnNow := int32(Neurons.Value(int(ni), int(di), int(LearnNow)))
-        isLearning := learnNow &gt; 0 &amp;&amp; ctx.CyclesTotal-learnNow &lt;= enabledThr
         caD := Neurons.Value(int(ni), int(di), int(CaD))
+        learnNow := int32(Neurons.Value(int(ni), int(di), int(LearnNow)))
 </span>
-</span>        if !isEnabled {
-                if !learnImmed &amp;&amp; !isLearning { //
-                        prevEnabled := int32(Neurons.Value(int(ni), int(di), int(LearnEnabled)))
-                        pe := ctx.CyclesTotal - prevEnabled
-                        //        if prevEnabled &gt; 0 {
-                        //                fmt.Println(ni, ctx.CyclesTotal, minusCyc, prevEnabled, pe)
-                        //        }
-</span>                        isPrevEnabled := prevEnabled &gt; 0 &amp;&amp; minusCyc &gt; prevEnabled &amp;&amp; pe &lt;= ctx.ThetaCycles
-                        if isPrevEnabled {
-</span>                                lnow := minusCyc + lt.Cycles
-                                if lnow == ctx.CyclesTotal-ctx.Cycle { // don't hit right at start
-</span>                                        lnow--
-</span>                                }
-                                if lnow &lt; prevEnabled {
-</span>                                        lnow = prevEnabled // can't go back before that!
-</span>                                }
-                                if lnow-prevEnabled &gt;= 60 { // min limit on bins
-</span>                                        lnow = prevEnabled + 59
-                                }
-</span>                                Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow)) // will be in the past
-                                Neurons.Set(float32(enabled), int(ni), int(di), int(LearnEnabledPrev))
+</span>        if lt.Refractory.IsTrue() &amp;&amp; learnNow &gt; 0 { // if any learning has happened before
+                if caD &lt;= lt.LearnThr { // neuron went off, no longer refractory
+</span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
+                } else {
+</span>                        return // still refractory
+                }
+        }
+</span>
+        if !learnImmed {
+                prevEnabled := int32(Neurons.Value(int(ni), int(di), int(LearnEnabled))) // this is *previous* enabled -- not yet updated
+                pe := ctx.CyclesTotal - prevEnabled
+</span>                isPrevEnabled := prevEnabled &gt; 0 &amp;&amp; minusCyc &gt; prevEnabled &amp;&amp; pe &lt;= ctx.ThetaCycles+ctx.PlusCycles
+                if isPrevEnabled {
+</span>                        lnow := minusCyc + lt.Cycles
+                        if lnow == ctx.CyclesTotal-ctx.Cycle { // don't hit right at start
+</span>                                lnow--
+</span>                        }
+                        if lnow &lt; prevEnabled {
+</span>                                lnow = prevEnabled // can't go back before that!
+</span>                        }
+                        if lnow-prevEnabled &gt;= 60 { // min limit on bins
+</span>                                lnow = prevEnabled + 59
                         }
-</span>                }
-                if ctx.CyclesTotal-minusCyc &lt; lt.EnableCycles {
-</span>                        return
+</span>                        Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))                // will be in the past
+                        Neurons.Set(float32(prevEnabled), int(ni), int(di), int(LearnEnabledPrev)) // only save for learning ones
+                        // st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
+                        // fmt.Println(ni, "st:", st, "cyc:", ctx.CyclesTotal-st, "min:", minusCyc-st, "lnow:", lnow-st, "prevEnab:", prevEnabled-st, "pe:", pe)
+                } else {
+                        Neurons.Set(0.0, int(ni), int(di), int(LearnEnabledPrev)) // only save for learning ones
+</span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
                 }
-</span>                // just now enabled
-</span>                if lt.Refractory.IsTrue() &amp;&amp; learnNow &gt; 0 { // if any learning has happened before
-                        if caD &lt;= lt.LearnThr { // neuron went off, no longer refractory
-</span>                                Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
-                        } else {
-</span>                                return // still refractory
-                        }
-</span>                }
-                if caD &lt;= lt.LearnThr { // didn't get above threshold
-                        Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
-</span>                        return
-                }
-</span>                Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(LearnEnabled))
-                if learnImmed { // set LearnNow immediately when enabled, in the future
-                        lnow := ctx.CyclesTotal + lt.Cycles
-                        Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))
-</span>                        return
-                }
+        }
+</span>
+        if caD &lt;= lt.LearnThr { // didn't get above threshold *this time*
+                Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+</span>                return
+        }
+</span>        Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(LearnEnabled))
+        if learnImmed { // set LearnNow immediately when enabled, in the future
+                lnow := ctx.CyclesTotal + lt.Cycles
+</span>                Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))
         }
 }
 
@@ -13539,6 +13544,8 @@ func (lt *LearnTimingParams) LearnRecvTrace(ctx *Context, ni, di uint32) {
 </span>                }
                 return
         }
+        // this is saved in advance of knowing when learnNow will happen!
+        // and must be when LearnEnabled will be relevant.
 </span>        enabled := int32(Neurons.Value(int(ni), int(di), int(LearnEnabled)))
         if enabled == 0 {
 </span>                return
@@ -24031,10 +24038,9 @@ func StatLearnTiming(statsDir, currentDir *tensorfs.Node, net *Network, trialLev
                 levelDir := modeDir.Dir(level.String())
                 ndata := int(net.Context().NData)
                 ctx := net.Context()
-                stCyc := ctx.CyclesTotal - ctx.ThetaCycles
                 isiCyc := ctx.ISICycles
-                plusCyc := ctx.PlusCycles
-                errThr := isiCyc + ctx.MinusCycles/2
+                plusCyc := float64(ctx.PlusCycles)
+                errThr := float64(isiCyc + ctx.MinusCycles/2)
                 nan := math.NaN()
                 for _, lnm := range layerNames </span><span class="cov0" title="0">{
                         for si, statName := range statNames </span><span class="cov0" title="0">{
@@ -24073,26 +24079,24 @@ func StatLearnTiming(statsDir, currentDir *tensorfs.Node, net *Network, trialLev
                                                 msErr := 0
                                                 msMiss := 0
                                                 for i := range n </span><span class="cov0" title="0">{
+                                                        // note: cycle values are already normalized to start at current thetacycle
+                                                        // and are set to NaN if 0
                                                         ov := anow.Float1D(i)
-                                                        fv := ov
                                                         cad := float32(cads.Float1D(i))
-                                                        if cad &lt; ly.Params.Learn.Timing.LearnThr </span><span class="cov0" title="0">{
+                                                        if math.IsNaN(ov) || cad &lt; ly.Params.Learn.Timing.LearnThr </span><span class="cov0" title="0">{
                                                                 anow.SetFloat1D(nan, i)
                                                                 continue</span>
                                                         }
-                                                        <span class="cov0" title="0">iv := int32(ov) - stCyc
+                                                        <span class="cov0" title="0">fv := ov
                                                         if si == 0 || si == 1 </span><span class="cov0" title="0">{
-                                                                if iv &lt; 0 </span><span class="cov0" title="0">{
+                                                                if ov &lt; 0 </span><span class="cov0" title="0">{
                                                                         fv = nan
                                                                         msMiss++
-                                                                }</span> else<span class="cov0" title="0"> if iv &gt; errThr </span><span class="cov0" title="0">{
+                                                                }</span> else<span class="cov0" title="0"> if ov &gt; errThr </span><span class="cov0" title="0">{
                                                                         msErr++
                                                                 }</span>
-                                                        }
-                                                        <span class="cov0" title="0">if ov == 0 || iv &lt; -plusCyc </span><span class="cov0" title="0">{
+                                                        } else<span class="cov0" title="0"> if ov &lt; -plusCyc </span><span class="cov0" title="0">{
                                                                 fv = nan // only record enabled neurons that got above threshold!
-                                                        }</span> else<span class="cov0" title="0"> {
-                                                                fv = float64(iv)
                                                         }</span>
                                                         <span class="cov0" title="0">anow.SetFloat1D(fv, i)</span>
                                                 }
@@ -56140,7 +56144,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.Refractory.SetBool(false) // ?
                                 ly.Learn.Timing.LearnThr = 0.1            // 0.1 best for trial-based
                                 ly.Learn.Timing.SynCaCycles = 160         // 160 best for trial-based
-                                ly.Learn.Timing.EnableCycles = 170
+                                ly.Learn.Timing.EnableCycles = 160
                                 ly.Learn.Timing.Cycles = -60    // -60 or 0
                                 ly.Learn.Timing.TimeDiffTau = 4 // 4 still best
                         }</span>},
@@ -56175,8 +56179,6 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.Layer.Gi = 1.1 // 1.1 &gt; 1.05 1.6.15 adapt
                                 ly.Inhib.Layer.FB = 4   // 4
-
-                                ly.Learn.Timing.EnableCycles = 160
                         }</span>},
                 {Sel: "#Output", Doc: "high inhib for one-hot output",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -60029,8 +60031,8 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.On.SetBool(true)
                                 ly.Learn.Timing.Refractory.SetBool(false)
                                 ly.Learn.Timing.SynCaCycles = 160
-                                ly.Learn.Timing.EnableCycles = 160
-                                ly.Learn.Timing.Cycles = -40 // -40 or 0
+                                ly.Learn.Timing.EnableCycles = 140
+                                ly.Learn.Timing.Cycles = 10 // -40 or 0
                                 ly.Learn.Timing.TimeDiffTau = 4
 
                                 // ly.Learn.CaLearn.ETraceTau = 4
