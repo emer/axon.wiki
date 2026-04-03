@@ -103,7 +103,7 @@
 				
 				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (24.4%)</option>
 				
-				<option value="file24">github.com/emer/axon/v2/axon/learn.go (63.0%)</option>
+				<option value="file24">github.com/emer/axon/v2/axon/learn.go (61.1%)</option>
 				
 				<option value="file25">github.com/emer/axon/v2/axon/looper.go (0.0%)</option>
 				
@@ -6081,20 +6081,20 @@ func (i *NeuronFlags) UnmarshalText(text []byte) error <span class="cov0" title=
         return enums.UnmarshalText(i, text, "NeuronFlags")
 }</span>
 
-var _NeuronVarsValues = []NeuronVars{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95}
+var _NeuronVarsValues = []NeuronVars{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96}
 
 // NeuronVarsN is the highest valid value for type NeuronVars, plus one.
 //
 //gosl:start
-const NeuronVarsN NeuronVars = 96
+const NeuronVarsN NeuronVars = 97
 
 //gosl:end
 
-var _NeuronVarsValueMap = map[string]NeuronVars{`Spike`: 0, `Spiked`: 1, `Act`: 2, `ActInt`: 3, `Ge`: 4, `Gi`: 5, `Gk`: 6, `Inet`: 7, `Vm`: 8, `VmDend`: 9, `ISI`: 10, `ISIAvg`: 11, `Ext`: 12, `Target`: 13, `CaM`: 14, `CaP`: 15, `CaD`: 16, `CaDPrev`: 17, `CaSyn`: 18, `LearnCa`: 19, `LearnCaM`: 20, `LearnCaP`: 21, `LearnCaD`: 22, `CaDiff`: 23, `GaM`: 24, `GaP`: 25, `GaD`: 26, `TimeDiff`: 27, `TimePeak`: 28, `TPeakCycle`: 29, `MinusPeak`: 30, `MinusCycle`: 31, `LearnEnabled`: 32, `LearnEnabledPrev`: 33, `LearnNow`: 34, `RLRate`: 35, `ETrace`: 36, `ETrLearn`: 37, `GnmdaSyn`: 38, `Gnmda`: 39, `GnmdaLrn`: 40, `GnmdaMaint`: 41, `NmdaCa`: 42, `Gvgcc`: 43, `VgccM`: 44, `VgccH`: 45, `VgccCa`: 46, `VgccCaInt`: 47, `Burst`: 48, `BurstPrv`: 49, `CtxtGe`: 50, `CtxtGeRaw`: 51, `CtxtGeOrig`: 52, `GgabaB`: 53, `GababM`: 54, `GababX`: 55, `Gak`: 56, `SSGiDend`: 57, `GknaMed`: 58, `GknaSlow`: 59, `Gkir`: 60, `KirM`: 61, `Gsk`: 62, `SKCaIn`: 63, `SKCaR`: 64, `SKCaM`: 65, `Gmahp`: 66, `MahpN`: 67, `Gsahp`: 68, `SahpCa`: 69, `SahpN`: 70, `ActM`: 71, `ActP`: 72, `Beta1`: 73, `Beta2`: 74, `CaPMax`: 75, `CaPMaxCa`: 76, `GeNoise`: 77, `GeNoiseP`: 78, `GiNoise`: 79, `GiNoiseP`: 80, `GeExt`: 81, `GeRaw`: 82, `GeSyn`: 83, `GiRaw`: 84, `GiSyn`: 85, `GeInt`: 86, `GeIntNorm`: 87, `GiInt`: 88, `GModRaw`: 89, `GModSyn`: 90, `SMaintP`: 91, `GMaintRaw`: 92, `GMaintSyn`: 93, `NeurFlags`: 94, `NeuronTraces`: 95}
+var _NeuronVarsValueMap = map[string]NeuronVars{`Spike`: 0, `Spiked`: 1, `Act`: 2, `ActInt`: 3, `Ge`: 4, `Gi`: 5, `Gk`: 6, `Inet`: 7, `Vm`: 8, `VmDend`: 9, `ISI`: 10, `ISIAvg`: 11, `Ext`: 12, `Target`: 13, `CaM`: 14, `CaP`: 15, `CaD`: 16, `CaDPrev`: 17, `CaSyn`: 18, `LearnCa`: 19, `LearnCaM`: 20, `LearnCaP`: 21, `LearnCaD`: 22, `CaDiff`: 23, `GaM`: 24, `GaP`: 25, `GaD`: 26, `TimeDiff`: 27, `TimePeak`: 28, `TPeakCycle`: 29, `MinusPeak`: 30, `MinusCycle`: 31, `MinusWindow`: 32, `Enabled`: 33, `EnabledPrev`: 34, `LearnNow`: 35, `RLRate`: 36, `ETrace`: 37, `ETrLearn`: 38, `GnmdaSyn`: 39, `Gnmda`: 40, `GnmdaLrn`: 41, `GnmdaMaint`: 42, `NmdaCa`: 43, `Gvgcc`: 44, `VgccM`: 45, `VgccH`: 46, `VgccCa`: 47, `VgccCaInt`: 48, `Burst`: 49, `BurstPrv`: 50, `CtxtGe`: 51, `CtxtGeRaw`: 52, `CtxtGeOrig`: 53, `GgabaB`: 54, `GababM`: 55, `GababX`: 56, `Gak`: 57, `SSGiDend`: 58, `GknaMed`: 59, `GknaSlow`: 60, `Gkir`: 61, `KirM`: 62, `Gsk`: 63, `SKCaIn`: 64, `SKCaR`: 65, `SKCaM`: 66, `Gmahp`: 67, `MahpN`: 68, `Gsahp`: 69, `SahpCa`: 70, `SahpN`: 71, `ActM`: 72, `ActP`: 73, `Beta1`: 74, `Beta2`: 75, `CaPMax`: 76, `CaPMaxCa`: 77, `GeNoise`: 78, `GeNoiseP`: 79, `GiNoise`: 80, `GiNoiseP`: 81, `GeExt`: 82, `GeRaw`: 83, `GeSyn`: 84, `GiRaw`: 85, `GiSyn`: 86, `GeInt`: 87, `GeIntNorm`: 88, `GiInt`: 89, `GModRaw`: 90, `GModSyn`: 91, `SMaintP`: 92, `GMaintRaw`: 93, `GMaintSyn`: 94, `NeurFlags`: 95, `NeuronTraces`: 96}
 
-var _NeuronVarsDescMap = map[NeuronVars]string{0: `Spike is whether neuron has spiked or not on this cycle (0 or 1).`, 1: `Spiked is 1 if neuron has spiked within the last 10 cycles (msecs), corresponding to a nominal max spiking rate of 100 Hz, 0 otherwise. Useful for visualization and computing activity levels in terms of average spiked levels.`, 2: `Act is rate-coded activation value reflecting instantaneous estimated rate of spiking, based on 1 / ISIAvg. It is integrated over time for ActInt which is then used for performance statistics and layer average activations, etc. Should not be used for learning or other computations: just for stats / display.`, 3: `ActInt is integrated running-average activation value computed from Act with time constant Act.Dt.IntTau, to produce a longer-term integrated value reflecting the overall activation state across the ThetaCycle time scale, as the overall response of network to current input state. This is copied to ActM and ActP at the ends of the minus and plus phases, respectively, and used in computing some performance-level statistics (based on ActM). Should not be used for learning or other computations.`, 4: `Ge is total excitatory conductance, including all forms of excitation (e.g., NMDA). Does *not* include the Gbar.E factor.`, 5: `Gi is total inhibitory synaptic conductance, i.e., the net inhibitory input to the neuron. Does *not* include the Gbar.I factor.`, 6: `Gk is total potassium conductance, typically reflecting sodium-gated potassium currents involved in adaptation effects. Does *not* include the Gbar.K factor.`, 7: `Inet is net current produced by all channels, which drives update of Vm.`, 8: `Vm is the membrane potential at the cell body, which integrates Inet current over time, and drives spiking at the axon initial segment of the neuron.`, 9: `VmDend is the dendritic membrane potential, which has a slower time constant than Vm and is not subject to the VmR reset after spiking.`, 10: `ISI is the current inter-spike-interval, which counts up since last spike. Starts at -1 when initialized.`, 11: `ISIAvg is the average inter-spike-interval, i.e., the average time interval between spikes, integrated with ISITau rate constant (relatively fast) to capture something close to an instantaneous spiking rate. Starts at -1 when initialized, and goes to -2 after first spike, and is only valid after the second spike post-initialization.`, 12: `Ext is the external input: drives activation of unit from outside influences (e.g., sensory input).`, 13: `Target is the target value: drives learning to produce this activation value.`, 14: `CaM is the spike-driven calcium trace at the neuron level, which then drives longer time-integrated variables: [CaP] and [CaD]. These variables are used for statistics and display to capture spiking activity at different timescales. They fluctuate more than [Act] and [ActInt], but are closer to the biological variables driving learning. CaM is the exponential integration of SpikeG * Spike using the MTau time constant (typically 5), and simulates a calmodulin (CaM) like signal, at an abstract level.`, 15: `CaP is the continuous cascaded integration of [CaM] using the PTau time constant (typically 40), representing a neuron-level, purely spiking version of the plus, LTP direction of weight change in the Kinase learning rule, dependent on CaMKII. This is not used for learning (see [LearnCaP]), but instead for statistics as a representation of recent activity.`, 16: `CaD is the continuous cascaded integration [CaP] using the DTau time constant (typically 40), representing a neuron-level, purely spiking version of the minus, LTD direction of weight change in the Kinase learning rule, dependent on DAPK1. This is not used for learning (see [LearnCaD]), but instead for statistics as a representation of trial-level activity.`, 17: `CaDPrev is the final [CaD] activation state at the end of previous theta cycle. This is used for specialized learning mechanisms that operate on delayed sending activations.`, 18: `CaSyn is the neuron-level integration of spike-driven calcium, used to approximate synaptic calcium influx as a product of sender and receiver neuron CaSyn values, which are integrated separately because it is computationally much more efficient. CaSyn enters into a Sender * Receiver product at each synapse to give the effective credit assignment factor for learning. This value is driven directly by spikes, with an exponential integration time constant of 30 msec (default), which captures the coincidence window for pre*post firing on NMDA receptor opening. The neuron [NeuronTraces] values record the temporal trajectory of CaSyn over the course of the theta cycle window, and then the pre*post product is integrated over these bins at the synaptic level.`, 19: `LearnCa is the receiving neuron calcium signal, which is integrated up to [LearnCaP] and [LearnCaD], the difference of which is the temporal error component of the kinase cortical learning rule. LearnCa combines NMDA via [NmdaCa] and spiking-driven VGCC [VgccCaInt] calcium sources. The NMDA signal reflects both sending and receiving activity, while the VGCC signal is purely receiver spiking, and a balance of both works best.`, 20: `LearnCaM is the integrated [LearnCa] at the MTau timescale (typically 5), simulating a calmodulin (CaM) like signal, which then drives [LearnCaP], and [LearnCaD] for the delta signal for error-driven learning.`, 21: `LearnCaP is the cascaded integration of [LearnCaM] using the PTau time constant (typically 40), representing the plus, LTP direction of weight change, capturing the function of CaMKII in the Kinase learning rule.`, 22: `LearnCaD is the cascaded integration of [LearnCaP] using the DTau time constant (typically 40), representing the minus, LTD direction of weight change, capturing the function of DAPK1 in the Kinase learning rule.`, 23: `CaDiff is difference between [LearnCaP] - [LearnCaD]. This is the error signal that drives error-driven learning.`, 24: `GaM is first-level integration of all input conductances g_a, which then drives longer time-integrated variables: [GaP] and [GaD]. These variables are used for timing of learning based on bursts of activity change over time: at the minus and plus phases.`, 25: `GaP is the continuous cascaded integration of [GaM] using the PTau time constant (typically 40), representing a neuron-level, all-conductance-based version of the plus, LTP direction of weight change in the Kinase learning rule.`, 26: `GaD is the continuous cascaded integration of [GaP] using the DTau time constant (typically 40), representing a neuron-level, all-conductance-based version of the minus, LTD direction of weight change in the Kinase learning rule.`, 27: `TimeDiff is the running time-average of |P - D| (absolute value), used for determining the timing of learning in terms of onsets of peaks. See [TPeakCycle]. GaP - GaD is used, as it is smoother and more reliable than LearnCaP - D.`, 28: `TimePeak is the current peak value of TimeDiff, used for computing [TPeakCycle] when [TimeDiff] &amp;gt; [TimePeak], which in turn determines [MinusPeak] after the enabling time window has passed.`, 29: `TPeakCycle is the absolute cycle (ms, CyclesTotal) when the last [TimePeak] value was updated.`, 30: `MinusPeak is the value of the last detected minus-phase peak, from [TimePeak], This typically occurs at the onset of the minus phase, and drives the timing of learning a given number of cycles after that.`, 31: `MinusCycle is the absolute cycle (ms, CyclesTotal) when the minus-phase peak was detected, from [TPeakCycle].`, 32: `LearnEnabled is the absolute cycle (ms, CyclesTotal) when the receiving neuron is above threshold for learning, and a minus-phase peak has been detected. For neocortex, this is after a minimum number of cycles after the minus phase peak [MinusCycle], or at the end of theta cycle if not using continuous time peak-based learning timing. See [LearnTimingParams].`, 33: `LearnEnabledPrev is the absolute cycle (ms, CyclesTotal) for the previous [LearnEnabled] value, if set. This is used for learning that is triggered by a minus phase subsequent to being enabled.`, 34: `LearnNow is the absolute cycle (ms, CyclesTotal) when the receiving neuron actually learns. See [LearnEnabled] for enabling conditions, and [LearnTimingParams] for parameters. For neocortex, this can be based on going back from the subsequent minus phase peak, after being enabled (see [LearnEnabledPrev]).`, 35: `RLRate is recv-unit based learning rate multiplier, reflecting the sigmoid derivative computed from [CaD] of recv unit, and the normalized difference (CaP - CaD) / MAX(CaP - CaD).`, 36: `ETrace is the eligibility trace for this neuron.`, 37: `ETrLearn is the learning factor for the eligibility trace for this neuron. 1 + ETraceScale * [ETrace]`, 38: `GnmdaSyn is the integrated NMDA synaptic current on the receiving neuron. It adds GeRaw and decays with a time constant.`, 39: `Gnmda is the net postsynaptic (receiving) NMDA conductance, after Mg V-gating and Gbar. This is added directly to Ge as it has the same reversal potential.`, 40: `GnmdaLrn is learning version of integrated NMDA recv synaptic current. It adds [GeRaw] and decays with a time constant. This drives [NmdaCa] that then drives [LearnCa] for learning.`, 41: `GnmdaMaint is net postsynaptic maintenance NMDA conductance, computed from [GMaintSyn] and [GMaintRaw], after Mg V-gating and Gbar. This is added directly to Ge as it has the same reversal potential.`, 42: `NmdaCa is NMDA calcium computed from GnmdaLrn, drives learning via CaM.`, 43: `Gvgcc is conductance (via Ca) for VGCC voltage gated calcium channels.`, 44: `VgccM is activation gate of VGCC channels.`, 45: `VgccH inactivation gate of VGCC channels.`, 46: `VgccCa is the instantaneous VGCC calcium flux: can be driven by spiking or directly from Gvgcc.`, 47: `VgccCaInt is the time-integrated VGCC calcium flux. This is actually what drives learning.`, 48: `Burst is the layer 5 IB intrinsic bursting neural activation value, computed by thresholding the [CaP] value in Super superficial layers.`, 49: `BurstPrv is previous Burst bursting activation from prior time step. Used for context-based learning.`, 50: `CtxtGe is context (temporally delayed) excitatory conductance, driven by deep bursting at end of the plus phase, for CT layers.`, 51: `CtxtGeRaw is raw update of context (temporally delayed) excitatory conductance, driven by deep bursting at end of the plus phase, for CT layers.`, 52: `CtxtGeOrig is original CtxtGe value prior to any decay factor. Updates at end of plus phase.`, 53: `GgabaB is net GABA-B conductance, after Vm gating and Gk + Gbase. Applies to Gk, not Gi, for GIRK, with .1 reversal potential.`, 54: `GababM is the GABA-B / GIRK activation, which is a time-integrated value with rise and decay time constants.`, 55: `GababX is GABA-B / GIRK internal drive variable. This gets the raw activation and decays.`, 56: `Gak is the conductance of A-type K potassium channels.`, 57: `SSGiDend is the amount of SST+ somatostatin positive slow spiking inhibition applied to dendritic Vm (VmDend).`, 58: `GknaMed is the conductance of sodium-gated potassium channel (KNa) medium dynamics (Slick), which produces accommodation / adaptation.`, 59: `GknaSlow is the conductance of sodium-gated potassium channel (KNa) slow dynamics (Slack), which produces accommodation / adaptation.`, 60: `Gkir is the conductance of the potassium (K) inwardly rectifying channel, which is strongest at low membrane potentials. Can be modulated by DA.`, 61: `KirM is the Kir potassium (K) inwardly rectifying gating value.`, 62: `Gsk is Calcium-gated potassium channel conductance as a function of Gbar * SKCaM.`, 63: `SKCaIn is intracellular calcium store level, available to be released with spiking as SKCaR, which can bind to SKCa receptors and drive K current. replenishment is a function of spiking activity being below a threshold.`, 64: `SKCaR is the released amount of intracellular calcium, from SKCaIn, as a function of spiking events. This can bind to SKCa channels and drive K currents.`, 65: `SKCaM is the Calcium-gated potassium channel gating factor, driven by SKCaR via a Hill equation as in chans.SKPCaParams.`, 66: `Gmahp is medium time scale AHP conductance.`, 67: `MahpN is accumulating voltage-gated gating value for the medium time scale AHP.`, 68: `Gsahp is slow time scale AHP conductance.`, 69: `SahpCa is slowly accumulating calcium value that drives the slow AHP.`, 70: `SahpN is the sAHP gating value.`, 71: `ActM is ActInt activation state at end of third quarter, representing the posterior-cortical minus phase activation. This is used for statistics and monitoring network performance. Should not be used for learning or other computations.`, 72: `ActP is ActInt activation state at end of fourth quarter, representing the posterior-cortical plus_phase activation. This is used for statistics and monitoring network performance. Should not be used for learning or other computations.`, 73: `Beta1 is the activation state at the first beta cycle within current state processing window (i.e., at 50 msec), as saved by Beta1() function. Used for example in hippocampus for CA3, CA1 learning.`, 74: `Beta2 is the activation state at the second beta cycle within current state processing window (i.e., at 100 msec), as saved by Beta2() function. Used for example in hippocampus for CA3, CA1 learning.`, 75: `CaPMax is the maximum [CaP] across one theta cycle time window (max of CaPMaxCa). It is used for specialized algorithms that have more phasic behavior within a single trial, e.g., BG Matrix layer gating. Also useful for visualization of peak activity of neurons.`, 76: `CaPMaxCa is the Ca integrated like [CaP] but only starting at the MaxCycStart cycle, to prevent inclusion of carryover spiking from prior theta cycle trial. The PTau time constant otherwise results in significant carryover. This is the input to CaPMax.`, 77: `GeNoise is integrated noise excitatory conductance, added into Ge.`, 78: `GeNoiseP is accumulating poisson probability factor for driving excitatory noise spiking. Multiply times uniform random deviate at each time step, until it gets below the target threshold based on poisson lambda as function of noise firing rate.`, 79: `GiNoise is integrated noise inhibitory conductance, added into Gi.`, 80: `GiNoiseP is accumulating poisson probability factor for driving inhibitory noise spiking. Multiply times uniform random deviate at each time step, until it gets below the target threshold based on poisson lambda as a function of noise firing rate.`, 81: `GeExt is extra excitatory conductance added to Ge, from Ext input, GeCtxt etc.`, 82: `GeRaw is the raw excitatory conductance (net input) received from senders = current raw spiking drive.`, 83: `GeSyn is the time-integrated total excitatory (AMPA) synaptic conductance, with an instantaneous rise time from each spike (in GeRaw) and exponential decay with Dt.GeTau, aggregated over pathways. Does *not* include Gbar.E.`, 84: `GiRaw is the raw inhibitory conductance (net input) received from senders = current raw spiking drive.`, 85: `GiSyn is time-integrated total inhibitory synaptic conductance, with an instantaneous rise time from each spike (in GiRaw) and exponential decay with Dt.GiTau, aggregated over pathways -- does *not* include Gbar.I. This is added with computed FFFB inhibition to get the full inhibition in Gi.`, 86: `GeInt is integrated running-average activation value computed from Ge with time constant Act.Dt.IntTau, to produce a longer-term integrated value reflecting the overall Ge level across the ThetaCycle time scale (Ge itself fluctuates considerably). This is useful for stats to set strength of connections etc to get neurons into right range of overall excitatory drive.`, 87: `GeIntNorm is normalized GeInt value (divided by the layer maximum). This is used for learning in layers that require learning on subthreshold activity.`, 88: `GiInt is integrated running-average activation value computed from GiSyn with time constant Act.Dt.IntTau, to produce a longer-term integrated value reflecting the overall synaptic Gi level across the ThetaCycle time scale (Gi itself fluctuates considerably). Useful for stats to set strength of connections etc to get neurons into right range of overall inhibitory drive.`, 89: `GModRaw is raw modulatory conductance, received from GType = ModulatoryG pathways.`, 90: `GModSyn is syn integrated modulatory conductance, received from GType = ModulatoryG pathways.`, 91: `SMaintP is accumulating poisson probability factor for driving self-maintenance by simulating a population of mutually interconnected neurons. Multiply times uniform random deviate at each time step, until it gets below the target threshold based on poisson lambda based on accumulating self maint factor.`, 92: `GMaintRaw is raw maintenance conductance, received from GType = MaintG pathways.`, 93: `GMaintSyn is syn integrated maintenance conductance, integrated using MaintNMDA params.`, 94: `NeurFlags are bit flags for binary state variables, which are converted to / from uint32. These need to be in Vars because they can be differential per data (for ext inputs) and are writable (indexes are read only).`, 95: `NeuronTraces is a vector of values starting here, with aggregated [CaSyn] values in time bins of [NeuronTraceCycles] across two theta cycles, for computing synaptic calcium efficiently. Each bin = Sum(CaSyn / NeuronTraceCycles). Total number of bins = 2 * [Context.ThetaCycles] / NeuronTraceCycles. Use [NeuronTraceIndex] to access. Synaptic calcium is integrated from sender * receiver NeuronTraces values, with weights for CaP vs CaD that reflect their faster vs. slower time constants, respectively. CaD is used for the credit assignment factor, while CaP - CaD is used directly for error-driven learning at Target layers.`}
+var _NeuronVarsDescMap = map[NeuronVars]string{0: `Spike is whether neuron has spiked or not on this cycle (0 or 1).`, 1: `Spiked is 1 if neuron has spiked within the last 10 cycles (msecs), corresponding to a nominal max spiking rate of 100 Hz, 0 otherwise. Useful for visualization and computing activity levels in terms of average spiked levels.`, 2: `Act is rate-coded activation value reflecting instantaneous estimated rate of spiking, based on 1 / ISIAvg. It is integrated over time for ActInt which is then used for performance statistics and layer average activations, etc. Should not be used for learning or other computations: just for stats / display.`, 3: `ActInt is integrated running-average activation value computed from Act with time constant Act.Dt.IntTau, to produce a longer-term integrated value reflecting the overall activation state across the ThetaCycle time scale, as the overall response of network to current input state. This is copied to ActM and ActP at the ends of the minus and plus phases, respectively, and used in computing some performance-level statistics (based on ActM). Should not be used for learning or other computations.`, 4: `Ge is total excitatory conductance, including all forms of excitation (e.g., NMDA). Does *not* include the Gbar.E factor.`, 5: `Gi is total inhibitory synaptic conductance, i.e., the net inhibitory input to the neuron. Does *not* include the Gbar.I factor.`, 6: `Gk is total potassium conductance, typically reflecting sodium-gated potassium currents involved in adaptation effects. Does *not* include the Gbar.K factor.`, 7: `Inet is net current produced by all channels, which drives update of Vm.`, 8: `Vm is the membrane potential at the cell body, which integrates Inet current over time, and drives spiking at the axon initial segment of the neuron.`, 9: `VmDend is the dendritic membrane potential, which has a slower time constant than Vm and is not subject to the VmR reset after spiking.`, 10: `ISI is the current inter-spike-interval, which counts up since last spike. Starts at -1 when initialized.`, 11: `ISIAvg is the average inter-spike-interval, i.e., the average time interval between spikes, integrated with ISITau rate constant (relatively fast) to capture something close to an instantaneous spiking rate. Starts at -1 when initialized, and goes to -2 after first spike, and is only valid after the second spike post-initialization.`, 12: `Ext is the external input: drives activation of unit from outside influences (e.g., sensory input).`, 13: `Target is the target value: drives learning to produce this activation value.`, 14: `CaM is the spike-driven calcium trace at the neuron level, which then drives longer time-integrated variables: [CaP] and [CaD]. These variables are used for statistics and display to capture spiking activity at different timescales. They fluctuate more than [Act] and [ActInt], but are closer to the biological variables driving learning. CaM is the exponential integration of SpikeG * Spike using the MTau time constant (typically 5), and simulates a calmodulin (CaM) like signal, at an abstract level.`, 15: `CaP is the continuous cascaded integration of [CaM] using the PTau time constant (typically 40), representing a neuron-level, purely spiking version of the plus, LTP direction of weight change in the Kinase learning rule, dependent on CaMKII. This is not used for learning (see [LearnCaP]), but instead for statistics as a representation of recent activity.`, 16: `CaD is the continuous cascaded integration [CaP] using the DTau time constant (typically 40), representing a neuron-level, purely spiking version of the minus, LTD direction of weight change in the Kinase learning rule, dependent on DAPK1. This is not used for learning (see [LearnCaD]), but instead for statistics as a representation of trial-level activity.`, 17: `CaDPrev is the final [CaD] activation state at the end of previous theta cycle. This is used for specialized learning mechanisms that operate on delayed sending activations.`, 18: `CaSyn is the neuron-level integration of spike-driven calcium, used to approximate synaptic calcium influx as a product of sender and receiver neuron CaSyn values, which are integrated separately because it is computationally much more efficient. CaSyn enters into a Sender * Receiver product at each synapse to give the effective credit assignment factor for learning. This value is driven directly by spikes, with an exponential integration time constant of 30 msec (default), which captures the coincidence window for pre*post firing on NMDA receptor opening. The neuron [NeuronTraces] values record the temporal trajectory of CaSyn over the course of the theta cycle window, and then the pre*post product is integrated over these bins at the synaptic level.`, 19: `LearnCa is the receiving neuron calcium signal, which is integrated up to [LearnCaP] and [LearnCaD], the difference of which is the temporal error component of the kinase cortical learning rule. LearnCa combines NMDA via [NmdaCa] and spiking-driven VGCC [VgccCaInt] calcium sources. The NMDA signal reflects both sending and receiving activity, while the VGCC signal is purely receiver spiking, and a balance of both works best.`, 20: `LearnCaM is the integrated [LearnCa] at the MTau timescale (typically 5), simulating a calmodulin (CaM) like signal, which then drives [LearnCaP], and [LearnCaD] for the delta signal for error-driven learning.`, 21: `LearnCaP is the cascaded integration of [LearnCaM] using the PTau time constant (typically 40), representing the plus, LTP direction of weight change, capturing the function of CaMKII in the Kinase learning rule.`, 22: `LearnCaD is the cascaded integration of [LearnCaP] using the DTau time constant (typically 40), representing the minus, LTD direction of weight change, capturing the function of DAPK1 in the Kinase learning rule.`, 23: `CaDiff is difference between [LearnCaP] - [LearnCaD]. This is the error signal that drives error-driven learning.`, 24: `GaM is first-level integration of all input conductances g_a, which then drives longer time-integrated variables: [GaP] and [GaD]. These variables are used for timing of learning based on bursts of activity change over time: at the minus and plus phases.`, 25: `GaP is the continuous cascaded integration of [GaM] using the PTau time constant (typically 40), representing a neuron-level, all-conductance-based version of the plus, LTP direction of weight change in the Kinase learning rule.`, 26: `GaD is the continuous cascaded integration of [GaP] using the DTau time constant (typically 40), representing a neuron-level, all-conductance-based version of the minus, LTD direction of weight change in the Kinase learning rule.`, 27: `TimeDiff is the running time-average of |P - D| (absolute value), used for determining the timing of learning in terms of onsets of peaks. See [TPeakCycle]. GaP - GaD is used, as it is smoother and more reliable than LearnCaP - D.`, 28: `TimePeak is the current peak value of TimeDiff, used for computing [TPeakCycle] when [TimeDiff] &amp;gt; [TimePeak], which in turn determines [MinusPeak] after the enabling time window has passed.`, 29: `TPeakCycle is the absolute cycle (ms, CyclesTotal) when the last [TimePeak] value was updated.`, 30: `MinusPeak is the value of the last detected minus-phase peak, from [TimePeak], This typically occurs at the onset of the minus phase, and drives the timing of learning a given number of cycles after that.`, 31: `MinusCycle is the absolute cycle (ms, CyclesTotal) when the minus-phase peak occurred, copied from [TPeakCycle] for that peak.`, 32: `MinusWindow is the absolute cycle (ms, CyclesTotal) when the minus-phase peak detection window was reached, and the minus phase was detected. After this, there are additional cycles where the neuron could get over the CaD threshold for learning, or not. LearnNow is relative to this point.`, 33: `Enabled is the absolute cycle (ms, CyclesTotal) when the receiving neuron is above threshold for learning, and a minus-phase peak has been detected. For neocortex, this is after [MinusWindow], and the neuron CaD level has gone above the learning threshold, within a minimum number of cycles. If not using flexible learning timing, this is set to the end of the theta cycle. See [LearnTimingParams] for details.`, 34: `EnabledPrev is the absolute cycle (ms, CyclesTotal) for the previous [Enabled] value, if set. This is used for learning that is triggered by a minus phase subsequent to being enabled.`, 35: `LearnNow is the absolute cycle (ms, CyclesTotal) when the receiving neuron actually learns. See [Enabled] for enabling conditions, and [LearnTimingParams] for parameters. For neocortex, this can be based on going back from the subsequent minus phase peak, after being enabled (see [EnabledPrev]).`, 36: `RLRate is recv-unit based learning rate multiplier, reflecting the sigmoid derivative computed from [CaD] of recv unit, and the normalized difference (CaP - CaD) / MAX(CaP - CaD).`, 37: `ETrace is the eligibility trace for this neuron.`, 38: `ETrLearn is the learning factor for the eligibility trace for this neuron. 1 + ETraceScale * [ETrace]`, 39: `GnmdaSyn is the integrated NMDA synaptic current on the receiving neuron. It adds GeRaw and decays with a time constant.`, 40: `Gnmda is the net postsynaptic (receiving) NMDA conductance, after Mg V-gating and Gbar. This is added directly to Ge as it has the same reversal potential.`, 41: `GnmdaLrn is learning version of integrated NMDA recv synaptic current. It adds [GeRaw] and decays with a time constant. This drives [NmdaCa] that then drives [LearnCa] for learning.`, 42: `GnmdaMaint is net postsynaptic maintenance NMDA conductance, computed from [GMaintSyn] and [GMaintRaw], after Mg V-gating and Gbar. This is added directly to Ge as it has the same reversal potential.`, 43: `NmdaCa is NMDA calcium computed from GnmdaLrn, drives learning via CaM.`, 44: `Gvgcc is conductance (via Ca) for VGCC voltage gated calcium channels.`, 45: `VgccM is activation gate of VGCC channels.`, 46: `VgccH inactivation gate of VGCC channels.`, 47: `VgccCa is the instantaneous VGCC calcium flux: can be driven by spiking or directly from Gvgcc.`, 48: `VgccCaInt is the time-integrated VGCC calcium flux. This is actually what drives learning.`, 49: `Burst is the layer 5 IB intrinsic bursting neural activation value, computed by thresholding the [CaP] value in Super superficial layers.`, 50: `BurstPrv is previous Burst bursting activation from prior time step. Used for context-based learning.`, 51: `CtxtGe is context (temporally delayed) excitatory conductance, driven by deep bursting at end of the plus phase, for CT layers.`, 52: `CtxtGeRaw is raw update of context (temporally delayed) excitatory conductance, driven by deep bursting at end of the plus phase, for CT layers.`, 53: `CtxtGeOrig is original CtxtGe value prior to any decay factor. Updates at end of plus phase.`, 54: `GgabaB is net GABA-B conductance, after Vm gating and Gk + Gbase. Applies to Gk, not Gi, for GIRK, with .1 reversal potential.`, 55: `GababM is the GABA-B / GIRK activation, which is a time-integrated value with rise and decay time constants.`, 56: `GababX is GABA-B / GIRK internal drive variable. This gets the raw activation and decays.`, 57: `Gak is the conductance of A-type K potassium channels.`, 58: `SSGiDend is the amount of SST+ somatostatin positive slow spiking inhibition applied to dendritic Vm (VmDend).`, 59: `GknaMed is the conductance of sodium-gated potassium channel (KNa) medium dynamics (Slick), which produces accommodation / adaptation.`, 60: `GknaSlow is the conductance of sodium-gated potassium channel (KNa) slow dynamics (Slack), which produces accommodation / adaptation.`, 61: `Gkir is the conductance of the potassium (K) inwardly rectifying channel, which is strongest at low membrane potentials. Can be modulated by DA.`, 62: `KirM is the Kir potassium (K) inwardly rectifying gating value.`, 63: `Gsk is Calcium-gated potassium channel conductance as a function of Gbar * SKCaM.`, 64: `SKCaIn is intracellular calcium store level, available to be released with spiking as SKCaR, which can bind to SKCa receptors and drive K current. replenishment is a function of spiking activity being below a threshold.`, 65: `SKCaR is the released amount of intracellular calcium, from SKCaIn, as a function of spiking events. This can bind to SKCa channels and drive K currents.`, 66: `SKCaM is the Calcium-gated potassium channel gating factor, driven by SKCaR via a Hill equation as in chans.SKPCaParams.`, 67: `Gmahp is medium time scale AHP conductance.`, 68: `MahpN is accumulating voltage-gated gating value for the medium time scale AHP.`, 69: `Gsahp is slow time scale AHP conductance.`, 70: `SahpCa is slowly accumulating calcium value that drives the slow AHP.`, 71: `SahpN is the sAHP gating value.`, 72: `ActM is ActInt activation state at end of third quarter, representing the posterior-cortical minus phase activation. This is used for statistics and monitoring network performance. Should not be used for learning or other computations.`, 73: `ActP is ActInt activation state at end of fourth quarter, representing the posterior-cortical plus_phase activation. This is used for statistics and monitoring network performance. Should not be used for learning or other computations.`, 74: `Beta1 is the activation state at the first beta cycle within current state processing window (i.e., at 50 msec), as saved by Beta1() function. Used for example in hippocampus for CA3, CA1 learning.`, 75: `Beta2 is the activation state at the second beta cycle within current state processing window (i.e., at 100 msec), as saved by Beta2() function. Used for example in hippocampus for CA3, CA1 learning.`, 76: `CaPMax is the maximum [CaP] across one theta cycle time window (max of CaPMaxCa). It is used for specialized algorithms that have more phasic behavior within a single trial, e.g., BG Matrix layer gating. Also useful for visualization of peak activity of neurons.`, 77: `CaPMaxCa is the Ca integrated like [CaP] but only starting at the MaxCycStart cycle, to prevent inclusion of carryover spiking from prior theta cycle trial. The PTau time constant otherwise results in significant carryover. This is the input to CaPMax.`, 78: `GeNoise is integrated noise excitatory conductance, added into Ge.`, 79: `GeNoiseP is accumulating poisson probability factor for driving excitatory noise spiking. Multiply times uniform random deviate at each time step, until it gets below the target threshold based on poisson lambda as function of noise firing rate.`, 80: `GiNoise is integrated noise inhibitory conductance, added into Gi.`, 81: `GiNoiseP is accumulating poisson probability factor for driving inhibitory noise spiking. Multiply times uniform random deviate at each time step, until it gets below the target threshold based on poisson lambda as a function of noise firing rate.`, 82: `GeExt is extra excitatory conductance added to Ge, from Ext input, GeCtxt etc.`, 83: `GeRaw is the raw excitatory conductance (net input) received from senders = current raw spiking drive.`, 84: `GeSyn is the time-integrated total excitatory (AMPA) synaptic conductance, with an instantaneous rise time from each spike (in GeRaw) and exponential decay with Dt.GeTau, aggregated over pathways. Does *not* include Gbar.E.`, 85: `GiRaw is the raw inhibitory conductance (net input) received from senders = current raw spiking drive.`, 86: `GiSyn is time-integrated total inhibitory synaptic conductance, with an instantaneous rise time from each spike (in GiRaw) and exponential decay with Dt.GiTau, aggregated over pathways -- does *not* include Gbar.I. This is added with computed FFFB inhibition to get the full inhibition in Gi.`, 87: `GeInt is integrated running-average activation value computed from Ge with time constant Act.Dt.IntTau, to produce a longer-term integrated value reflecting the overall Ge level across the ThetaCycle time scale (Ge itself fluctuates considerably). This is useful for stats to set strength of connections etc to get neurons into right range of overall excitatory drive.`, 88: `GeIntNorm is normalized GeInt value (divided by the layer maximum). This is used for learning in layers that require learning on subthreshold activity.`, 89: `GiInt is integrated running-average activation value computed from GiSyn with time constant Act.Dt.IntTau, to produce a longer-term integrated value reflecting the overall synaptic Gi level across the ThetaCycle time scale (Gi itself fluctuates considerably). Useful for stats to set strength of connections etc to get neurons into right range of overall inhibitory drive.`, 90: `GModRaw is raw modulatory conductance, received from GType = ModulatoryG pathways.`, 91: `GModSyn is syn integrated modulatory conductance, received from GType = ModulatoryG pathways.`, 92: `SMaintP is accumulating poisson probability factor for driving self-maintenance by simulating a population of mutually interconnected neurons. Multiply times uniform random deviate at each time step, until it gets below the target threshold based on poisson lambda based on accumulating self maint factor.`, 93: `GMaintRaw is raw maintenance conductance, received from GType = MaintG pathways.`, 94: `GMaintSyn is syn integrated maintenance conductance, integrated using MaintNMDA params.`, 95: `NeurFlags are bit flags for binary state variables, which are converted to / from uint32. These need to be in Vars because they can be differential per data (for ext inputs) and are writable (indexes are read only).`, 96: `NeuronTraces is a vector of values starting here, with aggregated [CaSyn] values in time bins of [NeuronTraceCycles] across two theta cycles, for computing synaptic calcium efficiently. Each bin = Sum(CaSyn / NeuronTraceCycles). Total number of bins = 2 * [Context.ThetaCycles] / NeuronTraceCycles. Use [NeuronTraceIndex] to access. Synaptic calcium is integrated from sender * receiver NeuronTraces values, with weights for CaP vs CaD that reflect their faster vs. slower time constants, respectively. CaD is used for the credit assignment factor, while CaP - CaD is used directly for error-driven learning at Target layers.`}
 
-var _NeuronVarsMap = map[NeuronVars]string{0: `Spike`, 1: `Spiked`, 2: `Act`, 3: `ActInt`, 4: `Ge`, 5: `Gi`, 6: `Gk`, 7: `Inet`, 8: `Vm`, 9: `VmDend`, 10: `ISI`, 11: `ISIAvg`, 12: `Ext`, 13: `Target`, 14: `CaM`, 15: `CaP`, 16: `CaD`, 17: `CaDPrev`, 18: `CaSyn`, 19: `LearnCa`, 20: `LearnCaM`, 21: `LearnCaP`, 22: `LearnCaD`, 23: `CaDiff`, 24: `GaM`, 25: `GaP`, 26: `GaD`, 27: `TimeDiff`, 28: `TimePeak`, 29: `TPeakCycle`, 30: `MinusPeak`, 31: `MinusCycle`, 32: `LearnEnabled`, 33: `LearnEnabledPrev`, 34: `LearnNow`, 35: `RLRate`, 36: `ETrace`, 37: `ETrLearn`, 38: `GnmdaSyn`, 39: `Gnmda`, 40: `GnmdaLrn`, 41: `GnmdaMaint`, 42: `NmdaCa`, 43: `Gvgcc`, 44: `VgccM`, 45: `VgccH`, 46: `VgccCa`, 47: `VgccCaInt`, 48: `Burst`, 49: `BurstPrv`, 50: `CtxtGe`, 51: `CtxtGeRaw`, 52: `CtxtGeOrig`, 53: `GgabaB`, 54: `GababM`, 55: `GababX`, 56: `Gak`, 57: `SSGiDend`, 58: `GknaMed`, 59: `GknaSlow`, 60: `Gkir`, 61: `KirM`, 62: `Gsk`, 63: `SKCaIn`, 64: `SKCaR`, 65: `SKCaM`, 66: `Gmahp`, 67: `MahpN`, 68: `Gsahp`, 69: `SahpCa`, 70: `SahpN`, 71: `ActM`, 72: `ActP`, 73: `Beta1`, 74: `Beta2`, 75: `CaPMax`, 76: `CaPMaxCa`, 77: `GeNoise`, 78: `GeNoiseP`, 79: `GiNoise`, 80: `GiNoiseP`, 81: `GeExt`, 82: `GeRaw`, 83: `GeSyn`, 84: `GiRaw`, 85: `GiSyn`, 86: `GeInt`, 87: `GeIntNorm`, 88: `GiInt`, 89: `GModRaw`, 90: `GModSyn`, 91: `SMaintP`, 92: `GMaintRaw`, 93: `GMaintSyn`, 94: `NeurFlags`, 95: `NeuronTraces`}
+var _NeuronVarsMap = map[NeuronVars]string{0: `Spike`, 1: `Spiked`, 2: `Act`, 3: `ActInt`, 4: `Ge`, 5: `Gi`, 6: `Gk`, 7: `Inet`, 8: `Vm`, 9: `VmDend`, 10: `ISI`, 11: `ISIAvg`, 12: `Ext`, 13: `Target`, 14: `CaM`, 15: `CaP`, 16: `CaD`, 17: `CaDPrev`, 18: `CaSyn`, 19: `LearnCa`, 20: `LearnCaM`, 21: `LearnCaP`, 22: `LearnCaD`, 23: `CaDiff`, 24: `GaM`, 25: `GaP`, 26: `GaD`, 27: `TimeDiff`, 28: `TimePeak`, 29: `TPeakCycle`, 30: `MinusPeak`, 31: `MinusCycle`, 32: `MinusWindow`, 33: `Enabled`, 34: `EnabledPrev`, 35: `LearnNow`, 36: `RLRate`, 37: `ETrace`, 38: `ETrLearn`, 39: `GnmdaSyn`, 40: `Gnmda`, 41: `GnmdaLrn`, 42: `GnmdaMaint`, 43: `NmdaCa`, 44: `Gvgcc`, 45: `VgccM`, 46: `VgccH`, 47: `VgccCa`, 48: `VgccCaInt`, 49: `Burst`, 50: `BurstPrv`, 51: `CtxtGe`, 52: `CtxtGeRaw`, 53: `CtxtGeOrig`, 54: `GgabaB`, 55: `GababM`, 56: `GababX`, 57: `Gak`, 58: `SSGiDend`, 59: `GknaMed`, 60: `GknaSlow`, 61: `Gkir`, 62: `KirM`, 63: `Gsk`, 64: `SKCaIn`, 65: `SKCaR`, 66: `SKCaM`, 67: `Gmahp`, 68: `MahpN`, 69: `Gsahp`, 70: `SahpCa`, 71: `SahpN`, 72: `ActM`, 73: `ActP`, 74: `Beta1`, 75: `Beta2`, 76: `CaPMax`, 77: `CaPMaxCa`, 78: `GeNoise`, 79: `GeNoiseP`, 80: `GiNoise`, 81: `GiNoiseP`, 82: `GeExt`, 83: `GeRaw`, 84: `GeSyn`, 85: `GiRaw`, 86: `GiSyn`, 87: `GeInt`, 88: `GeIntNorm`, 89: `GiInt`, 90: `GModRaw`, 91: `GModSyn`, 92: `SMaintP`, 93: `GMaintRaw`, 94: `GMaintSyn`, 95: `NeurFlags`, 96: `NeuronTraces`}
 
 // String returns the string representation of this NeuronVars value.
 func (i NeuronVars) String() string <span class="cov8" title="1">{ return enums.String(i, _NeuronVarsMap) }</span>
@@ -12496,7 +12496,7 @@ import (
                 } else if isTarget {
 </span></span>                        pt.DWtSynTarget(ctx, syni, si, ri, lpi, pi, di)
 </span>                } else if rlay.Learn.Timing.On.IsTrue() {
-                        if rlay.Learn.Timing.Cycles &lt; 0 {
+                        if rlay.Learn.Timing.LearnCycles &lt; 0 {
 </span>                                pt.DWtSynCortexEnabled(ctx, rlay, syni, si, ri, lpi, pi, di)
                         } else {
 </span>                                pt.DWtSynCortex(ctx, rlay, syni, si, ri, lpi, pi, di)
@@ -12623,7 +12623,7 @@ func (pt *PathParams) DWtSynCortex(ctx *Context, rlay *LayerParams, syni, si, ri
 // DWtSynCortexEnabled is timing enabled version of DWtSynCortex
 func (pt *PathParams) DWtSynCortexEnabled(ctx *Context, rlay *LayerParams, syni, si, ri, lpi, pi, di uint32) {
         learnNow := int32(Neurons.Value(int(ri), int(di), int(LearnNow)))
-        enabled := int32(Neurons.Value(int(ri), int(di), int(LearnEnabledPrev)))
+        enabled := int32(Neurons.Value(int(ri), int(di), int(EnabledPrev)))
         winSt := ctx.CyclesTotal - 2*ctx.ThetaCycles
 </span>        winEd := ctx.CyclesTotal - ctx.ThetaCycles
         if learnNow == 0 || enabled &gt; learnNow || learnNow &lt; winSt || learnNow &gt; winEd { // not in this time window
@@ -13368,32 +13368,41 @@ type LearnTimingParams struct {
         // threshold. Applies only to timing based learning.
         Refractory slbool.Bool
 
-        // EnableCycles is the number of cycles (ms) relative to the minus phase
-        // peak, [MinusCycles], when [LearnEnabled] is set, if the CaD is above
-        // threshold. Otherwise, everything is reset at this point.
-        EnableCycles int32 `default:"170"`
+        // MinusWindow is the number of cycles (ms) for the minus phase
+        // peak-finding window: the highest [TimeDiff] value within this window
+        // becomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],
+        // and starting the window for [EnableCycles] to detect if the CaD is above
+        // threshold.
+        MinusWindow int32 `default:"150"`
 
-        // Cycles is the time offset in cycles (ms) for when learning occurs.
-        // If &gt;= 0, then it is relative to the [LearnEnabled] time (typically
-        // just set this to 0 and do everything with LearnEnabled).
-        // Otherwise it is relative to the minus peak, [MinusCycles], after
-        // LearnEnabledPrev, so that it goes back to the plus phase
-        // just before the start of the current minus phase.
-        Cycles int32 `default:"0"`
+        // EnableWindow is the number of cycles (ms) relative to the minus phase
+        // peak, [MinusCycles], to check if the CaD level gets above the LearnThr
+        // threshold, at which point [EnableCycles] is set.
+        EnableWindow int32 `default:"20"`
+
+        // LearnCycles is the time offset in cycles (ms) for when learning occurs.
+        // If &gt;= 0, then it is relative to the [MinusWindow] time.
+        // Otherwise it is relative to the [MinusCycles] peak time, if there was a
+        // prior [Enabled] event, which is then saved into [EnabledPrev], thus
+        // going back to the plus phase before the start of the current minus phase.
+        LearnCycles int32 `default:"0"`
 
         // Time constant for integrating [TimeDiff] as the absolute value of
         // CaDiff integrated over time to smooth out significant local bumps.
-        TimeDiffTau float32 `default:"2"`
+        TimeDiffTau float32 `default:"4"`
 
         // Dt is 1/Tau
         TimeDiffDt float32 `display:"-"`
+
+        pad, pad1, pad2 float32
 }
 
 func (lt *LearnTimingParams) Defaults() {
         lt.SynCaCycles = 160
         lt.LearnThr = 0.1
-        lt.EnableCycles = 170
-        lt.Cycles = 0
+        lt.MinusWindow = 150
+        lt.EnableWindow = 20
+        lt.LearnCycles = 0
         lt.TimeDiffTau = 4
 </span>        lt.Update()
 }
@@ -13419,7 +13428,7 @@ func (lt *LearnTimingParams) TimingReset(ctx *Context, ni, di uint32) {
 
 // LearnNowOff sets [LearnNow] to 0.
 func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
-        Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+        Neurons.Set(0.0, int(ni), int(di), int(Enabled))
 </span>        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
 }
 
@@ -13453,8 +13462,11 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
         timeDiff += lt.TimeDiffDt * (gaDiff - timeDiff)
         Neurons.Set(timeDiff, int(ni), int(di), int(TimeDiff))
 
+        minusThr := lt.MinusWindow + lt.EnableWindow
+
         minusCyc := int32(Neurons.Value(int(ni), int(di), int(MinusCycle)))
-        gotMinus := minusCyc &gt; 0 &amp;&amp; ctx.CyclesTotal-minusCyc &lt;= lt.EnableCycles
+        gotMinus := minusCyc &gt; 0 &amp;&amp; ctx.CyclesTotal-minusCyc &lt;= minusThr
+        justGotMinus := false
 </span>
         if !gotMinus {
                 timePeak := Neurons.Value(int(ni), int(di), int(TimePeak))
@@ -13465,21 +13477,18 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
                         Neurons.Set(timePeak, int(ni), int(di), int(TimePeak))
 </span>                        Neurons.Set(float32(peakCyc), int(ni), int(di), int(TPeakCycle))
 </span>                }
-                if ctx.CyclesTotal-peakCyc &lt; lt.EnableCycles {
+                if ctx.CyclesTotal-peakCyc &lt; lt.MinusWindow {
 </span>                        return
                 }
                 minusCyc = peakCyc
                 Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
-</span>                Neurons.Set(float32(minusCyc), int(ni), int(di), int(MinusCycle))
-                Neurons.Set(timePeak, int(ni), int(di), int(MinusPeak))
-        } else {
-</span>                return // if we already have minus from the start, then we're done until next time
+                Neurons.Set(float32(minusCyc), int(ni), int(di), int(MinusCycle))
+                Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(MinusWindow))
+</span>                Neurons.Set(timePeak, int(ni), int(di), int(MinusPeak))
+                justGotMinus = true
         }
 
-        // we have just made the minus peak, at exactly EnableCycles past MinusCycle
-        // the following code only runs exactly once at this point for each neuron.
-
-        learnImmed := lt.Cycles &gt;= 0 // LearnNow happens immediately after enabled
+        learnImmed := lt.LearnCycles &gt;= 0 // LearnNow happens immediately after enabled
         // otherwise, wait for another minus peak and learn *prior* to that
         caD := Neurons.Value(int(ni), int(di), int(CaD))
         learnNow := int32(Neurons.Value(int(ni), int(di), int(LearnNow)))
@@ -13492,12 +13501,12 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
                 }
         }
 </span>
-        if !learnImmed {
-                prevEnabled := int32(Neurons.Value(int(ni), int(di), int(LearnEnabled))) // this is *previous* enabled -- not yet updated
+        if !learnImmed &amp;&amp; justGotMinus { // learn on previous enabled state
+                prevEnabled := int32(Neurons.Value(int(ni), int(di), int(Enabled))) // this is *previous* enabled -- not yet updated
                 pe := ctx.CyclesTotal - prevEnabled
 </span>                isPrevEnabled := prevEnabled &gt; 0 &amp;&amp; minusCyc &gt; prevEnabled &amp;&amp; pe &lt;= ctx.ThetaCycles+ctx.PlusCycles
                 if isPrevEnabled {
-</span>                        lnow := minusCyc + lt.Cycles
+</span>                        lnow := minusCyc + lt.LearnCycles
                         if lnow == ctx.CyclesTotal-ctx.Cycle { // don't hit right at start
 </span>                                lnow--
 </span>                        }
@@ -13507,23 +13516,38 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
                         if lnow-prevEnabled &gt;= 60 { // min limit on bins
 </span>                                lnow = prevEnabled + 59
                         }
-</span>                        Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))                // will be in the past
-                        Neurons.Set(float32(prevEnabled), int(ni), int(di), int(LearnEnabledPrev)) // only save for learning ones
+</span>                        Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))           // will be in the past
+                        Neurons.Set(float32(prevEnabled), int(ni), int(di), int(EnabledPrev)) // only save for learning ones
                         // st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
                         // fmt.Println(ni, "st:", st, "cyc:", ctx.CyclesTotal-st, "min:", minusCyc-st, "lnow:", lnow-st, "prevEnab:", prevEnabled-st, "pe:", pe)
                 } else {
-                        Neurons.Set(0.0, int(ni), int(di), int(LearnEnabledPrev)) // only save for learning ones
+                        Neurons.Set(0.0, int(ni), int(di), int(EnabledPrev)) // only save for learning ones
 </span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
                 }
         }
-</span>
-        if caD &lt;= lt.LearnThr { // didn't get above threshold *this time*
-                Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+
+        minusWinCyc := int32(Neurons.Value(int(ni), int(di), int(MinusWindow)))
+        enabled := int32(Neurons.Value(int(ni), int(di), int(Enabled)))
+</span>        enabWin := enabled - minusWinCyc
+        if enabled &gt; 0 &amp;&amp; enabWin &gt;= 0 &amp;&amp; enabWin &lt; lt.EnableWindow { // already enabled
 </span>                return
         }
-</span>        Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(LearnEnabled))
+</span>
+</span>        if ctx.CyclesTotal-minusWinCyc &gt;= lt.EnableWindow { // not going to happen
+                if ctx.CyclesTotal-minusWinCyc == lt.EnableWindow {
+</span>                        Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+                        if learnImmed { // can't do this for !learnImmed, b/c could have just learned above, in past..
+</span>                                Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
+                        }
+</span>                }
+                return
+</span>        }
+        if caD &lt; lt.LearnThr { // didn't get above threshold *this time*
+</span>                return
+        }
+</span>        Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(Enabled))
         if learnImmed { // set LearnNow immediately when enabled, in the future
-                lnow := ctx.CyclesTotal + lt.Cycles
+                lnow := minusWinCyc + lt.LearnCycles
 </span>                Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))
         }
 }
@@ -13538,15 +13562,15 @@ func (lt *LearnTimingParams) LearnRecvTrace(ctx *Context, ni, di uint32) {
                 return
         }
 </span>        learnNow := int32(Neurons.Value(int(ni), int(di), int(LearnNow)))
-</span>        if lt.Cycles &gt;= 0 { // learn immediately after enabled
+</span>        if lt.LearnCycles &gt;= 0 { // learn immediately after enabled
                 if learnNow &gt; 0 &amp;&amp; ctx.CyclesTotal == learnNow+1 {
 </span>                        NeuronTraceSet(lrn, RecvLearnTrace, learnNow, ni, di)
 </span>                }
                 return
         }
         // this is saved in advance of knowing when learnNow will happen!
-        // and must be when LearnEnabled will be relevant.
-</span>        enabled := int32(Neurons.Value(int(ni), int(di), int(LearnEnabled)))
+        // and must be when Enabled will be relevant.
+</span>        enabled := int32(Neurons.Value(int(ni), int(di), int(Enabled)))
         if enabled == 0 {
 </span>                return
         }
@@ -13848,8 +13872,9 @@ func (ln *LearnNeuronParams) InitNeuronCa(ctx *Context, ni, di uint32) {
         Neurons.Set(0.0, int(ni), int(di), int(TPeakCycle))
         Neurons.Set(0, int(ni), int(di), int(MinusPeak))
         Neurons.Set(0, int(ni), int(di), int(MinusCycle))
-        Neurons.Set(0, int(ni), int(di), int(LearnEnabled))
-        Neurons.Set(0, int(ni), int(di), int(LearnEnabledPrev))
+        Neurons.Set(0, int(ni), int(di), int(MinusWindow))
+        Neurons.Set(0, int(ni), int(di), int(Enabled))
+        Neurons.Set(0, int(ni), int(di), int(EnabledPrev))
 </span>        Neurons.Set(0, int(ni), int(di), int(LearnNow))
 }
 
@@ -16618,28 +16643,34 @@ const (
         MinusPeak
 
         // MinusCycle is the absolute cycle (ms, CyclesTotal) when the minus-phase
-        // peak was detected, from [TPeakCycle].
+        // peak occurred, copied from [TPeakCycle] for that peak.
         MinusCycle
 
-        // LearnEnabled is the absolute cycle (ms, CyclesTotal) when the receiving
-        // neuron is above threshold for learning, and a minus-phase peak has been detected.
-        // For neocortex, this is after a minimum number of cycles after the
-        // minus phase peak [MinusCycle], or at the end of theta cycle
-        // if not using continuous time peak-based learning timing.
-        // See [LearnTimingParams].
-        LearnEnabled
+        // MinusWindow is the absolute cycle (ms, CyclesTotal) when the minus-phase
+        // peak detection window was reached, and the minus phase was detected.
+        // After this, there are additional cycles where the neuron could get over
+        // the CaD threshold for learning, or not. LearnNow is relative to this point.
+        MinusWindow
 
-        // LearnEnabledPrev is the absolute cycle (ms, CyclesTotal) for
-        // the previous [LearnEnabled] value, if set. This is used for
+        // Enabled is the absolute cycle (ms, CyclesTotal) when the receiving
+        // neuron is above threshold for learning, and a minus-phase peak has been
+        // detected. For neocortex, this is after [MinusWindow], and the neuron
+        // CaD level has gone above the learning threshold, within a minimum number
+        // of cycles. If not using flexible learning timing, this is set to the end
+        // of the theta cycle. See [LearnTimingParams] for details.
+        Enabled
+
+        // EnabledPrev is the absolute cycle (ms, CyclesTotal) for
+        // the previous [Enabled] value, if set. This is used for
         // learning that is triggered by a minus phase subsequent to
         // being enabled.
-        LearnEnabledPrev
+        EnabledPrev
 
         // LearnNow is the absolute cycle (ms, CyclesTotal) when the receiving
-        // neuron actually learns. See [LearnEnabled] for enabling conditions,
+        // neuron actually learns. See [Enabled] for enabling conditions,
         // and [LearnTimingParams] for parameters. For neocortex, this can be
         // based on going back from the subsequent minus phase peak, after
-        // being enabled (see [LearnEnabledPrev]).
+        // being enabled (see [EnabledPrev]).
         LearnNow
 
         // RLRate is recv-unit based learning rate multiplier, reflecting the sigmoid
@@ -17062,11 +17093,12 @@ var NeuronVarProps = map[string]string{
         "TimePeak":   `cat:"Learn"`,
         "TPeakCycle": `cat:"Learn" auto-scale:"+"`,
 
-        "MinusPeak":        `cat:"Learn" auto-scale:"+"`,
-        "MinusCycle":       `cat:"Learn" auto-scale:"+"`,
-        "LearnEnabled":     `cat:"Learn" auto-scale:"+"`,
-        "LearnEnabledPrev": `cat:"Learn" auto-scale:"+"`,
-        "LearnNow":         `cat:"Learn" auto-scale:"+"`,
+        "MinusPeak":   `cat:"Learn" auto-scale:"+"`,
+        "MinusCycle":  `cat:"Learn" auto-scale:"+"`,
+        "MinusWindow": `cat:"Learn" auto-scale:"+"`,
+        "Enabled":     `cat:"Learn" auto-scale:"+"`,
+        "EnabledPrev": `cat:"Learn" auto-scale:"+"`,
+        "LearnNow":    `cat:"Learn" auto-scale:"+"`,
 
         "RLRate":   `cat:"Learn" auto-scale:"+"`,
         "ETrace":   `cat:"Learn"`,
@@ -17329,7 +17361,7 @@ func (ly *LayerParams) IsNuclear() bool {
 </span>
         if ly.Type == CNeUpLayer || ly.Type == CNeDnLayer {
                 Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-                Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
                 Neurons.Set(0.0, int(ni), int(di), int(GaM))
                 Neurons.Set(0.0, int(ni), int(di), int(GaP))
                 Neurons.Set(0.0, int(ni), int(di), int(GaD))
@@ -17343,7 +17375,7 @@ func (ly *LayerParams) IsNuclear() bool {
 </span>        envCyc := ctx.CyclesTotal - effAct // cycle within envelope
         if envCyc &gt;= ly.Nuclear.ActionEnv {
                 Neurons.Set(0.0, int(ni), int(di), int(MinusCycle))
-                Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
 </span>                Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
         }
 }
@@ -17354,7 +17386,7 @@ func (ly *LayerParams) IsNuclear() bool {
 func (ly *LayerParams) NuclearDWtNeuron(ctx *Context, ni uint32) {
 </span>        dbase := float32(0)
 </span>        for di := uint32(0); di &lt; ly.MaxData; di++ {
-</span>                if Neurons.Value(int(ni), int(di), int(LearnEnabled)) == 1.0 { // non-baseline
+</span>                if Neurons.Value(int(ni), int(di), int(Enabled)) == 1.0 { // non-baseline
                         continue
                 }
 </span>                aerr := ly.Nuclear.ActTarget - Neurons.Value(int(ni), int(di), int(CaD))
@@ -17427,7 +17459,7 @@ func (ly *LayerParams) IOCopy(ctx *Context, lpi, pi, ni, di uint32) {
         ioi := uint32(ly.Nuclear.IOLayIndex)
         ioly := GetLayers(ioi)
         Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(LearnNow)), int(ni), int(di), int(LearnNow))
-        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(LearnEnabled)), int(ni), int(di), int(LearnEnabled))
+        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(Enabled)), int(ni), int(di), int(Enabled))
 </span>        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(MinusCycle)), int(ni), int(di), int(MinusCycle))
 }
 
@@ -17480,7 +17512,7 @@ func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
 </span>                Neurons.Set(0.0, int(ni), int(di), int(Spike))
                 if Neurons.Value(int(ni), int(di), int(GModSyn)) &gt; ly.IO.EfferentThr { // efferent always activates.
                         Neurons.Set(cycTot, int(ni), int(di), int(MinusCycle)) // efferent activation cycle
-                        Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+                        Neurons.Set(0.0, int(ni), int(di), int(Enabled))
 </span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
 </span>                }
                 return
@@ -17496,9 +17528,9 @@ func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
         errVal := gaP - oldInhib
 </span>        Neurons.Set(errVal, int(ni), int(di), int(TimeDiff))
         if gaP &gt; ly.Learn.Timing.LearnThr &amp;&amp; errVal &gt; ly.IO.ErrThr {
-                Neurons.Set(1.0, int(ni), int(di), int(Spike))        // error spike
-                Neurons.Set(cycTot, int(ni), int(di), int(LearnNow))  // record point of error
-</span>                Neurons.Set(1.0, int(ni), int(di), int(LearnEnabled)) // records that we got err spike
+                Neurons.Set(1.0, int(ni), int(di), int(Spike))       // error spike
+                Neurons.Set(cycTot, int(ni), int(di), int(LearnNow)) // record point of error
+</span>                Neurons.Set(1.0, int(ni), int(di), int(Enabled))     // records that we got err spike
         }
 }
 
@@ -17519,11 +17551,11 @@ func (ly *LayerParams) CNeLearn(ctx *Context, lpi, pi, ni, di uint32) {
 </span>        adev := math32.Abs(dev)
         if adev &gt; Neurons.Value(int(ni), int(di), int(GaP)) {
                 Neurons.Set(adev, int(ni), int(di), int(GaP))
-                Neurons.Set(dev, int(ni), int(di), int(GaM))          // actual direction for learning
-                Neurons.Set(cycTot, int(ni), int(di), int(LearnNow))  // learn at max
-</span>                Neurons.Set(1.0, int(ni), int(di), int(LearnEnabled)) // for visualization
+                Neurons.Set(dev, int(ni), int(di), int(GaM))         // actual direction for learning
+                Neurons.Set(cycTot, int(ni), int(di), int(LearnNow)) // learn at max
+</span>                Neurons.Set(1.0, int(ni), int(di), int(Enabled))     // for visualization
         } else {
-</span>                Neurons.Set(0.0, int(ni), int(di), int(LearnEnabled))
+</span>                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
         }
 }
 
@@ -24022,7 +24054,7 @@ func StatLearnTiming(statsDir, currentDir *tensorfs.Node, net *Network, trialLev
                 "MinusCycStdDev": "Standard deviation of MinusCycle.",
                 "MinusCycErrs":   "MinusCycle values out of standard minus phase range.",
                 "MinusCycMiss":   "MinusCycle misses -- failed to detect within current range.",
-                "EnabledCyc":     "Mean LearnEnabled cycle, relative to the theta cycle (trial)",
+                "EnabledCyc":     "Mean Enabled cycle, relative to the theta cycle (trial)",
                 "LearnNow":       "Mean LearnNow cycle, relative to the theta cycle (trial)",
         }
         levels := make([]enums.Enum, 10) // should be enough
@@ -24071,7 +24103,7 @@ func StatLearnTiming(statsDir, currentDir *tensorfs.Node, net *Network, trialLev
                                                 case 0, 1:<span class="cov0" title="0">
                                                         ly.UnitValuesSampleTensor(anow, "MinusCycle", di)</span>
                                                 case 4:<span class="cov0" title="0">
-                                                        ly.UnitValuesSampleTensor(anow, "LearnEnabled", di)</span>
+                                                        ly.UnitValuesSampleTensor(anow, "Enabled", di)</span>
                                                 case 5:<span class="cov0" title="0">
                                                         ly.UnitValuesSampleTensor(anow, "LearnNow", di)</span>
                                                 }
@@ -24793,7 +24825,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LayerV
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnCaParams", IDName: "learn-ca-params", Doc: "LearnCaParams parameterizes the neuron-level calcium signals driving learning:\nLearnCa = NMDA + VGCC Ca sources, where VGCC can be simulated from spiking or\nuse the more complex and dynamaic VGCC channel directly.\nLearnCa is then integrated in a cascading manner at multiple time scales:\nCaM (as in calmodulin), CaP (ltP, CaMKII, plus phase), CaD (ltD, DAPK1, minus phase).", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}, {Tool: "gosl", Directive: "import", Args: []string{"github.com/emer/axon/v2/kinase"}}}, Fields: []types.Field{{Name: "Norm", Doc: "Norm is the denominator used for normalizing [LearnCa], so the\nmax is roughly 1 - 1.5 or so, which works best in terms of previous\nstandard learning rules, and overall learning performance."}, {Name: "SpikeVGCC", Doc: "SpikeVGCC uses spikes to generate VGCC instead of actual VGCC current.\nSee SpikeVGCCa for calcium contribution from each spike."}, {Name: "SpikeVgccCa", Doc: "SpikeVgccCa is the multiplier on spike for computing Ca contribution\nto [LearnCa], in SpikeVGCC mode."}, {Name: "VgccTau", Doc: "VgccTau is the time constant of decay for VgccCa calcium.\nIt is highly transient around spikes, so decay and diffusion\nfactors are more important than for long-lasting NMDA factor.\nVgccCa is integrated separately in [VgccCaInt] prior to adding\ninto NMDA Ca in [LearnCa]."}, {Name: "PosBias", Doc: "PosBias is a multiplier on [LearnCaP] in computing [CaDiff] that drives learning.\nIn some rare cases this can be useful in adjusting overall weight dynamics."}, {Name: "ETraceTau", Doc: "ETraceTau is the time constant for integrating an eligibility trace factor,\nwhich computes an exponential integrator of local neuron-wise error gradients."}, {Name: "ETraceScale", Doc: "ETraceScale multiplies the contribution of the ETrace to learning, determining\nthe strength of its effect. This is definitely beneficial in cases that can\nbenefit from longer traces, such as the deep music sim.\nWhere beneficial, 0.1 or so is a useful value."}, {Name: "pad"}, {Name: "Dt", Doc: "Dt are time constants for integrating [LearnCa] across\nM, P and D cascading levels."}, {Name: "VgccDt", Doc: "VgccDt rate = 1 / tau"}, {Name: "ETraceDt", Doc: "ETraceDt rate = 1 / tau"}, {Name: "NormInv", Doc: "NormInv = 1 / Norm"}, {Name: "pad2"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnTimingParams", IDName: "learn-timing-params", Doc: "LearnTimingParams parameterizes the timing of Ca-driven Kinase\nalgorithm learning, based on detecting the first major peak of\ndifferential fast - slow activity associated with the start of\nthe minus phases: [MinusPeak]. Learning is enabled if CaD is above\nthreshold a given number of Cycles (ms) after that peak.\nLearning can actually occur a given number of cycles after that,\nor at a negative offset from the _subsequent_ minus peak, which\nshould follow the subsequent plus phase, and thus work better in\nmore variable timing contexts.", Fields: []types.Field{{Name: "SynCaCycles", Doc: "SynCaCycles is the number of cycles over which to integrate the synaptic\npre * post calcium trace, which provides the credit assignment factor.\nMust be a multiple of NeuronTraceCycles (10). Used for all learning (timed or not)."}, {Name: "LearnThr", Doc: "LearnThr is the threshold on CaD to be eligible for learning.\nApplies to non-timing based learning too."}, {Name: "On", Doc: "On indicates whether to use the timing parameters to drive\nlearning timing, or instead just learn at the end of the trial\nautomatically."}, {Name: "Refractory", Doc: "Refractory makes new learning depend on dropping below the learning\nthreshold. Applies only to timing based learning."}, {Name: "EnableCycles", Doc: "EnableCycles is the number of cycles (ms) relative to the minus phase\npeak, [MinusCycles], when [LearnEnabled] is set, if the CaD is above\nthreshold. Otherwise, everything is reset at this point."}, {Name: "Cycles", Doc: "Cycles is the time offset in cycles (ms) for when learning occurs.\nIf &gt;= 0, then it is relative to the [LearnEnabled] time (typically\njust set this to 0 and do everything with LearnEnabled).\nOtherwise it is relative to the minus peak, [MinusCycles], after\nLearnEnabledPrev, so that it goes back to the plus phase\njust before the start of the current minus phase."}, {Name: "TimeDiffTau", Doc: "Time constant for integrating [TimeDiff] as the absolute value of\nCaDiff integrated over time to smooth out significant local bumps."}, {Name: "TimeDiffDt", Doc: "Dt is 1/Tau"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnTimingParams", IDName: "learn-timing-params", Doc: "LearnTimingParams parameterizes the timing of Ca-driven Kinase\nalgorithm learning, based on detecting the first major peak of\ndifferential fast - slow activity associated with the start of\nthe minus phases: [MinusPeak]. Learning is enabled if CaD is above\nthreshold a given number of Cycles (ms) after that peak.\nLearning can actually occur a given number of cycles after that,\nor at a negative offset from the _subsequent_ minus peak, which\nshould follow the subsequent plus phase, and thus work better in\nmore variable timing contexts.", Fields: []types.Field{{Name: "SynCaCycles", Doc: "SynCaCycles is the number of cycles over which to integrate the synaptic\npre * post calcium trace, which provides the credit assignment factor.\nMust be a multiple of NeuronTraceCycles (10). Used for all learning (timed or not)."}, {Name: "LearnThr", Doc: "LearnThr is the threshold on CaD to be eligible for learning.\nApplies to non-timing based learning too."}, {Name: "On", Doc: "On indicates whether to use the timing parameters to drive\nlearning timing, or instead just learn at the end of the trial\nautomatically."}, {Name: "Refractory", Doc: "Refractory makes new learning depend on dropping below the learning\nthreshold. Applies only to timing based learning."}, {Name: "MinusWindow", Doc: "MinusWindow is the number of cycles (ms) for the minus phase\npeak-finding window: the highest [TimeDiff] value within this window\nbecomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],\nand starting the window for [EnableCycles] to detect if the CaD is above\nthreshold."}, {Name: "EnableWindow", Doc: "EnableWindow is the number of cycles (ms) relative to the minus phase\npeak, [MinusCycles], to check if the CaD level gets above the LearnThr\nthreshold, at which point [EnableCycles] is set."}, {Name: "LearnCycles", Doc: "LearnCycles is the time offset in cycles (ms) for when learning occurs.\nIf &gt;= 0, then it is relative to the [MinusWindow] time.\nOtherwise it is relative to the [MinusCycles] peak time, if there was a\nprior [Enabled] event, which is then saved into [EnabledPrev], thus\ngoing back to the plus phase before the start of the current minus phase."}, {Name: "TimeDiffTau", Doc: "Time constant for integrating [TimeDiff] as the absolute value of\nCaDiff integrated over time to smooth out significant local bumps."}, {Name: "TimeDiffDt", Doc: "Dt is 1/Tau"}, {Name: "pad"}, {Name: "pad1"}, {Name: "pad2"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.TrgAvgActParams", IDName: "trg-avg-act-params", Doc: "TrgAvgActParams govern the target and actual long-term average activity in neurons.\nTarget value is adapted by neuron-wise error and difference in actual vs. target.\ndrives synaptic scaling at a slow timescale (Network.SlowInterval).", Fields: []types.Field{{Name: "GiBaseInit", Doc: "GiBaseInit sets an initial [GiBase] value, as a proportion of TrgRange.Max - [TrgAvg].\nThis gives neurons differences in intrinsic inhibition / leak as a starting bias.\nThis is independent of using the target values to scale synaptic weights. Only used if &gt; 0."}, {Name: "RescaleOn", Doc: "RescaleOn is whether to use target average activity mechanism to rescale\nsynaptic weights, so that activity tracks the target values."}, {Name: "ErrLRate", Doc: "ErrLRate is the learning rate for adjustments to [TrgAvg] value based on the\nneuron-level error signal. Population TrgAvg values are renormalized to\na fixed overall average, in TrgRange. Generally, deviating from the default value\nof this parameter doesn't make much difference."}, {Name: "SynScaleRate", Doc: "SynScaleRate is a rate parameter for how much to scale synaptic weights\nin proportion to the [AvgDif] between target and actual proportion activity.\nThis determines the effective strength of the constraint, and larger models\nmay need more than the weaker default value."}, {Name: "SubMean", Doc: "SubMean is the amount of the mean [TrgAvg] change to subtract when updating.\n1 = full zero sum changes. 1 works best in general, but in some cases it\nmay be better to start with 0 and then increase using network SetSubMean\nmethod at a later point."}, {Name: "Permute", Doc: "Permute the order of TrgAvg values within layer. Otherwise they are just\nassigned in order from highest to lowest for easy visualization.\nGenerally must be true if any topographic weights are being used."}, {Name: "Pool", Doc: "Pool means use pool-level target values if pool-level inhibition and\n4D pooled layers are present. If pool sizes are relatively small,\nthen may not be useful to distribute targets just within pool."}, {Name: "pad"}, {Name: "TrgRange", Doc: "TrgRange is the range of target normalized average activations.\nIndividual neuron [TrgAvg] values are assigned values within this range,\nand clamped within this range. This is a critical parameter and the default\nusually works best."}}})
 
@@ -31275,7 +31307,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.LearnThr = 0.1 // 0.1 &gt; 0.15 &gt; 0.05 -- key even without timing!!!
 
                                 ly.Learn.Timing.SynCaCycles = 200 // 200 &gt; 180 &gt; 220 &gt; 250, 160 for 250/50 cyc
-                                ly.Learn.Timing.Cycles = 210      // 210 &gt;= 200 &gt;= 190 &gt; 220
+                                ly.Learn.Timing.LearnCycles = 210 // 210 &gt;= 200 &gt;= 190 &gt; 220
                                 // ly.Learn.Timing.TimeDiffTau = 4
                         }</span>},
                 {Sel: ".PFCLayer", Doc: "pfc",
@@ -41044,7 +41076,7 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
                         case "CNeUpGi":<span class="cov0" title="0">
                                 stat = layers[3].AvgMaxVarByPool("Gi", pool, di).Avg</span>
                         case "CNeUpLearn":<span class="cov0" title="0">
-                                stat = layers[3].AvgMaxVarByPool("LearnEnabled", pool, di).Avg</span>
+                                stat = layers[3].AvgMaxVarByPool("Enabled", pool, di).Avg</span>
                         case "CNeUpAbsDev":<span class="cov0" title="0">
                                 stat = layers[3].AvgMaxVarByPool("GaP", pool, di).Avg</span>
                         case "CNeDn":<span class="cov0" title="0">
@@ -41096,7 +41128,7 @@ func (ss *Sim) ConfigStatAdaptFilt() <span class="cov0" title="0">{
                                         case "CNeUpMax":<span class="cov0" title="0">
                                                 stat = axon.PoolAvgMax(axon.AMCaPMax, axon.AMCycle, axon.Max, cnepi, uint32(di))</span>
                                         case "IOErrs":<span class="cov0" title="0">
-                                                stat = ioly.AvgMaxVarByPool("LearnEnabled", 0, di).Avg</span>
+                                                stat = ioly.AvgMaxVarByPool("Enabled", 0, di).Avg</span>
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
                                         tsr.AppendRowFloat(float64(stat))</span>
@@ -56144,9 +56176,10 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.Refractory.SetBool(false) // ?
                                 ly.Learn.Timing.LearnThr = 0.1            // 0.1 best for trial-based
                                 ly.Learn.Timing.SynCaCycles = 160         // 160 best for trial-based
-                                ly.Learn.Timing.EnableCycles = 160
-                                ly.Learn.Timing.Cycles = -60    // -60 or 0
-                                ly.Learn.Timing.TimeDiffTau = 4 // 4 still best
+                                ly.Learn.Timing.MinusWindow = 140
+                                ly.Learn.Timing.EnableWindow = 40
+                                ly.Learn.Timing.LearnCycles = 30 // -60 or 0
+                                ly.Learn.Timing.TimeDiffTau = 4  // 4 still best
                         }</span>},
                 {Sel: "#V1", Doc: "pool inhib (not used), initial activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -60031,8 +60064,9 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.On.SetBool(true)
                                 ly.Learn.Timing.Refractory.SetBool(false)
                                 ly.Learn.Timing.SynCaCycles = 160
-                                ly.Learn.Timing.EnableCycles = 140
-                                ly.Learn.Timing.Cycles = 10 // -40 or 0
+                                ly.Learn.Timing.MinusWindow = 130
+                                ly.Learn.Timing.EnableWindow = 40
+                                ly.Learn.Timing.LearnCycles = -40 // 0 or -40
                                 ly.Learn.Timing.TimeDiffTau = 4
 
                                 // ly.Learn.CaLearn.ETraceTau = 4
@@ -61217,7 +61251,6 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.On.SetBool(false)
                                 ly.Learn.Timing.Refractory.SetBool(false)
                                 ly.Learn.Timing.SynCaCycles = 160
-                                ly.Learn.Timing.Cycles = 170
                                 ly.Learn.Timing.TimeDiffTau = 4
                         }</span>},
                 {Sel: "#Input", Doc: "critical now to specify the activity level",
@@ -64656,6 +64689,8 @@ func init() <span class="cov0" title="0">{
                 "DrivesLayer":                  reflect.ValueOf(axon.DrivesLayer),
                 "ETrLearn":                     reflect.ValueOf(axon.ETrLearn),
                 "ETrace":                       reflect.ValueOf(axon.ETrace),
+                "Enabled":                      reflect.ValueOf(axon.Enabled),
+                "EnabledPrev":                  reflect.ValueOf(axon.EnabledPrev),
                 "ExcitatoryG":                  reflect.ValueOf(axon.ExcitatoryG),
                 "Ext":                          reflect.ValueOf(axon.Ext),
                 "Exts":                         reflect.ValueOf(&amp;axon.Exts).Elem(),
@@ -64849,8 +64884,6 @@ func init() <span class="cov0" title="0">{
                 "LearnCaD":                     reflect.ValueOf(axon.LearnCaD),
                 "LearnCaM":                     reflect.ValueOf(axon.LearnCaM),
                 "LearnCaP":                     reflect.ValueOf(axon.LearnCaP),
-                "LearnEnabled":                 reflect.ValueOf(axon.LearnEnabled),
-                "LearnEnabledPrev":             reflect.ValueOf(axon.LearnEnabledPrev),
                 "LearnNow":                     reflect.ValueOf(axon.LearnNow),
                 "LogFilename":                  reflect.ValueOf(axon.LogFilename),
                 "LooperCycleStartFunc":         reflect.ValueOf(axon.LooperCycleStartFunc),
@@ -64866,6 +64899,7 @@ func init() <span class="cov0" title="0">{
                 "MinusPhaseNeuron":             reflect.ValueOf(axon.MinusPhaseNeuron),
                 "MinusPhasePool":               reflect.ValueOf(axon.MinusPhasePool),
                 "MinusPhasePost":               reflect.ValueOf(axon.MinusPhasePost),
+                "MinusWindow":                  reflect.ValueOf(axon.MinusWindow),
                 "ModulatoryG":                  reflect.ValueOf(axon.ModulatoryG),
                 "NNeuronLayerVars":             reflect.ValueOf(&amp;axon.NNeuronLayerVars).Elem(),
                 "NNeuronTraces":                reflect.ValueOf(&amp;axon.NNeuronTraces).Elem(),
