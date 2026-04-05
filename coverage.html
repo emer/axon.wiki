@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (43.3%)</option>
+				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (44.2%)</option>
 				
 				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (62.6%)</option>
 				
@@ -65,7 +65,7 @@
 				
 				<option value="file4">github.com/emer/axon/v2/axon/blanovelprjn.go (0.0%)</option>
 				
-				<option value="file5">github.com/emer/axon/v2/axon/context.go (69.4%)</option>
+				<option value="file5">github.com/emer/axon/v2/axon/context.go (75.0%)</option>
 				
 				<option value="file6">github.com/emer/axon/v2/axon/deep-layer.go (14.7%)</option>
 				
@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/emer/axon/v2/axon/enumgen.go (8.3%)</option>
 				
-				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (8.4%)</option>
+				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.3%)</option>
 				
 				<option value="file11">github.com/emer/axon/v2/axon/helpers.go (0.0%)</option>
 				
@@ -97,17 +97,17 @@
 				
 				<option value="file20">github.com/emer/axon/v2/axon/layertypes.go (50.0%)</option>
 				
-				<option value="file21">github.com/emer/axon/v2/axon/learn-layer.go (49.3%)</option>
+				<option value="file21">github.com/emer/axon/v2/axon/learn-layer.go (55.2%)</option>
 				
-				<option value="file22">github.com/emer/axon/v2/axon/learn-net.go (26.2%)</option>
+				<option value="file22">github.com/emer/axon/v2/axon/learn-net.go (83.9%)</option>
 				
-				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (24.4%)</option>
+				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (38.3%)</option>
 				
 				<option value="file24">github.com/emer/axon/v2/axon/learn.go (53.7%)</option>
 				
 				<option value="file25">github.com/emer/axon/v2/axon/looper.go (0.0%)</option>
 				
-				<option value="file26">github.com/emer/axon/v2/axon/network.go (52.6%)</option>
+				<option value="file26">github.com/emer/axon/v2/axon/network.go (56.0%)</option>
 				
 				<option value="file27">github.com/emer/axon/v2/axon/neuromod.go (53.5%)</option>
 				
@@ -121,7 +121,7 @@
 				
 				<option value="file32">github.com/emer/axon/v2/axon/path.go (70.3%)</option>
 				
-				<option value="file33">github.com/emer/axon/v2/axon/pathparams.go (41.1%)</option>
+				<option value="file33">github.com/emer/axon/v2/axon/pathparams.go (42.9%)</option>
 				
 				<option value="file34">github.com/emer/axon/v2/axon/pcore-layer.go (1.9%)</option>
 				
@@ -199,7 +199,7 @@
 				
 				<option value="file71">github.com/emer/axon/v2/fsfffb/fsfffb.go (0.0%)</option>
 				
-				<option value="file72">github.com/emer/axon/v2/kinase/linear/linear.go (97.2%)</option>
+				<option value="file72">github.com/emer/axon/v2/kinase/linear/linear.go (97.3%)</option>
 				
 				<option value="file73">github.com/emer/axon/v2/kinase/params.go (0.0%)</option>
 				
@@ -4539,11 +4539,11 @@ func (ctx *Context) CycleInc() <span class="cov8" title="1">{
 func (ctx *Context) SlowInc() (slow bool, adaptgi bool) <span class="cov8" title="1">{
         ctx.SlowCounter += int32(ctx.NData)
         ctx.AdaptGiCounter += int32(ctx.NData)
-        if ctx.SlowCounter &gt;= ctx.SlowInterval </span><span class="cov0" title="0">{
+        if ctx.SlowCounter &gt;= ctx.SlowInterval </span><span class="cov8" title="1">{
                 slow = true
                 ctx.SlowCounter = 0
         }</span>
-        <span class="cov8" title="1">if ctx.AdaptGiCounter &gt;= ctx.AdaptGiInterval </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if ctx.AdaptGiCounter &gt;= ctx.AdaptGiInterval </span><span class="cov8" title="1">{
                 adaptgi = true
                 ctx.AdaptGiCounter = 0
         }</span>
@@ -7203,10 +7203,10 @@ func GPURelease() <span class="cov8" title="1">{
 // MUST call RunDone (with optional vars to sync) after all Run calls.
 // Alternatively, a single-shot RunOneAdaptGiLayer call does Run and Done for a
 // single run-and-sync case.
-func RunAdaptGiLayer(n int) <span class="cov0" title="0">{
+func RunAdaptGiLayer(n int) <span class="cov8" title="1">{
         if UseGPU </span><span class="cov0" title="0">{
                 RunAdaptGiLayerGPU(n)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 RunAdaptGiLayerCPU(n)
         }</span>
 }
@@ -7220,7 +7220,7 @@ func RunAdaptGiLayerGPU(n int) <span class="cov0" title="0">{
 }</span>
 
 // RunAdaptGiLayerCPU runs the AdaptGiLayer kernel on the CPU.
-func RunAdaptGiLayerCPU(n int) <span class="cov0" title="0">{
+func RunAdaptGiLayerCPU(n int) <span class="cov8" title="1">{
         gpu.VectorizeFunc(0, n, AdaptGiLayer)
 }</span>
 
@@ -8337,10 +8337,10 @@ func RunOneSendSpike(n int, syncVars ...GPUVars) <span class="cov0" title="0">{
 // MUST call RunDone (with optional vars to sync) after all Run calls.
 // Alternatively, a single-shot RunOneSlowAdaptLayer call does Run and Done for a
 // single run-and-sync case.
-func RunSlowAdaptLayer(n int) <span class="cov0" title="0">{
+func RunSlowAdaptLayer(n int) <span class="cov8" title="1">{
         if UseGPU </span><span class="cov0" title="0">{
                 RunSlowAdaptLayerGPU(n)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 RunSlowAdaptLayerCPU(n)
         }</span>
 }
@@ -8354,7 +8354,7 @@ func RunSlowAdaptLayerGPU(n int) <span class="cov0" title="0">{
 }</span>
 
 // RunSlowAdaptLayerCPU runs the SlowAdaptLayer kernel on the CPU.
-func RunSlowAdaptLayerCPU(n int) <span class="cov0" title="0">{
+func RunSlowAdaptLayerCPU(n int) <span class="cov8" title="1">{
         gpu.VectorizeFunc(0, n, SlowAdaptLayer)
 }</span>
 
@@ -8379,10 +8379,10 @@ func RunOneSlowAdaptLayer(n int, syncVars ...GPUVars) <span class="cov0" title="
 // MUST call RunDone (with optional vars to sync) after all Run calls.
 // Alternatively, a single-shot RunOneSlowAdaptNeuron call does Run and Done for a
 // single run-and-sync case.
-func RunSlowAdaptNeuron(n int) <span class="cov0" title="0">{
+func RunSlowAdaptNeuron(n int) <span class="cov8" title="1">{
         if UseGPU </span><span class="cov0" title="0">{
                 RunSlowAdaptNeuronGPU(n)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 RunSlowAdaptNeuronCPU(n)
         }</span>
 }
@@ -8396,7 +8396,7 @@ func RunSlowAdaptNeuronGPU(n int) <span class="cov0" title="0">{
 }</span>
 
 // RunSlowAdaptNeuronCPU runs the SlowAdaptNeuron kernel on the CPU.
-func RunSlowAdaptNeuronCPU(n int) <span class="cov0" title="0">{
+func RunSlowAdaptNeuronCPU(n int) <span class="cov8" title="1">{
         gpu.VectorizeFunc(0, n, SlowAdaptNeuron)
 }</span>
 
@@ -9666,7 +9666,7 @@ func (ly *Layer) InitActAvgLayer(ctx *Context) {
 </span>                porder[i] = i
 </span>        }
         if ly.Params.Learn.TrgAvgAct.Permute.IsTrue() {
-</span>                randx.PermuteInts(porder, &amp;ly.Network.Rand)
+</span>                randx.PermuteInts(porder, ly.Network.Rand)
 </span>        }
         for lni := uint32(0); lni &lt; nn; lni++ {
 </span>                ni := ly.NeurStIndex + lni
@@ -9680,8 +9680,8 @@ func (ly *Layer) InitActAvgLayer(ctx *Context) {
                 NeuronAvgs.Set(ly.Params.Inhib.ActAvg.Nominal*trg, int(ni), int(ActAvg))
                 NeuronAvgs.Set(0, int(ni), int(AvgDif))
                 NeuronAvgs.Set(0, int(ni), int(DTrgAvg))
-                NeuronAvgs.Set(ly.Params.Acts.Init.GetGeBase(&amp;ly.Network.Rand), int(ni), int(GeBase))
-</span>                NeuronAvgs.Set(ly.Params.Acts.Init.GetGiBase(&amp;ly.Network.Rand), int(ni), int(GiBase))
+                NeuronAvgs.Set(ly.Params.Acts.Init.GetGeBase(ly.Network.Rand), int(ni), int(GeBase))
+</span>                NeuronAvgs.Set(ly.Params.Acts.Init.GetGiBase(ly.Network.Rand), int(ni), int(GiBase))
                 if gibinit &gt; 0 {
                         gib := gibinit * (tmax - trg)
 </span>                        NeuronAvgs.Set(gib, int(ni), int(GiBase))
@@ -9711,7 +9711,7 @@ func (ly *Layer) InitActAvgPools(ctx *Context) {
 </span>        }
 </span>        for spi := uint32(1); spi &lt; np; spi++ {
                 if ly.Params.Learn.TrgAvgAct.Permute.IsTrue() {
-</span>                        randx.PermuteInts(porder, &amp;ly.Network.Rand)
+</span>                        randx.PermuteInts(porder, ly.Network.Rand)
                 }
                 pi := ly.Params.PoolIndex(spi) // only using for idxs
                 nsi := PoolIxs.Value(int(pi), int(PoolNeurSt))
@@ -9728,8 +9728,8 @@ func (ly *Layer) InitActAvgPools(ctx *Context) {
                         NeuronAvgs.Set(ly.Params.Inhib.ActAvg.Nominal*trg, int(ni), int(ActAvg))
                         NeuronAvgs.Set(0, int(ni), int(AvgDif))
                         NeuronAvgs.Set(0, int(ni), int(DTrgAvg))
-                        NeuronAvgs.Set(ly.Params.Acts.Init.GetGeBase(&amp;ly.Network.Rand), int(ni), int(GeBase))
-</span>                        NeuronAvgs.Set(ly.Params.Acts.Init.GetGiBase(&amp;ly.Network.Rand), int(ni), int(GiBase))
+                        NeuronAvgs.Set(ly.Params.Acts.Init.GetGeBase(ly.Network.Rand), int(ni), int(GeBase))
+</span>                        NeuronAvgs.Set(ly.Params.Acts.Init.GetGiBase(ly.Network.Rand), int(ni), int(GiBase))
                         if gibinit &gt; 0 {
                                 gib := gibinit * (tmax - trg)
 </span>                                NeuronAvgs.Set(gib, int(ni), int(GiBase))
@@ -10241,7 +10241,7 @@ func (pt *Path) InitWeights(ctx *Context, nt *Network) {
 </span>                syIndexes := pt.RecvSynIxs(lni)
                 for _, syi := range syIndexes {
                         syni := pt.SynStIndex + syi
-</span>                        pt.InitWeightsSyn(ctx, syni, &amp;nt.Rand, smn, spct)
+</span>                        pt.InitWeightsSyn(ctx, syni, nt.Rand, smn, spct)
                         for di := uint32(0); di &lt; ctx.NData; di++ {
 </span>                                pt.InitWeightsSynTrace(ctx, syni, di)
                         }
@@ -10406,7 +10406,6 @@ import (
         "fmt"
         "io"
         "log"
-        "math/rand"
         "strconv"
         "strings"
 
@@ -11203,7 +11202,7 @@ func (ly *Layer) LesionNeurons(prop float32) int { //types:add
         if nn == 0 {
 </span>                return 0
         }
-        p := rand.Perm(int(nn))
+        p := ly.Network.Rand.Perm(int(nn))
 </span>        nl := int(prop * float32(nn))
         for lni := uint32(0); lni &lt; nn; lni++ {
                 nip := uint32(p[lni])
@@ -15614,6 +15613,7 @@ func (nt *Network) LateralConnectLayerPath(lay *Layer, pat paths.Pattern, pt *Pa
 // and NeuronTraceCycles which drive allocation of number of [NeuronTraces] neuron
 // variables and corresponding [GvSynCaWts] global scalar variables.
 func (nt *Network) Build() error { //types:add
+
         nix := nt.NetIxs()
         ctx := nt.Context()
         maxBins := ctx.NNeuronTraces()
@@ -18914,7 +18914,7 @@ type PathParams struct {
         Hip HipPathParams `display:"inline"`
 }
 
-func (pt *PathParams) IsInhib() bool <span class="cov0" title="0">{
+func (pt *PathParams) IsInhib() bool <span class="cov8" title="1">{
         return pt.Com.GType == InhibitoryG
 }</span>
 
@@ -28141,12 +28141,12 @@ import (
         "fmt"
         "image"
         "log/slog"
-        "math/rand"
         "slices"
         "strings"
 
         "cogentcore.org/core/base/iox/imagex"
         "cogentcore.org/core/math32"
+        "cogentcore.org/lab/base/randx"
         "cogentcore.org/lab/plot"
         "cogentcore.org/lab/plot/plots"
         "cogentcore.org/lab/stats/glm"
@@ -28208,6 +28208,14 @@ type Linear struct {
 
         // Data to fit the regression
         Data table.Table
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ls *Linear) Defaults() <span class="cov8" title="1">{
@@ -28233,14 +28241,18 @@ func (ls *Linear) Update() <span class="cov8" title="1">{
         ls.Recv.CaBins = make([]float32, ls.NumBins)
 }</span>
 
-func (ls *Linear) Init() <span class="cov8" title="1">{
+func (ls *Linear) Init(run int) <span class="cov8" title="1">{
+        if ls.RunRandSeed == 0 </span><span class="cov8" title="1">{
+                ls.RunRandSeed = 173
+        }</span>
+        <span class="cov8" title="1">randx.InitSysRand(&amp;ls.Rand, ls.RunRandSeed*(int64(run)+1))
         ls.Data.Init()
         ls.Send.Init()
         ls.Recv.Init()
         ls.StdSyn.Init()
         ls.LinearSyn.Init()
-        ls.InitTable()
-}</span>
+        ls.InitTable()</span>
+}
 
 func (ls *Linear) InitTable() <span class="cov8" title="1">{
         if ls.Data.NumColumns() &gt; 0 </span><span class="cov0" title="0">{
@@ -28310,7 +28322,7 @@ func (ls *Linear) Cycle(nr *Neuron, expInt float32, cyc int) <span class="cov8" 
         nr.Spike = 0
         bin := cyc / ls.CyclesPerBin
         if expInt &gt; 0 </span><span class="cov8" title="1">{
-                nr.SpikeP *= rand.Float32()
+                nr.SpikeP *= ls.Rand.Float32()
                 if nr.SpikeP &lt;= expInt </span><span class="cov8" title="1">{
                         nr.Spike = 1
                         nr.SpikeP = 1
@@ -29055,7 +29067,6 @@ package bench
 import (
         "fmt"
         "math"
-        "math/rand"
 
         "cogentcore.org/core/base/timer"
         "cogentcore.org/lab/base/randx"
@@ -29106,7 +29117,7 @@ var PathParams = axon.PathSheets{
         },
 }
 
-func ConfigNet(net *axon.Network, ctx *axon.Context, threads, units int, verbose bool) <span class="cov0" title="0">{
+func ConfigNet(net *axon.Network, threads, units int, verbose bool) <span class="cov0" title="0">{
         squn := int(math.Sqrt(float64(units)))
         shp := []int{squn, squn}
 
@@ -29174,7 +29185,7 @@ func ConfigEpcLog(dt *table.Table) <span class="cov0" title="0">{
         dt.AddFloat32Column("OutActAvg")
 }</span>
 
-func TrainNet(net *axon.Network, ctx *axon.Context, pats, epcLog *table.Table, epcs int, verbose, gpu bool) <span class="cov0" title="0">{
+func TrainNet(net *axon.Network, pats, epcLog *table.Table, epcs int, verbose, gpu bool) <span class="cov0" title="0">{
         if gpu </span><span class="cov0" title="0">{
                 // gpu.SetDebug(true)
                 axon.GPUInit()
@@ -29182,7 +29193,8 @@ func TrainNet(net *axon.Network, ctx *axon.Context, pats, epcLog *table.Table, e
         }</span>
         <span class="cov0" title="0">net.InitWeights()
         np := pats.NumRows()
-        porder := rand.Perm(np) // randomly permuted order of ints
+        porder := net.Rand.Perm(np) // randomly permuted order of ints
+        ctx := net.Context()
 
         epcLog.SetNumRows(epcs)
 
@@ -29284,7 +29296,6 @@ package benchlvis
 
 import (
         "fmt"
-        "math/rand"
 
         "cogentcore.org/core/base/timer"
         "cogentcore.org/lab/base/randx"
@@ -29332,7 +29343,7 @@ var PathParams = axon.PathSheets{
         },
 }
 
-func ConfigNet(ctx *axon.Context, net *axon.Network, inputNeurs, inputPools, pathways, hiddenNeurs, outputDim, threads, maxData int, verbose bool) <span class="cov0" title="0">{
+func ConfigNet(net *axon.Network, inputNeurs, inputPools, pathways, hiddenNeurs, outputDim, threads, maxData int, verbose bool) <span class="cov0" title="0">{
         net.SetMaxData(maxData)
 
         /*
@@ -29437,21 +29448,22 @@ func ConfigEpcLog(dt *table.Table) <span class="cov0" title="0">{
         dt.AddFloat32Column("OutActAvg")
 }</span>
 
-func TrainNet(ctx *axon.Context, net *axon.Network, pats, epcLog *table.Table, pathways, epcs int, verbose, useGPU bool) <span class="cov0" title="0">{
+func TrainNet(net *axon.Network, pats, epcLog *table.Table, pathways, epcs int, verbose, useGPU bool) <span class="cov0" title="0">{
         if useGPU </span><span class="cov0" title="0">{
                 // gpu.SetDebug(true)
                 axon.GPUInit()
                 axon.UseGPU = true
         }</span>
+        <span class="cov0" title="0">ctx := net.Context()
 
-        <span class="cov0" title="0">net.InitWeights()
+        net.InitWeights()
 
         // if useGPU {
         //         fmt.Println(axon.GPUSystem.Vars().StringDoc())
         // }
 
         np := pats.NumRows()
-        porder := rand.Perm(np) // randomly permuted order of ints
+        porder := net.Rand.Perm(np) // randomly permuted order of ints
 
         epcLog.SetNumRows(epcs)
 
@@ -29950,8 +29962,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -31169,14 +31180,16 @@ type MotorSeqEnv struct {
         // total number of units: NActions * NUnitsPer
         NUnits int `display:"-"`
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
-
-        // random seed
-        RandSeed int64 `edit:"-"`
-
         // named states: State, Target, PrevAction, Action
         States map[string]*tensor.Float32
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *MotorSeqEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -31196,8 +31209,7 @@ func (ev *MotorSeqEnv) Defaults() <span class="cov0" title="0">{
 // Config configures the world
 func (ev *MotorSeqEnv) Config(mode Modes, rndseed int64) <span class="cov0" title="0">{
         ev.Mode = mode
-        ev.RandSeed = rndseed
-        ev.Rand.NewRand(ev.RandSeed)
+        ev.RunRandSeed = rndseed
         ev.States = make(map[string]*tensor.Float32)
         ev.States["State"] = tensor.NewFloat32(ev.NUnitsPer, ev.SeqLen)
         ev.States["Target"] = tensor.NewFloat32(ev.NUnitsPer, ev.NActions)
@@ -31222,14 +31234,17 @@ func (ev *MotorSeqEnv) String() string <span class="cov0" title="0">{
 }</span>
 
 func (ev *MotorSeqEnv) Init(run int) <span class="cov0" title="0">{
-        ev.Rand.NewRand(ev.RandSeed + int64(run)*113)
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
         ev.Trial.Max = ev.SeqLen + 1 // rew
         ev.Trial.Init()
         ev.Trial.Cur = 0
         ev.InitSeqMap()
         ev.NCorrect, ev.Rew, ev.RPE = 0, 0, 0
-        ev.RewPred = ev.RewPredMin
-}</span>
+        ev.RewPred = ev.RewPredMin</span>
+}
 
 func (ev *MotorSeqEnv) State(el string) tensor.Values <span class="cov0" title="0">{
         return ev.States[el]
@@ -31317,7 +31332,7 @@ func (ev *MotorSeqEnv) ComputeReward() <span class="cov0" title="0">{
         // fmt.Println("rew, ncor:", ev.NCorrect, ev.SeqLen)
         if ev.PartialCredit </span><span class="cov0" title="0">{
                 prew := float32(ev.NCorrect) / float32(ev.SeqLen)
-                doRew := randx.BoolP32(prew, &amp;ev.Rand)
+                doRew := randx.BoolP32(prew, ev.Rand)
                 if doRew </span><span class="cov0" title="0">{
                         if ev.PartialGraded </span><span class="cov0" title="0">{
                                 ev.Rew = prew
@@ -32110,14 +32125,16 @@ type MotorSeqEnv struct {
         // total number of units: NActions * NUnitsPer
         NUnits int `display:"-"`
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
-
-        // random seed
-        RandSeed int64 `edit:"-"`
-
         // named states: State, Target, PrevAction, Action
         States map[string]*tensor.Float32
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *MotorSeqEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -32136,8 +32153,7 @@ func (ev *MotorSeqEnv) Defaults() <span class="cov0" title="0">{
 
 // Config configures the world
 func (ev *MotorSeqEnv) Config(rndseed int64) <span class="cov0" title="0">{
-        ev.RandSeed = rndseed
-        ev.Rand.NewRand(ev.RandSeed)
+        ev.RunRandSeed = rndseed
         ev.States = make(map[string]*tensor.Float32)
         ev.States["State"] = tensor.NewFloat32(ev.NUnitsPer, ev.SeqLen)
         ev.States["Target"] = tensor.NewFloat32(ev.NUnitsPer, ev.NActions)
@@ -32160,13 +32176,17 @@ func (ev *MotorSeqEnv) String() string <span class="cov0" title="0">{
 }</span>
 
 func (ev *MotorSeqEnv) Init(run int) <span class="cov0" title="0">{
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
         ev.Trial.Max = ev.SeqLen + 1 // rew
         ev.Trial.Init()
         ev.Trial.Cur = 0
         ev.InitSeqMap()
         ev.NCorrect, ev.Rew, ev.RPE = 0, 0, 0
-        ev.RewPred = ev.RewPredMin
-}</span>
+        ev.RewPred = ev.RewPredMin</span>
+}
 
 func (ev *MotorSeqEnv) State(el string) tensor.Values <span class="cov0" title="0">{
         return ev.States[el]
@@ -32254,7 +32274,7 @@ func (ev *MotorSeqEnv) ComputeReward() <span class="cov0" title="0">{
         // fmt.Println("rew, ncor:", ev.NCorrect, ev.SeqLen)
         if ev.PartialCreditAt &gt; 0 </span><span class="cov0" title="0">{
                 prew := float32(ev.NCorrect) / float32(ev.SeqLen)
-                doRew := randx.BoolP32(prew, &amp;ev.Rand)
+                doRew := randx.BoolP32(prew, ev.Rand)
                 if doRew </span><span class="cov0" title="0">{
                         if ev.PartialGraded </span><span class="cov0" title="0">{
                                 ev.Rew = prew
@@ -32354,7 +32374,7 @@ func RunSim(sim *Sim) error <span class="cov0" title="0">{
 
         epcs := tensor.NewFloat64(sim.Runs)
         for run := range sim.Runs </span><span class="cov0" title="0">{
-                td.Init()
+                td.Init(run)
                 env.Init(run)
                 finalRew := float32(0)
                 finalEpoch := 0
@@ -32416,8 +32436,6 @@ func RunSim(sim *Sim) error <span class="cov0" title="0">{
 package main
 
 import (
-        "math/rand"
-
         "cogentcore.org/core/math32"
         "cogentcore.org/lab/base/randx"
         "cogentcore.org/lab/tensor"
@@ -32504,6 +32522,14 @@ type TD struct {
 
         // Q are the state-action values: [States][Actions]
         Q tensor.Float32
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (td *TD) Defaults() {
@@ -32523,10 +32549,15 @@ func (td *TD) Config(states, actions int) {
 </span>        td.NActions = actions
 }
 
-func (td *TD) Init() {
+</span>func (td *TD) Init(run int) {
+        if td.RunRandSeed == 0 {
+</span>                td.RunRandSeed = 173
+        }
+        randx.InitSysRand(&amp;td.Rand, td.RunRandSeed*(int64(run)+1))
+
         td.Q.SetShapeSizes(td.NStates, td.NActions)
-        tensor.SetAllFloat64(&amp;td.Q, 0)
-</span>        td.EpochUpdate(0)
+</span>        tensor.SetAllFloat64(&amp;td.Q, 0)
+        td.EpochUpdate(0)
 }
 
 // EpochUpdate updates parameters for a new epoch.
@@ -32552,7 +32583,7 @@ func (td *TD) MaxQ(state int) (float32, int) {
 
 </span>func (td *TD) EpsilonGreedyAction(state int) int {
         if randx.BoolP(float64(td.Epsilon.Current)) {
-</span>                return rand.Intn(td.NActions)
+</span>                return td.Rand.Intn(td.NActions)
         }
 </span>        _, mi := td.MaxQ(state)
         return mi
@@ -32864,8 +32895,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -32972,7 +33002,7 @@ func (ss *Sim) ApplyInputs(mode Modes, trial, theta int) <span class="cov0" titl
 // ApplyRubicon applies Rubicon reward inputs
 func (ss *Sim) ApplyRubicon(ev *GoNoEnv, mode Modes, trial int, di uint32) <span class="cov0" title="0">{
         rp := &amp;ss.Net.Rubicon
-        rp.NewState(di, &amp;ss.Net.Rand) // first before anything else is updated
+        rp.NewState(di, ss.Net.Rand) // first before anything else is updated
         rp.EffortUrgencyUpdate(di, 1)
         if mode == Test </span><span class="cov0" title="0">{
                 rp.Urgency.Reset(di)
@@ -33661,7 +33691,6 @@ package bgventral
 
 import (
         "fmt"
-        "math/rand"
 
         "cogentcore.org/lab/base/randx"
         "cogentcore.org/lab/tensor"
@@ -33733,12 +33762,6 @@ type GoNoEnv struct {
         // pop code the values in ACCPos and Neg
         PopCode popcode.OneD
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
-
-        // random seed
-        RandSeed int64 `edit:"-"`
-
         // named states: ACCPos, ACCNeg
         States map[string]*tensor.Float32
 
@@ -33759,6 +33782,14 @@ type GoNoEnv struct {
 
         // reward prediction error: Rew - RewPred
         RPE float32 `edit:"-"`
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *GoNoEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -33783,8 +33814,7 @@ func (ev *GoNoEnv) Defaults() <span class="cov0" title="0">{
 // Config configures the world
 func (ev *GoNoEnv) Config(mode Modes, rndseed int64) <span class="cov0" title="0">{
         ev.Mode = mode
-        ev.RandSeed = rndseed
-        ev.Rand.NewRand(ev.RandSeed)
+        ev.RunRandSeed = rndseed
         ev.States = make(map[string]*tensor.Float32)
         ev.States["ACCPos"] = tensor.NewFloat32(ev.NUnitsY, ev.NUnitsX)
         ev.States["ACCNeg"] = tensor.NewFloat32(ev.NUnitsY, ev.NUnitsX)
@@ -33793,8 +33823,12 @@ func (ev *GoNoEnv) Config(mode Modes, rndseed int64) <span class="cov0" title="0
 }</span>
 
 func (ev *GoNoEnv) Init(run int) <span class="cov0" title="0">{
-        ev.Trial.Init()
-}</span>
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        ev.Trial.Init()</span>
+}
 
 func (ev *GoNoEnv) State(el string) tensor.Values <span class="cov0" title="0">{
         return ev.States[el]
@@ -33834,8 +33868,8 @@ func (ev *GoNoEnv) Step() bool <span class="cov0" title="0">{
                         ev.ACCNeg = float32(neg) * ev.TestInc
                         // fmt.Printf("idx: %d  di: %d  repn: %d  pos: %d  neg: %d\n", idx, di, repn, pos, neg)
                 }</span> else<span class="cov0" title="0"> {
-                        ev.ACCPos = rand.Float32()
-                        ev.ACCNeg = rand.Float32()
+                        ev.ACCPos = ev.Rand.Float32()
+                        ev.ACCNeg = ev.Rand.Float32()
                 }</span>
         }
         <span class="cov0" title="0">ev.RenderState()
@@ -34663,11 +34697,13 @@ type Env struct {
         // maximum length of any arm
         MaxLength int `edit:"-"`
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
 
-        // random seed
-        RandSeed int64 `edit:"-"`
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *Env) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -34688,13 +34724,7 @@ func (ev *Env) Defaults() <span class="cov0" title="0">{
 // takes the data parallel index di
 func (ev *Env) ConfigEnv(di int) <span class="cov0" title="0">{
         ev.Di = di
-        if ev.Rand.Rand == nil </span><span class="cov0" title="0">{
-                ev.Rand.NewRand(ev.RandSeed)
-        }</span> else<span class="cov0" title="0"> {
-                ev.Rand.Seed(ev.RandSeed)
-        }</span>
-
-        <span class="cov0" title="0">switch ev.Config.Paradigm </span>{
+        switch ev.Config.Paradigm </span>{
         case GroupGoodBad:<span class="cov0" title="0">
                 ev.ConfigGroupGoodBad()</span>
         }
@@ -34709,6 +34739,10 @@ func (ev *Env) Validate() error <span class="cov0" title="0">{
 // Init does updating preparing to run -- params could have changed since initial config
 // so updates everything except broad overall config stuff.
 func (ev *Env) Init(run int) <span class="cov0" title="0">{
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
         cfg := &amp;ev.Config
 
         ev.UpdateMaxLength()
@@ -34720,8 +34754,8 @@ func (ev *Env) Init(run int) <span class="cov0" title="0">{
         ev.States["Action"] = tensor.NewFloat32(cfg.Params.NYReps, int(ActionsN))
 
         ev.NewStart()
-        ev.JustConsumed = true // will trigger a new start again on Step
-}</span>
+        ev.JustConsumed = true</span> // will trigger a new start again on Step
+}
 
 func (ev *Env) State(el string) tensor.Values <span class="cov0" title="0">{
         return ev.States[el]
@@ -34730,7 +34764,7 @@ func (ev *Env) State(el string) tensor.Values <span class="cov0" title="0">{
 // NewStart starts a new approach run
 func (ev *Env) NewStart() <span class="cov0" title="0">{
         for _, arm := range ev.Config.Arms </span><span class="cov0" title="0">{ // do at start so it is consistent
-                arm.USAvail = randx.BoolP32(arm.USProb, &amp;ev.Rand)
+                arm.USAvail = randx.BoolP32(arm.USProb, ev.Rand)
         }</span>
         <span class="cov0" title="0">if ev.Config.Params.RandomStart </span><span class="cov0" title="0">{
                 ev.Arm = ev.Rand.Intn(len(ev.Config.Arms))
@@ -34987,7 +35021,7 @@ func (ev *Env) InstinctAct(justGated, hasGated bool) Actions <span class="cov0" 
         <span class="cov0" title="0">if ev.LastAct == Left || ev.LastAct == Right </span><span class="cov0" title="0">{
                 return ev.LastAct
         }</span>
-        <span class="cov0" title="0">if ev.Config.Params.AlwaysLeft || randx.BoolP(.5, &amp;ev.Rand) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ev.Config.Params.AlwaysLeft || randx.BoolP(.5, ev.Rand) </span><span class="cov0" title="0">{
                 return Left
         }</span>
         <span class="cov0" title="0">return Right</span>
@@ -35007,8 +35041,8 @@ func (ev *Env) CurCS() int <span class="cov0" title="0">{
 }</span>
 
 // MinMaxRand returns a random number in the range between Min and Max
-func MinMaxRand(mm minmax.F32, rand randx.SysRand) float32 <span class="cov0" title="0">{
-        return mm.Min + rand.Float32()*mm.Range()
+func MinMaxRand(mm minmax.F32, rnd randx.Rand) float32 <span class="cov0" title="0">{
+        return mm.Min + rnd.Float32()*mm.Range()
 }</span>
 
 // InactiveVal returns a new random inactive value from Config.Params.Inactive
@@ -35874,9 +35908,9 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 // note: names must be standard here!
                 <span class="cov0" title="0">trn.Name = env.ModeDi(Train, di)
                 trn.Defaults()
-                trn.RandSeed = 73
+                trn.RunRandSeed = 73
                 if !ss.Config.Env.SameSeed </span><span class="cov0" title="0">{
-                        trn.RandSeed += int64(di) * 73
+                        trn.RunRandSeed += int64(di) * 73
                 }</span>
                 <span class="cov0" title="0">trn.Config.NDrives = ss.Config.Env.NDrives
                 if ss.Config.Env.Config != "" </span><span class="cov0" title="0">{
@@ -36101,8 +36135,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -36297,7 +36330,7 @@ func (ss *Sim) ApplyInputs(mode Modes) <span class="cov0" title="0">{
 // ApplyRubicon applies Rubicon reward inputs.
 func (ss *Sim) ApplyRubicon(ev *armaze.Env, mode Modes, di uint32) <span class="cov0" title="0">{
         rp := &amp;ss.Net.Rubicon
-        rp.NewState(di, &amp;ss.Net.Rand) // first before anything else is updated
+        rp.NewState(di, ss.Net.Rand) // first before anything else is updated
         rp.SetGoalMaintFromLayer(di, ss.Net, "PLutilPT", 0.2)
         rp.DecodePVEsts(di, ss.Net)
         rp.SetGoalDistEst(di, float32(ev.Dist))
@@ -36306,7 +36339,7 @@ func (ss *Sim) ApplyRubicon(ev *armaze.Env, mode Modes, di uint32) <span class="
                 rp.SetUS(di, axon.Positive, ev.USConsumed, ev.USValue)
         }</span>
         <span class="cov0" title="0">rp.SetDrives(di, 0.5, ev.Drives...)
-        rp.Step(di, &amp;ss.Net.Rand)</span>
+        rp.Step(di, ss.Net.Rand)</span>
 }
 
 // NewRun intializes a new Run level of the model.
@@ -37537,7 +37570,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 // note: names must be standard here!
                 <span class="cov0" title="0">trn.Name = env.ModeDi(Train, di)
                 trn.Seq.Max = 25 // 25 sequences per epoch training
-                trn.RandSeed = 73 + int64(di)*73
+                trn.RunRandSeed = 73 + int64(di)*73
                 trn.TMatReber()
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         reflectx.SetFieldsFromMap(trn, ss.Config.Env.Env)
@@ -37546,7 +37579,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
 
                 tst.Name = env.ModeDi(Test, di)
                 tst.Seq.Max = 10
-                tst.RandSeed = 181 + int64(di)*181
+                tst.RunRandSeed = 181 + int64(di)*181
                 tst.TMatReber() // todo: random
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         reflectx.SetFieldsFromMap(tst, ss.Config.Env.Env)
@@ -37634,8 +37667,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -38333,12 +38365,13 @@ type FSAEnv struct {
         // within current sequence. It resets to 0 at start of each sequence.
         Trial env.Counter `display:"inline"`
 
-        // random number generator for the env. all random calls must use this.
-        // set seed here for weight initialization values.
-        Rand randx.SysRand `display:"-"`
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
 
-        // random seed.
-        RandSeed int64 `edit:"-"`
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 // InitTMat initializes matrix and labels to given size
@@ -38405,14 +38438,17 @@ func (ev *FSAEnv) String() string <span class="cov0" title="0">{
 }</span>
 
 func (ev *FSAEnv) Init(run int) <span class="cov0" title="0">{
-        ev.Rand.NewRand(ev.RandSeed)
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
         ev.Seq.Init()
         ev.Tick.Init()
         ev.Trial.Init()
         ev.Trial.Cur = -1 // init state -- key so that first Step() = 0
         ev.AState.Cur = 0
-        ev.AState.Prev = -1
-}</span>
+        ev.AState.Prev = -1</span>
+}
 
 // NextState sets NextStates including randomly chosen one at start
 func (ev *FSAEnv) NextState() <span class="cov0" title="0">{
@@ -38423,7 +38459,7 @@ func (ev *FSAEnv) NextState() <span class="cov0" title="0">{
         <span class="cov0" title="0">ri := ev.AState.Cur * nst
         ps := ev.TMat.Values[ri : ri+nst]
         ls := ev.Labels.Values[ri : ri+nst]
-        nxt := randx.PChoose64(ps, &amp;ev.Rand) // next state chosen at random
+        nxt := randx.PChoose64(ps, ev.Rand) // next state chosen at random
         ev.NextStates.Set1D(nxt, 0)
         ev.NextLabels.Set1D(ls[nxt], 0)
         idx := 1
@@ -39084,8 +39120,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // CurrentMode returns the current Train / Test mode from Context.
@@ -40757,8 +40792,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -44049,8 +44083,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -47047,15 +47080,6 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
         <span class="cov0" title="0">trnAB := tensorfs.DirTable(ss.Root.Dir("ABAC/Inputs/TrainAB"), nil)
         tstAll := tensorfs.DirTable(ss.Root.Dir("ABAC/Inputs/TestAll"), nil)
 
-        // this logic can be used to create train-test splits of a set of patterns:
-        // n := inputs.NumRows()
-        // order := rand.Perm(n)
-        // ntrn := int(0.85 * float64(n))
-        // trnEnv := table.NewView(inputs)
-        // tstEnv := table.NewView(inputs)
-        // trnEnv.Indexes = order[:ntrn]
-        // tstEnv.Indexes = order[ntrn:]
-
         // note: names must be standard here!
         trn.Name = Train.String()
         trn.Config(table.NewView(trnAB))
@@ -47119,8 +47143,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -48359,8 +48382,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -49101,7 +49123,6 @@ package kinasesim
 
 import (
         "fmt"
-        "math/rand"
 
         "cogentcore.org/core/math32"
         "github.com/emer/axon/v2/kinase"
@@ -49157,7 +49178,7 @@ func (kn *KinaseNeuron) StartTrial() <span class="cov0" title="0">{
 func (ss *Sim) Cycle(kn *KinaseNeuron, expInt float32, cyc int) <span class="cov0" title="0">{
         kn.Spike = 0
         if expInt &gt; 0 </span><span class="cov0" title="0">{
-                kn.SpikeP *= rand.Float32()
+                kn.SpikeP *= ss.Rand.Float32()
                 if kn.SpikeP &lt;= expInt </span><span class="cov0" title="0">{
                         kn.Spike = 1
                         kn.SpikeP = 1
@@ -49575,6 +49596,10 @@ type Sim struct {
         // GUI manages all the GUI elements
         GUI egui.GUI `display:"-"`
 
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
         // RandSeeds is a list of random seeds to use for each run.
         RandSeeds randx.Seeds `display:"-"`
 }
@@ -49594,6 +49619,7 @@ func (ss *Sim) ConfigSim() <span class="cov0" title="0">{
         tensorfs.CurRoot = ss.Root
         ss.RandSeeds.Init(100) // max 100 runs
         ss.InitRandSeed(0)
+        randx.InitSysRand(&amp;ss.Rand, ss.RandSeeds[0])
         ss.CaSpike.Defaults()
         ss.ConfigKinase()
         ss.ConfigStats()
@@ -49616,7 +49642,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
+        ss.RandSeeds.Set(run, ss.Rand)
 }</span>
 
 // Stop tells the sim to stop running
@@ -50265,13 +50291,13 @@ package lvis
 
 import (
         "fmt"
-        "math/rand"
         "path/filepath"
         "sort"
         "strings"
 
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fsx"
+        "cogentcore.org/lab/base/randx"
 )
 
 // Images implements management of lists of image files,
@@ -50323,6 +50349,9 @@ type Images struct {
         // FlatTest is the flat list of all testing images, as cat/filename.ext.
         // Flats() makes from above data.
         FlatTest []string
+
+        // Rand is the random number generator, copied from the env.
+        Rand randx.Rand `display:"-"`
 }
 
 // SetPath sets path, with given extensions, and separator
@@ -50447,7 +50476,7 @@ func (im *Images) SplitItems() <span class="cov0" title="0">{
                         itms[i] = it
                         i++
                 }</span>
-                <span class="cov0" title="0">pi := rand.Perm(nitm)
+                <span class="cov0" title="0">pi := im.Rand.Perm(nitm)
                 ntst := im.NTestPerCat
                 if ntst &gt;= nitm </span><span class="cov0" title="0">{
                         ntst = nitm / 2
@@ -50482,7 +50511,7 @@ func (im *Images) SplitNoItems() <span class="cov0" title="0">{
                         ntst = nitm / 2
                 }</span>
                 <span class="cov0" title="0">ntrn := nitm - ntst
-                slist := rand.Perm(nitm)
+                slist := im.Rand.Perm(nitm)
                 for i := 0; i &lt; ntrn; i++ </span><span class="cov0" title="0">{
                         im.ImagesTrain[ci] = append(im.ImagesTrain[ci], fls[slist[i]])
                 }</span>
@@ -50781,12 +50810,6 @@ type ImagesEnv struct {
         // output patterns: either localist or random
         Pats table.Table `display:"no-inline"`
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
-
-        // random seed
-        RandSeed int64 `edit"-"`
-
         // output pattern for current item
         Output tensor.Float32
 
@@ -50804,6 +50827,14 @@ type ImagesEnv struct {
 
         // Row of item list  -- this is actual counter driving everything
         Row env.Counter `display:"inline"`
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *ImagesEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -50859,13 +50890,12 @@ func (ev *ImagesEnv) Config(ndata int, netGPU *gpu.GPU) <span class="cov0" title
 }</span>
 
 func (ev *ImagesEnv) Init(run int) <span class="cov0" title="0">{
-        ev.RandSeed = int64(73 + run)
-        if ev.Rand.Rand == nil </span><span class="cov0" title="0">{
-                ev.Rand.NewRand(ev.RandSeed)
-        }</span> else<span class="cov0" title="0"> {
-                ev.Rand.Seed(ev.RandSeed)
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
         }</span>
-        <span class="cov0" title="0">ev.Row.Cur = -1 // init state -- key so that first Step() = 0
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        ev.Images.Rand = ev.Rand
+        ev.Row.Cur = -1 // init state -- key so that first Step() = 0
         nitm := len(ev.ImageList())
         if ev.EdRow &gt; 0 </span><span class="cov0" title="0">{
                 ev.EdRow = min(ev.EdRow, nitm)
@@ -50994,7 +51024,7 @@ func (ev *ImagesEnv) ConfigPatsRandom() {<span class="cov0" title="0">
 
 // NewShuffle generates a new random order of items to present
 func (ev *ImagesEnv) NewShuffle() <span class="cov0" title="0">{
-        randx.PermuteInts(ev.Shuffle, &amp;ev.Rand)
+        randx.PermuteInts(ev.Shuffle, ev.Rand)
 }</span>
 
 // CurImage returns current image based on row and
@@ -51031,9 +51061,9 @@ func (ev *ImagesEnv) OpenImage(st *TrialState) (image.Image, error) <span class=
 // RandTransforms generates random transforms
 func (ev *ImagesEnv) RandTransforms(st *TrialState) <span class="cov0" title="0">{
         if ev.TransSigma &gt; 0 </span><span class="cov0" title="0">{
-                st.Trans.X = float32(randx.GaussianGen(0, float64(ev.TransSigma), &amp;ev.Rand))
+                st.Trans.X = float32(randx.GaussianGen(0, float64(ev.TransSigma), ev.Rand))
                 st.Trans.X = math32.Clamp(st.Trans.X, -ev.TransMax.X, ev.TransMax.X)
-                st.Trans.Y = float32(randx.GaussianGen(0, float64(ev.TransSigma), &amp;ev.Rand))
+                st.Trans.Y = float32(randx.GaussianGen(0, float64(ev.TransSigma), ev.Rand))
                 st.Trans.Y = math32.Clamp(st.Trans.Y, -ev.TransMax.Y, ev.TransMax.Y)
         }</span> else<span class="cov0" title="0"> {
                 st.Trans.X = (ev.Rand.Float32()*2 - 1) * ev.TransMax.X
@@ -51765,8 +51795,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -53256,15 +53285,6 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">inputs := tensorfs.DirTable(ss.Root.Dir("Inputs/Train"), nil)
 
-        // this logic can be used to create train-test splits of a set of patterns:
-        // n := inputs.NumRows()
-        // order := rand.Perm(n)
-        // ntrn := int(0.85 * float64(n))
-        // trnEnv := table.NewView(inputs)
-        // tstEnv := table.NewView(inputs)
-        // trnEnv.Indexes = order[:ntrn]
-        // tstEnv.Indexes = order[ntrn:]
-
         // note: names must be standard here!
         trn.Name = Train.String()
         trn.Config(table.NewView(inputs))
@@ -53343,8 +53363,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -54399,8 +54418,7 @@ func (ss *Sim) NewRun() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // RunCycles updates neuron over specified number of cycles.
@@ -55136,11 +55154,13 @@ type LEDEnv struct {
         // CurLED one-hot output tensor, dims: [NData][4][5][NOutPer][1]
         Output tensor.Float32
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
 
-        // random seed: set this to control sequence
-        RandSeed int64 `edit:"-"`
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *LEDEnv) Trial(di int) *TrialState <span class="cov0" title="0">{
@@ -55185,13 +55205,12 @@ func (ev *LEDEnv) Config(ndata int, netGPU *gpu.GPU) <span class="cov0" title="0
 }</span>
 
 func (ev *LEDEnv) Init(run int) <span class="cov0" title="0">{
-        ev.Draw.Init()
-        ev.RandSeed = int64(73 + run)
-        if ev.Rand.Rand == nil </span><span class="cov0" title="0">{
-                ev.Rand.NewRand(ev.RandSeed)
-        }</span> else<span class="cov0" title="0"> {
-                ev.Rand.Seed(ev.RandSeed)
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
         }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        ev.Draw.Init()
+        ev.Rand.Init(ev.RunRandSeed * (int64(run) + 1))</span>
 }
 
 func (ev *LEDEnv) Step() bool <span class="cov0" title="0">{
@@ -55286,7 +55305,7 @@ func (ev *LEDEnv) DrawRandLED(di int, st *TrialState) <span class="cov0" title="
         st.LED = led
         st.DrawImage = paint.RenderToImage(ev.Draw.Paint)
         ev.SetOutput(di, led)
-        ev.XFormRand.Gen(&amp;st.XForm, &amp;ev.Rand)
+        ev.XFormRand.Gen(&amp;st.XForm, ev.Rand)
         st.XFormImage = st.XForm.Image(st.DrawImage)
 }</span>
 
@@ -55714,8 +55733,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -56260,11 +56278,11 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.Refractory.SetBool(false) // ?
                                 ly.Learn.Timing.LearnThr = 0.1            // 0.1 best for trial-based
                                 ly.Learn.Timing.SynCaCycles = 160         // 160 best for trial-based
-                                ly.Learn.Timing.Old.SetBool(true)
+                                ly.Learn.Timing.Old.SetBool(false)
                                 ly.Learn.Timing.MinusWindow = 120
-                                ly.Learn.Timing.LearnCycles = 0    // -60 or 0
-                                ly.Learn.Timing.EnableWindow = 170 // 50 is generally bad
-                                ly.Learn.Timing.TimeDiffTau = 4    // 4 still best
+                                ly.Learn.Timing.LearnCycles = 50  // -60 or 0
+                                ly.Learn.Timing.EnableWindow = 40 // 40 best
+                                ly.Learn.Timing.TimeDiffTau = 4   // 4 still best
                         }</span>},
                 {Sel: "#V1", Doc: "pool inhib (not used), initial activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -57238,8 +57256,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -57328,8 +57345,8 @@ func (ss *Sim) ApplyInputs(mode Modes, trial, theta int) <span class="cov0" titl
 // ApplyRubicon applies Rubicon reward inputs
 func (ss *Sim) ApplyRubicon(ev *PFCMaintEnv, mode Modes, trial int, di uint32) <span class="cov0" title="0">{
         rp := &amp;ss.Net.Rubicon
-        rp.NewState(di, &amp;ss.Net.Rand) // first before anything else is updated
-        if ev.Trial.Cur == 0 </span><span class="cov0" title="0">{        // reset maint on rew -- trial counter wraps around to 0
+        rp.NewState(di, ss.Net.Rand) // first before anything else is updated
+        if ev.Trial.Cur == 0 </span><span class="cov0" title="0">{       // reset maint on rew -- trial counter wraps around to 0
                 axon.GlobalSetRew(di, 1, true)
         }</span>
 }
@@ -57740,6 +57757,7 @@ package cond
 import (
         "fmt"
 
+        "cogentcore.org/lab/base/randx"
         "cogentcore.org/lab/tensor"
         "github.com/emer/emergent/v2/env"
 )
@@ -57810,6 +57828,14 @@ type CondEnv struct {
 
         // current rendered state tensors -- extensible map
         CurStates map[string]*tensor.Float32
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *CondEnv) Config(rmax int, rnm string) <span class="cov0" title="0">{
@@ -57837,6 +57863,10 @@ func (ev *CondEnv) String() string <span class="cov0" title="0">{ return ev.Sequ
 
 // Init sets current run index and max
 func (ev *CondEnv) Init(ridx int) <span class="cov0" title="0">{
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(ridx)+1))
         run := AllRuns[ev.RunName]
         ev.CurRun = *run
         ev.RunDesc = run.Desc
@@ -57844,8 +57874,8 @@ func (ev *CondEnv) Init(ridx int) <span class="cov0" title="0">{
         ev.Condition.Init()
         ev.Condition.Max = run.NConds()
         ev.InitCond()
-        ev.Tick.Cur = -1
-}</span>
+        ev.Tick.Cur = -1</span>
+}
 
 // InitCond initializes for current condition index
 func (ev *CondEnv) InitCond() <span class="cov0" title="0">{
@@ -57861,7 +57891,7 @@ func (ev *CondEnv) InitCond() <span class="cov0" title="0">{
         ev.Block.Max = cond.NBlocks
         ev.Sequence.Init()
         ev.Sequence.Max = cond.NSequences
-        ev.Sequences = SequenceReps(cnm)
+        ev.Sequences = SequenceReps(cnm, ev.Rand)
         ev.Tick.Init()
         trl := ev.Sequences[0]
         ev.Tick.Max = trl.NTicks</span>
@@ -58473,8 +58503,6 @@ var AllRuns = map[string]*Run{
 package cond
 
 import (
-        "math/rand"
-
         "cogentcore.org/core/math32"
         "cogentcore.org/lab/base/randx"
 )
@@ -58590,7 +58618,7 @@ func (cd *Block) Append(seq *Sequence) <span class="cov0" title="0">{
 // based on USProb probability.
 // If Condition.Permute is true, order of all sequences are permuted.
 // Gets the block name from the condition name.
-func SequenceReps(condNm string) []*Sequence <span class="cov0" title="0">{
+func SequenceReps(condNm string, rnd randx.Rand) []*Sequence <span class="cov0" title="0">{
         var seqs []*Sequence
         cond := AllConditions[condNm]
         cond.Name = condNm
@@ -58617,7 +58645,7 @@ func SequenceReps(condNm string) []*Sequence <span class="cov0" title="0">{
                                 for i := 0; i &lt; pn; i++ </span><span class="cov0" title="0">{
                                         usIsOn[i] = true
                                 }</span>
-                                <span class="cov0" title="0">rand.Shuffle(len(usIsOn), func(i, j int) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">rnd.Shuffle(len(usIsOn), func(i, j int) </span><span class="cov0" title="0">{
                                         usIsOn[i], usIsOn[j] = usIsOn[j], usIsOn[i]
                                 }</span>)
                         }
@@ -58626,7 +58654,7 @@ func SequenceReps(condNm string) []*Sequence <span class="cov0" title="0">{
                         trlNm := seq.Name + "_" + seq.Valence.String()
                         usOn := false
                         if !useIsOnList </span><span class="cov0" title="0">{
-                                usOn = randx.BoolP32(seq.USProb)
+                                usOn = randx.BoolP32(seq.USProb, rnd)
                         }</span> else<span class="cov0" title="0"> {
                                 usOn = usIsOn[ri]
                         }</span>
@@ -58638,7 +58666,7 @@ func SequenceReps(condNm string) []*Sequence <span class="cov0" title="0">{
                 }
         }
         <span class="cov0" title="0">if cond.Permute </span><span class="cov0" title="0">{
-                rand.Shuffle(len(seqs), func(i, j int) </span><span class="cov0" title="0">{
+                rnd.Shuffle(len(seqs), func(i, j int) </span><span class="cov0" title="0">{
                         seqs[i], seqs[j] = seqs[j], seqs[i]
                 }</span>)
         }
@@ -59373,8 +59401,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -59466,8 +59493,8 @@ func (ss *Sim) ApplyInputs(mode Modes) <span class="cov0" title="0">{
 // ApplyRubicon applies Rubicon reward inputs.
 func (ss *Sim) ApplyRubicon(ev *cond.CondEnv, mode Modes, seq *cond.Sequence) <span class="cov0" title="0">{
         rp := &amp;ss.Net.Rubicon
-        di := uint32(0)               // not doing NData here -- otherwise loop over
-        rp.NewState(di, &amp;ss.Net.Rand) // first before anything else is updated
+        di := uint32(0)              // not doing NData here -- otherwise loop over
+        rp.NewState(di, ss.Net.Rand) // first before anything else is updated
         rp.SetGoalMaintFromLayer(di, ss.Net, "ILposPT", 0.3)
         rp.DecodePVEsts(di, ss.Net)
         dist := math32.Abs(float32(3 - ev.Tick.Cur))
@@ -59483,7 +59510,7 @@ func (ss *Sim) ApplyRubicon(ev *cond.CondEnv, mode Modes, seq *cond.Sequence) <s
         <span class="cov0" title="0">drvs := make([]float32, cond.NUSs)
         drvs[seq.US] = 1
         rp.SetDrives(di, 1, drvs...)
-        rp.Step(di, &amp;ss.Net.Rand)</span>
+        rp.Step(di, ss.Net.Rand)</span>
 }
 
 // InitEnvRun intializes a new environment run, as when the RunName is changed
@@ -60370,7 +60397,7 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
 
         // this logic can be used to create train-test splits of a set of patterns:
         // n := inputs.NumRows()
-        // order := rand.Perm(n)
+        // order := ss.Net.Rand.Perm(n)
         // ntrn := int(0.85 * float64(n))
         // trnEnv := table.NewView(inputs)
         // tstEnv := table.NewView(inputs)
@@ -60455,8 +60482,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -61562,15 +61588,6 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">inputs := tensorfs.DirTable(ss.Root.Dir("Inputs/Train"), nil)
 
-        // this logic can be used to create train-test splits of a set of patterns:
-        // n := inputs.NumRows()
-        // order := rand.Perm(n)
-        // ntrn := int(0.85 * float64(n))
-        // trnEnv := table.NewView(inputs)
-        // tstEnv := table.NewView(inputs)
-        // trnEnv.Indexes = order[:ntrn]
-        // tstEnv.Indexes = order[ntrn:]
-
         // note: names must be standard here!
         trn.Name = Train.String()
         trn.Config(table.NewView(inputs))
@@ -61649,8 +61666,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -62180,7 +62196,6 @@ package rl
 
 import (
         "fmt"
-        "math/rand"
 
         "cogentcore.org/lab/base/randx"
         "cogentcore.org/lab/tensor"
@@ -62223,13 +62238,13 @@ func (oo *OnOff) Set(act bool, on, off int) <span class="cov0" title="0">{
 }</span>
 
 // TrialUpdate updates Cur state at start of trial
-func (oo *OnOff) TrialUpdate() <span class="cov0" title="0">{
+func (oo *OnOff) TrialUpdate(rnd randx.Rand) <span class="cov0" title="0">{
         if !oo.Act </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">oo.CurAct = randx.BoolP32(oo.P)
-        oo.CurOn = oo.On - oo.OnVar + 2*rand.Intn(oo.OnVar+1)
-        oo.CurOff = oo.Off - oo.OffVar + 2*rand.Intn(oo.OffVar+1)</span>
+        <span class="cov0" title="0">oo.CurAct = randx.BoolP32(oo.P, rnd)
+        oo.CurOn = oo.On - oo.OnVar + 2*rnd.Intn(oo.OnVar+1)
+        oo.CurOff = oo.Off - oo.OffVar + 2*rnd.Intn(oo.OffVar+1)</span>
 }
 
 // IsOn returns true if should be on according current time
@@ -62279,6 +62294,14 @@ type CondEnv struct {
 
         // event is one time step within Trial -- e.g., CS turning on, etc
         Event env.Counter `display:"inline"`
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter.
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *CondEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -62314,21 +62337,26 @@ func (ev *CondEnv) String() string <span class="cov0" title="0">{
 }</span>
 
 func (ev *CondEnv) Init(run int) <span class="cov0" title="0">{
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+
         ev.Input.SetShapeSizes(3, ev.TotTime)
         ev.Reward.SetShapeSizes(1)
         ev.Trial.Init()
         ev.Event.Init()
         ev.Event.Max = ev.TotTime
         ev.Event.Cur = -1 // init state -- key so that first Step() = 0
-        ev.TrialUpdate()
-}</span>
+        ev.TrialUpdate()</span>
+}
 
 // TrialUpdate updates all random vars at start of trial
 func (ev *CondEnv) TrialUpdate() <span class="cov0" title="0">{
-        ev.CSA.TrialUpdate()
-        ev.CSB.TrialUpdate()
-        ev.CSC.TrialUpdate()
-        ev.US.TrialUpdate()
+        ev.CSA.TrialUpdate(ev.Rand)
+        ev.CSB.TrialUpdate(ev.Rand)
+        ev.CSC.TrialUpdate(ev.Rand)
+        ev.US.TrialUpdate(ev.Rand)
 }</span>
 
 // SetInput sets the input state
@@ -62962,8 +62990,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -63714,7 +63741,6 @@ package vspatch
 
 import (
         "fmt"
-        "math/rand/v2"
         "os"
         "reflect"
 
@@ -63955,8 +63981,7 @@ func (ss *Sim) Init() <span class="cov0" title="0">{
 
 // InitRandSeed initializes the random seed based on current training run number
 func (ss *Sim) InitRandSeed(run int) <span class="cov0" title="0">{
-        ss.RandSeeds.Set(run)
-        ss.RandSeeds.Set(run, &amp;ss.Net.Rand)
+        ss.RandSeeds.Set(run, ss.Net.Rand)
 }</span>
 
 // NetViewUpdater returns the NetViewUpdate for given mode.
@@ -64007,7 +64032,7 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
         trainEpoch.OnEnd.Add("NewConds", func() </span><span class="cov0" title="0">{
                 trnEpc := trainEpoch.Counter.Cur
                 if trnEpc &gt; 1 &amp;&amp; trnEpc%ss.Config.Run.CondEpochs == 0 </span><span class="cov0" title="0">{
-                        ord := rand.Perm(ev.NConds)
+                        ord := ss.Net.Rand.Perm(ev.NConds)
                         for di := 0; di &lt; ss.Config.Run.NData; di++ </span><span class="cov0" title="0">{
                                 ev := ss.Envs.ByModeDi(etime.Train, di).(*VSPatchEnv)
                                 ev.SetCondValuesPermute(ord)
@@ -64060,7 +64085,7 @@ func (ss *Sim) ApplyInputs(mode Modes, trial, theta int) <span class="cov0" titl
 // ApplyRubicon applies Rubicon reward inputs
 func (ss *Sim) ApplyRubicon(ev *VSPatchEnv, mode Modes, theta int, di uint32) <span class="cov0" title="0">{
         pv := &amp;ss.Net.Rubicon
-        pv.NewState(di, &amp;ss.Net.Rand) // first before anything else is updated
+        pv.NewState(di, ss.Net.Rand) // first before anything else is updated
         pv.EffortUrgencyUpdate(di, 1)
         // if mode == Test {
         pv.Urgency.Reset(di)
@@ -64083,7 +64108,7 @@ func (ss *Sim) ApplyRew(di uint32, rew float32) <span class="cov0" title="0">{
                 pv.SetUS(di, axon.Negative, 0, -rew)
         }</span>
         <span class="cov0" title="0">pv.SetDrives(di, 1, 1)
-        pv.Step(di, &amp;ss.Net.Rand)
+        pv.Step(di, ss.Net.Rand)
         // normally set by VTA layer, including CS:
         lhbDA := axon.GlobalScalars.Value(int(axon.GvLHbPVDA), int(di))
         axon.GlobalScalars.Set(lhbDA, int(axon.GvDA), int(di))</span>
@@ -64509,12 +64534,6 @@ type VSPatchEnv struct {
         // pattern similarity matrix
         // PatSimMat simat.SimMat
 
-        // random number generator for the env -- all random calls must use this
-        Rand randx.SysRand `display:"-"`
-
-        // random seed multiplier for run counter: auto-init to 173 if 0 at start.
-        RunRandSeed int64 `edit:"-"`
-
         // named states: ACCPos, ACCNeg
         States map[string]*tensor.Float32
 
@@ -64532,6 +64551,14 @@ type VSPatchEnv struct {
 
         // DA = non-reward prediction error: Rew - RewPred_NR
         DA_NR float32 `edit:"-"`
+
+        // Rand is the random number generator for the env.
+        // Created in Init if not already there.
+        Rand randx.Rand `display:"-"`
+
+        // RunRandSeed is the random seed multiplier for run counter:
+        // It is set to 173 if 0 at start for consistent results by default.
+        RunRandSeed int64 `edit:"-"`
 }
 
 func (ev *VSPatchEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
@@ -64614,11 +64641,14 @@ func (ev *VSPatchEnv) ConfigPats() <span class="cov0" title="0">{
 }
 
 func (ev *VSPatchEnv) Init(run int) <span class="cov0" title="0">{
-        // ev.Rand.Init(ev.RunRandSeed * (int64(run) + 1))
-        patterns.RandSource = &amp;ev.Rand
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        patterns.RandSource = ev.Rand
         ev.Trial.Init()
-        ev.Theta.Init()
-}</span>
+        ev.Theta.Init()</span>
+}
 
 func (ev *VSPatchEnv) State(el string) tensor.Values <span class="cov0" title="0">{
         return ev.States[el]
@@ -64641,7 +64671,7 @@ func (ev *VSPatchEnv) Step() bool <span class="cov0" title="0">{
         ev.CondRew = rv
         if ev.Theta.Cur == ev.Thetas-1 </span><span class="cov0" title="0">{
                 if ev.Probs </span><span class="cov0" title="0">{
-                        if randx.BoolP32(rv, &amp;ev.Rand) </span><span class="cov0" title="0">{
+                        if randx.BoolP32(rv, ev.Rand) </span><span class="cov0" title="0">{
                                 ev.Rew = 1
                         }</span> else<span class="cov0" title="0"> {
                                 ev.Rew = 0.001
