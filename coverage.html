@@ -65,9 +65,9 @@
 				
 				<option value="file4">github.com/emer/axon/v2/axon/blanovelprjn.go (0.0%)</option>
 				
-				<option value="file5">github.com/emer/axon/v2/axon/context.go (75.0%)</option>
+				<option value="file5">github.com/emer/axon/v2/axon/context.go (74.3%)</option>
 				
-				<option value="file6">github.com/emer/axon/v2/axon/deep-layer.go (14.7%)</option>
+				<option value="file6">github.com/emer/axon/v2/axon/deep-layer.go (14.4%)</option>
 				
 				<option value="file7">github.com/emer/axon/v2/axon/deep-net.go (0.0%)</option>
 				
@@ -91,9 +91,9 @@
 				
 				<option value="file17">github.com/emer/axon/v2/axon/init-path.go (57.7%)</option>
 				
-				<option value="file18">github.com/emer/axon/v2/axon/layer.go (40.9%)</option>
+				<option value="file18">github.com/emer/axon/v2/axon/layer.go (40.8%)</option>
 				
-				<option value="file19">github.com/emer/axon/v2/axon/layerparams.go (53.4%)</option>
+				<option value="file19">github.com/emer/axon/v2/axon/layerparams.go (53.2%)</option>
 				
 				<option value="file20">github.com/emer/axon/v2/axon/layertypes.go (50.0%)</option>
 				
@@ -101,9 +101,9 @@
 				
 				<option value="file22">github.com/emer/axon/v2/axon/learn-net.go (83.9%)</option>
 				
-				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (38.3%)</option>
+				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (38.2%)</option>
 				
-				<option value="file24">github.com/emer/axon/v2/axon/learn.go (53.7%)</option>
+				<option value="file24">github.com/emer/axon/v2/axon/learn.go (59.6%)</option>
 				
 				<option value="file25">github.com/emer/axon/v2/axon/looper.go (0.0%)</option>
 				
@@ -4447,6 +4447,9 @@ type Context struct { //types:add -setters
         // but may be set longer if ThetaCycles is above default of 200.
         PlusCycles int32 `default:"50"`
 
+        // ThetaStart is the cycle at which the current theta cycle started.
+        ThetaStart int32
+
         // CyclesTotal is the accumulated cycle count, which increments continuously
         // from whenever it was last reset. Typically this is the number of milliseconds
         // in simulation time.
@@ -4483,8 +4486,6 @@ type Context struct { //types:add -setters
         // AdaptGiCounter increments for each training trial, to trigger AdaptGi at AdaptGiInterval.
         // This is incremented by NData to maintain consistency across different values of this parameter.
         AdaptGiCounter int32 `edit:"-"`
-
-        pad int32
 
         // RandCounter is the random counter, incremented by maximum number of
         // possible random numbers generated per cycle, regardless of how
@@ -4548,6 +4549,21 @@ func (ctx *Context) SlowInc() (slow bool, adaptgi bool) <span class="cov8" title
                 ctx.AdaptGiCounter = 0
         }</span>
         <span class="cov8" title="1">return</span>
+}
+
+// ThetaCycleStart resets counters at start of new theta cycle of processing.
+// Pass the evaluation mode associated with this theta cycle and testing bool.
+// Resets the Minus and Plus phase states, and sets Cycle = 0.
+func (ctx *Context) ThetaCycleStart(mode enums.Enum, testing bool) <span class="cov8" title="1">{
+        ctx.MinusPhase.SetBool(false)
+        ctx.PlusPhase.SetBool(false)
+        ctx.Cycle = 0
+        ctx.ThetaStart = ctx.CyclesTotal
+        ctx.Mode = int32(mode.Int64())
+        ctx.Testing.SetBool(testing)
+        if !testing </span><span class="cov8" title="1">{
+                ctx.TrialsTotal++
+        }</span>
 }
 
 // MinusPhaseStart resets PhaseCycle = 0 and sets the minus phase to true,
@@ -4634,26 +4650,13 @@ func NeuronTraceSetBin(val float32, trVar NeuronTracesVars, cycle int32, ni, di 
 
 //gosl:end
 
-// ThetaCycleStart resets counters at start of new theta cycle of processing.
-// Pass the evaluation mode associated with this theta cycle and testing bool.
-// Resets the Minus and Plus phase states, and sets Cycle = 0.
-func (ctx *Context) ThetaCycleStart(mode enums.Enum, testing bool) <span class="cov8" title="1">{
-        ctx.MinusPhase.SetBool(false)
-        ctx.PlusPhase.SetBool(false)
-        ctx.Cycle = 0
-        ctx.Mode = int32(mode.Int64())
-        ctx.Testing.SetBool(testing)
-        if !testing </span><span class="cov8" title="1">{
-                ctx.TrialsTotal++
-        }</span>
-}
-
 // Reset resets the counters all back to zero
 func (ctx *Context) Reset() <span class="cov0" title="0">{
         ctx.MinusPhase.SetBool(false)
         ctx.PlusPhase.SetBool(false)
         ctx.PhaseCycle = 0
         ctx.Cycle = 0
+        ctx.ThetaStart = 0
         ctx.CyclesTotal = 0
         ctx.Time = 0
         ctx.TrialsTotal = 0
@@ -4830,6 +4833,10 @@ func (ly *LayerParams) CTDefaults() <span class="cov0" title="0">{
         // ly.Acts.GABAB.Gbar = 0.008
 }</span>
 
+func (ly *LayerParams) CTUpdate() <span class="cov0" title="0">{
+        ly.Learn.Timing.On.SetBool(false) // CT doesn't have a normal minus-phase dynamic
+}</span>
+
 func (cp *CTParams) DecayForNCycles(ncycles int) <span class="cov8" title="1">{
         cp.DecayTau = 50 * (float32(ncycles) / float32(200))
         cp.Update()
@@ -4930,6 +4937,10 @@ func (ly *LayerParams) PTPredDefaults() <span class="cov0" title="0">{
         // ly.Acts.GabaB.Gk = 0.006
         // ly.Acts.NMDA.Ge = 0.004
         // ly.Acts.NMDA.Tau = 100
+}</span>
+
+func (ly *LayerParams) PTPredUpdate() <span class="cov0" title="0">{
+        ly.Learn.Timing.On.SetBool(false) // PTPred, like CT doesn't have a normal minus-phase dynamic
 }</span>
 
 // called in Defaults for Pulvinar layer type
@@ -10923,9 +10934,8 @@ func (ly *Layer) UnitVarNum() int {
                         if vl &lt;= 0 {
 </span>                                return math32.NaN()
                         }
-                        ctx := ly.Network.Context()
-</span>                        st := ((ctx.CyclesTotal - 1) / ctx.ThetaCycles) * ctx.ThetaCycles // start of current theta
-                        return vl - float32(st)
+</span>                        ctx := ly.Network.Context()
+                        return vl - float32(ctx.ThetaStart)
                 } else {
 </span>                        return Neurons.Value(int(ni), int(di), int(varIndex))
                 }
@@ -11457,6 +11467,8 @@ func (ly *LayerParams) Update() <span class="cov8" title="1">{
         ly.RWDa.Update()
         ly.TDInteg.Update()
         ly.TDDa.Update()
+
+        ly.UpdateLayerType()
 }</span>
 
 func (ly *LayerParams) Defaults() <span class="cov8" title="1">{
@@ -11519,6 +11531,17 @@ func (ly *LayerParams) ShouldDisplay(field string) bool <span class="cov0" title
                 return ly.Type == TDDaLayer</span>
         default:<span class="cov0" title="0">
                 return true</span>
+        }
+}
+
+// UpdateLayerType applies parameter Update() settings to override
+// any settings that are not appropriate for a given type of layer.
+func (ly *LayerParams) UpdateLayerType() <span class="cov8" title="1">{
+        switch ly.Type </span>{
+        case CTLayer:<span class="cov0" title="0">
+                ly.CTUpdate()</span>
+        case PTPredLayer:<span class="cov0" title="0">
+                ly.PTPredUpdate()</span>
         }
 }
 
@@ -12610,10 +12633,6 @@ func (pt *PathParams) DWtSynCortex(ctx *Context, rlay *LayerParams, syni, si, ri
         if syCa &gt; pt.Learn.DWt.LearnThr { // todo: elminate?
                 bi := NeuronTraceIndex(RecvLearnTrace, learnNow)
                 rLrn := Neurons.Value(int(ri), int(di), int(NeuronTraces+NeuronVars(bi))) // TimeDiff * RLRate * ETrLearn
-                //        if ri == 28 &amp;&amp; si == 0 {
-                //                st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
-                //                fmt.Println("userecv:", learnNow-st, ctx.CyclesTotal-st, rLrn)
-                //        }
 </span>                dwt = tr * rLrn
 </span>        }
         pt.DWtSynSoftBound(ctx, syni, di, dwt)
@@ -12640,13 +12659,10 @@ func (pt *PathParams) DWtSynCortexEnabled(ctx *Context, rlay *LayerParams, syni,
 
 </span>        dwt := float32(0)
         if syCa &gt; pt.Learn.DWt.LearnThr { // todo: elminate?
-                bin := learnNow - enabled // guaranteed to be in bounds here
+                ppOff := ctx.ThetaStart - ctx.ThetaCycles + ctx.ISICycles + ctx.MinusCycles + 10 // have to constrain due to RecvTrace recording
+                bin := learnNow - ppOff                                                          // guaranteed to be in bounds here
                 bi := NeuronTraceBinIndex(RecvLearnTrace, bin)
                 rLrn := Neurons.Value(int(ri), int(di), int(NeuronTraces+NeuronVars(bi))) // TimeDiff * RLRate * ETrLearn
-                //        if ri == 28 {
-                //                st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
-                //                fmt.Println("userecv:", bin, ctx.CyclesTotal-st, enabled-st, learnNow-st, rLrn)
-                //        }
 </span>                dwt = tr * rLrn
 </span>        }
         pt.DWtSynSoftBound(ctx, syni, di, dwt)
@@ -13371,20 +13387,26 @@ type LearnTimingParams struct {
         // peak-finding window: the highest [TimeDiff] value within this window
         // becomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],
         // and starting the window for [EnableCycles] to detect if the CaD is above
-        // threshold.
-        MinusWindow int32 `default:"150"`
+        // threshold. Generally keep this at default and adjust LearnCycles for longer
+        // or shorter windows.
+        MinusWindow int32 `default:"120"`
 
         // EnableWindow is the number of cycles (ms) relative to the minus phase
         // peak, [MinusCycles], to check if the CaD level gets above the LearnThr
-        // threshold, at which point [EnableCycles] is set.
-        EnableWindow int32 `default:"20"`
+        // threshold, at which point [EnableCycles] is set. The default of 40 is
+        // is typically best.
+        EnableWindow int32 `default:"40"`
+
+        // EnableAtEnd indicates that the enabled determination happens only at
+        // the end of the EnableWindow, otherwise it can happen at any point.
+        EnableAtEnd slbool.Bool
 
         // LearnCycles is the time offset in cycles (ms) for when learning occurs.
         // If &gt;= 0, then it is relative to the [MinusWindow] time.
         // Otherwise it is relative to the [MinusCycles] peak time, if there was a
         // prior [Enabled] event, which is then saved into [EnabledPrev], thus
         // going back to the plus phase before the start of the current minus phase.
-        LearnCycles int32 `default:"0"`
+        LearnCycles int32 `default:"20,30,-30"`
 
         // Time constant for integrating [TimeDiff] as the absolute value of
         // CaDiff integrated over time to smooth out significant local bumps.
@@ -13393,18 +13415,15 @@ type LearnTimingParams struct {
         // Dt is 1/Tau
         TimeDiffDt float32 `display:"-"`
 
-        // Old uses the old version of the logic: ignores MinusWindow, just uses EnableWindow
-        Old slbool.Bool
-
         pad, pad1 float32
 }
 
 func (lt *LearnTimingParams) Defaults() {
         lt.SynCaCycles = 160
         lt.LearnThr = 0.1
-        lt.MinusWindow = 150
-        lt.EnableWindow = 20
-        lt.LearnCycles = 0
+        lt.MinusWindow = 120
+        lt.EnableWindow = 40
+        lt.LearnCycles = 30
         lt.TimeDiffTau = 4
 </span>        lt.Update()
 }
@@ -13458,15 +13477,11 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
                 lt.LearnTrialEnd(ctx, ni, di)
 </span>                return
         }
-</span>
-        if lt.Old.IsTrue() {
-                lt.LearnTimingOld(ctx, ni, di)
-</span>                return
-        }
 
         timeDiff := Neurons.Value(int(ni), int(di), int(TimeDiff))
         gaDiff := math32.Abs(Neurons.Value(int(ni), int(di), int(GaP)) - Neurons.Value(int(ni), int(di), int(GaD)))
         timeDiff += lt.TimeDiffDt * (gaDiff - timeDiff)
+        goingUp := gaDiff &gt; timeDiff
         Neurons.Set(timeDiff, int(ni), int(di), int(TimeDiff))
 
         minusThr := lt.MinusWindow + lt.EnableWindow
@@ -13478,7 +13493,7 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
         if !gotMinus {
                 timePeak := Neurons.Value(int(ni), int(di), int(TimePeak))
 </span>                peakCyc := int32(Neurons.Value(int(ni), int(di), int(TPeakCycle)))
-                if timeDiff &gt; timePeak {
+                if goingUp &amp;&amp; timeDiff &gt; timePeak {
                         timePeak = timeDiff
                         peakCyc = ctx.CyclesTotal
                         Neurons.Set(timePeak, int(ni), int(di), int(TimePeak))
@@ -13499,34 +13514,26 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
         // otherwise, wait for another minus peak and learn *prior* to that
         caD := Neurons.Value(int(ni), int(di), int(CaD))
         learnNow := int32(Neurons.Value(int(ni), int(di), int(LearnNow)))
-</span>
-</span>        if lt.Refractory.IsTrue() &amp;&amp; learnNow &gt; 0 { // if any learning has happened before
-                if caD &lt;= lt.LearnThr { // neuron went off, no longer refractory
-</span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-                } else {
-</span>                        return // still refractory
-                }
-        }
+        refactory := lt.Refractory.IsTrue() &amp;&amp; learnNow &gt; 0 // if any learning has happened before
 </span>
         if !learnImmed &amp;&amp; justGotMinus { // learn on previous enabled state
                 prevEnabled := int32(Neurons.Value(int(ni), int(di), int(Enabled))) // this is *previous* enabled -- not yet updated
                 pe := ctx.CyclesTotal - prevEnabled
 </span>                isPrevEnabled := prevEnabled &gt; 0 &amp;&amp; minusCyc &gt; prevEnabled &amp;&amp; pe &lt;= ctx.ThetaCycles+ctx.PlusCycles
                 if isPrevEnabled {
+                        ppOff := ctx.ThetaStart - ctx.ThetaCycles + ctx.ISICycles + ctx.MinusCycles + 10 // have to constrain due to RecvTrace recording
 </span>                        lnow := minusCyc + lt.LearnCycles
                         if lnow == ctx.CyclesTotal-ctx.Cycle { // don't hit right at start
 </span>                                lnow--
 </span>                        }
-                        if lnow &lt; prevEnabled {
-</span>                                lnow = prevEnabled // can't go back before that!
+                        if lnow &lt; ppOff {
+</span>                                lnow = ppOff // can't go back before that!
 </span>                        }
-                        if lnow-prevEnabled &gt;= 60 { // min limit on bins
-</span>                                lnow = prevEnabled + 59
+                        if lnow-ppOff &gt;= 60 { // min limit on bins
+</span>                                lnow = ppOff + 59
                         }
 </span>                        Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))           // will be in the past
                         Neurons.Set(float32(prevEnabled), int(ni), int(di), int(EnabledPrev)) // only save for learning ones
-                        // st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
-                        // fmt.Println(ni, "st:", st, "cyc:", ctx.CyclesTotal-st, "min:", minusCyc-st, "lnow:", lnow-st, "prevEnab:", prevEnabled-st, "pe:", pe)
                 } else {
                         Neurons.Set(0.0, int(ni), int(di), int(EnabledPrev)) // only save for learning ones
 </span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
@@ -13540,99 +13547,37 @@ func (lt *LearnTimingParams) LearnNowOff(ctx *Context, ni, di uint32) {
 </span>                return
         }
 </span>
-</span>        if ctx.CyclesTotal-minusWinCyc &gt;= lt.EnableWindow { // not going to happen
-                if ctx.CyclesTotal-minusWinCyc == lt.EnableWindow {
-</span>                        Neurons.Set(0.0, int(ni), int(di), int(Enabled))
-                        if learnImmed { // can't do this for !learnImmed, b/c could have just learned above, in past..
-</span>                                Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-                        }
+</span>        if lt.EnableAtEnd.IsTrue() {
+                if ctx.CyclesTotal-minusWinCyc &lt; lt.EnableWindow {
+</span>                        return
 </span>                }
-                return
+                if caD &lt; lt.LearnThr { // didn't get above threshold
+</span>                        Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+                        if learnImmed || refactory { // can't do this for !learnImmed, b/c could have just learned above, in past..
+</span>                                Neurons.Set(0.0, int(ni), int(di), int(LearnNow)) // clears refactory
+</span>                        }
+                        return
+                }
+</span>        } else {
+</span>                if ctx.CyclesTotal-minusWinCyc &gt;= lt.EnableWindow { // not going to happen
+                        if ctx.CyclesTotal-minusWinCyc == lt.EnableWindow {
+</span>                                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+                                if learnImmed || refactory { // can't do this for !learnImmed, b/c could have just learned above, in past..
+</span>                                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow)) // clears refactory
+                                }
+</span>                        }
+                        return
+</span>                }
+                if caD &lt; lt.LearnThr { // didn't get above threshold *this time*
+</span>                        return
+                }
 </span>        }
-        if caD &lt; lt.LearnThr { // didn't get above threshold *this time*
+        if refactory {
 </span>                return
         }
 </span>        Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(Enabled))
         if learnImmed { // set LearnNow immediately when enabled, in the future
                 lnow := minusWinCyc + lt.LearnCycles
-</span>                Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))
-        }
-}
-
-func (lt *LearnTimingParams) LearnTimingOld(ctx *Context, ni, di uint32) {
-        timeDiff := Neurons.Value(int(ni), int(di), int(TimeDiff))
-        gaDiff := math32.Abs(Neurons.Value(int(ni), int(di), int(GaP)) - Neurons.Value(int(ni), int(di), int(GaD)))
-        timeDiff += lt.TimeDiffDt * (gaDiff - timeDiff)
-        Neurons.Set(timeDiff, int(ni), int(di), int(TimeDiff))
-
-        timePeak := Neurons.Value(int(ni), int(di), int(TimePeak))
-</span>        peakCyc := int32(Neurons.Value(int(ni), int(di), int(TPeakCycle)))
-        if timeDiff &gt; timePeak {
-                timePeak = timeDiff
-                peakCyc = ctx.CyclesTotal
-                Neurons.Set(timePeak, int(ni), int(di), int(TimePeak))
-</span>                Neurons.Set(float32(peakCyc), int(ni), int(di), int(TPeakCycle))
-        }
-
-</span>        tcyc := ctx.CyclesTotal - peakCyc
-        if tcyc &lt; lt.EnableWindow {
-</span>                return
-        }
-        lt.TimingReset(ctx, ni, di) // should prevent ever going through here again
-
-        minusCyc := peakCyc
-        Neurons.Set(float32(minusCyc), int(ni), int(di), int(MinusCycle))
-        Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(MinusWindow))
-        Neurons.Set(timePeak, int(ni), int(di), int(MinusPeak))
-
-        learnImmed := lt.LearnCycles &gt;= 0 // LearnNow happens immediately after enabled
-        // otherwise, wait for another minus peak and learn *prior* to that
-        caD := Neurons.Value(int(ni), int(di), int(CaD))
-        learnNow := int32(Neurons.Value(int(ni), int(di), int(LearnNow)))
-</span>
-</span>        if lt.Refractory.IsTrue() &amp;&amp; learnNow &gt; 0 { // if any learning has happened before
-                if caD &lt;= lt.LearnThr { // neuron went off, no longer refractory
-</span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-                } else {
-</span>                        return // still refractory
-                }
-        }
-</span>
-        if !learnImmed { // learn on previous enabled state
-                prevEnabled := int32(Neurons.Value(int(ni), int(di), int(Enabled))) // this is *previous* enabled -- not yet updated
-                pe := ctx.CyclesTotal - prevEnabled
-</span>                isPrevEnabled := prevEnabled &gt; 0 &amp;&amp; minusCyc &gt; prevEnabled &amp;&amp; pe &lt;= ctx.ThetaCycles+ctx.PlusCycles
-                if isPrevEnabled {
-</span>                        lnow := minusCyc + lt.LearnCycles
-                        if lnow == ctx.CyclesTotal-ctx.Cycle { // don't hit right at start
-</span>                                lnow--
-</span>                        }
-                        if lnow &lt; prevEnabled {
-</span>                                lnow = prevEnabled // can't go back before that!
-</span>                        }
-                        if lnow-prevEnabled &gt;= 60 { // min limit on bins
-</span>                                lnow = prevEnabled + 59
-                        }
-</span>                        Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))           // will be in the past
-                        Neurons.Set(float32(prevEnabled), int(ni), int(di), int(EnabledPrev)) // only save for learning ones
-                        // st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
-                        // fmt.Println(ni, "st:", st, "cyc:", ctx.CyclesTotal-st, "min:", minusCyc-st, "lnow:", lnow-st, "prevEnab:", prevEnabled-st, "pe:", pe)
-                } else {
-                        Neurons.Set(0.0, int(ni), int(di), int(EnabledPrev)) // only save for learning ones
-</span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-                }
-        }
-</span>
-        if caD &lt; lt.LearnThr { // didn't get above threshold
-</span>                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
-                if learnImmed { // can't do this for !learnImmed, b/c could have just learned above, in past..
-</span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-</span>                }
-                return
-        }
-</span>        Neurons.Set(float32(ctx.CyclesTotal), int(ni), int(di), int(Enabled))
-        if learnImmed { // set LearnNow immediately when enabled, in the future
-                lnow := ctx.CyclesTotal + lt.LearnCycles
 </span>                Neurons.Set(float32(lnow), int(ni), int(di), int(LearnNow))
         }
 }
@@ -13653,18 +13598,15 @@ func (lt *LearnTimingParams) LearnRecvTrace(ctx *Context, ni, di uint32) {
 </span>                }
                 return
         }
+        ppOff := ctx.ThetaStart + ctx.ISICycles + ctx.MinusCycles + 10 // have to constrain due to RecvTrace recording
         // this is saved in advance of knowing when learnNow will happen!
         // and must be when Enabled will be relevant.
 </span>        enabled := int32(Neurons.Value(int(ni), int(di), int(Enabled)))
         if enabled == 0 {
 </span>                return
         }
-</span>        bin := ctx.CyclesTotal - enabled
+</span>        bin := ctx.CyclesTotal - ppOff
         if bin &gt;= 0 &amp;&amp; bin &lt; 60 { // 60 is min for 3 * 20 bins
-                //        if ni == 28 {
-                //                st := (ctx.CyclesTotal / ctx.ThetaCycles) * ctx.ThetaCycles
-                //                fmt.Println("learnrecv:", bin, ctx.CyclesTotal-st, enabled-st, lrn)
-                //        }
                 bi := NeuronTraceBinIndex(RecvLearnTrace, bin)
 </span>                Neurons.Set(lrn, int(ni), int(di), int(int(NeuronTraces+NeuronVars(bi))))
         }
@@ -17179,7 +17121,7 @@ var NeuronVarProps = map[string]string{
         "TimePeak":   `cat:"Learn"`,
         "TPeakCycle": `cat:"Learn" auto-scale:"+"`,
 
-        "MinusPeak":   `cat:"Learn" auto-scale:"+"`,
+        "MinusPeak":   `cat:"Learn"`,
         "MinusCycle":  `cat:"Learn" auto-scale:"+"`,
         "MinusWindow": `cat:"Learn" auto-scale:"+"`,
         "Enabled":     `cat:"Learn" auto-scale:"+"`,
@@ -24134,12 +24076,13 @@ func StatLevelAll(statsDir *tensorfs.Node, srcMode, srcLevel enums.Enum, styleFu
 // parameters, including the MinusCycle (and StdDev) and LearnNow values
 // in the given layers.
 func StatLearnTiming(statsDir, currentDir *tensorfs.Node, net *Network, trialLevel, runLevel enums.Enum, layerNames ...string) func(mode, level enums.Enum, start bool) <span class="cov0" title="0">{
-        statNames := []string{"MinusCycMean", "MinusCycStDev", "MinusCycErrs", "MinusCycMiss", "EnabledCyc", "LearnNow"}
+        statNames := []string{"MinusCycMean", "MinusCycStDev", "MinusCycErrs", "MinusCycMiss", "MinusWindow", "EnabledCyc", "LearnNow"}
         statDocs := map[string]string{
                 "MinusCycMean":   "Mean MinusCycle, only for CaD above threshold, relative to the theta cycle (trial)",
                 "MinusCycStdDev": "Standard deviation of MinusCycle.",
                 "MinusCycErrs":   "MinusCycle values out of standard minus phase range.",
                 "MinusCycMiss":   "MinusCycle misses -- failed to detect within current range.",
+                "MinusWindow":    "Mean Minus Window cycle, relative to the theta cycle (trial)",
                 "EnabledCyc":     "Mean Enabled cycle, relative to the theta cycle (trial)",
                 "LearnNow":       "Mean LearnNow cycle, relative to the theta cycle (trial)",
         }
@@ -24189,8 +24132,10 @@ func StatLearnTiming(statsDir, currentDir *tensorfs.Node, net *Network, trialLev
                                                 case 0, 1:<span class="cov0" title="0">
                                                         ly.UnitValuesSampleTensor(anow, "MinusCycle", di)</span>
                                                 case 4:<span class="cov0" title="0">
-                                                        ly.UnitValuesSampleTensor(anow, "Enabled", di)</span>
+                                                        ly.UnitValuesSampleTensor(anow, "MinusWindow", di)</span>
                                                 case 5:<span class="cov0" title="0">
+                                                        ly.UnitValuesSampleTensor(anow, "Enabled", di)</span>
+                                                case 6:<span class="cov0" title="0">
                                                         ly.UnitValuesSampleTensor(anow, "LearnNow", di)</span>
                                                 }
                                                 <span class="cov0" title="0">anow.SetShapeSizes(n) // set to 1D -- faster
@@ -24767,7 +24712,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.ActPar
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.BLANovelPath", IDName: "bla-novel-path", Doc: "BLANovelPath connects all other pools to the first, Novelty, pool in a BLA layer.\nThis allows the known US representations to specifically inhibit the novelty pool."})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Context", IDName: "context", Doc: "Context contains all of the global context state info\nthat is shared across every step of the computation.\nIt is passed around to all relevant computational functions,\nand is updated on the CPU and synced to the GPU after every cycle.\nIt contains timing, Testing vs. Training mode, random number context, etc.\nThere is one canonical instance on the network as Ctx, always get it from\nthe network.Context() method.", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "NData", Doc: "number of data parallel items to process currently."}, {Name: "Mode", Doc: "current running mode, using sim-defined enum, e.g., Train, Test, etc."}, {Name: "Testing", Doc: "Testing is true if the model is being run in a testing mode,\nso no weight changes or other associated computations should be done.\nThis flag should only affect learning-related behavior."}, {Name: "MinusPhase", Doc: "MinusPhase is true if this is the minus phase, when a stimulus is present\nand learning is occuring. Could also be in a non-learning phase when\nno stimulus is present."}, {Name: "PlusPhase", Doc: "PlusPhase is true if this is the plus phase, when the outcome / bursting\nis occurring, driving positive learning; else minus or non-learning phase."}, {Name: "PhaseCycle", Doc: "Cycle within current phase, minus or plus."}, {Name: "Cycle", Doc: "Cycle within Trial: number of iterations of activation updating (settling)\non the current state. This is reset at NewState."}, {Name: "ThetaCycles", Doc: "ThetaCycles is the length of the theta cycle (i.e., Trial),\nin terms of 1 msec Cycles. Some network update steps depend on doing something\nat the end of the theta cycle (e.g., CTCtxtPath).\nShould be ISICycles + MinusCycles + PlusCycles"}, {Name: "ISICycles", Doc: "ISICycles is the number of inter-stimulus-interval cycles,\nwhich happen prior to the minus phase (i.e., after the last plus phase)."}, {Name: "MinusCycles", Doc: "MinusCycles is the number of cycles in the minus phase. Typically 150,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "PlusCycles", Doc: "PlusCycles is the number of cycles in the plus phase. Typically 50,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "CyclesTotal", Doc: "CyclesTotal is the accumulated cycle count, which increments continuously\nfrom whenever it was last reset. Typically this is the number of milliseconds\nin simulation time."}, {Name: "Time", Doc: "Time is the accumulated amount of time the network has been running,\nin simulation-time (not real world time), in seconds."}, {Name: "TrialsTotal", Doc: "TrialsTotal is the total trial count, which increments continuously in NewState\n_only in Train mode_ from whenever it was last reset. Can be used for synchronizing\nweight updates across nodes."}, {Name: "TimePerCycle", Doc: "TimePerCycle is the amount of Time to increment per cycle."}, {Name: "SlowInterval", Doc: "SlowInterval is how frequently in Trials to perform slow adaptive processes\nsuch as synaptic scaling, associated in the brain with sleep,\nvia the SlowAdapt method.  This should be long enough for meaningful changes\nto accumulate. 100 is default but could easily be longer in larger models.\nBecause SlowCounter is incremented by NData, high NData cases (e.g. 16) likely need to\nincrease this value, e.g., 400 seems to produce overall consistent results in various models."}, {Name: "SlowCounter", Doc: "SlowCounter increments for each training trial, to trigger SlowAdapt at SlowInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "AdaptGiInterval", Doc: "AdaptGiInterval is how frequently in Trials to perform inhibition adaptation,\nwhich needs to be even slower than the SlowInterval."}, {Name: "AdaptGiCounter", Doc: "AdaptGiCounter increments for each training trial, to trigger AdaptGi at AdaptGiInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "pad"}, {Name: "RandCounter", Doc: "RandCounter is the random counter, incremented by maximum number of\npossible random numbers generated per cycle, regardless of how\nmany are actually used. This is shared across all layers so must\nencompass all possible param settings."}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Context", IDName: "context", Doc: "Context contains all of the global context state info\nthat is shared across every step of the computation.\nIt is passed around to all relevant computational functions,\nand is updated on the CPU and synced to the GPU after every cycle.\nIt contains timing, Testing vs. Training mode, random number context, etc.\nThere is one canonical instance on the network as Ctx, always get it from\nthe network.Context() method.", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "NData", Doc: "number of data parallel items to process currently."}, {Name: "Mode", Doc: "current running mode, using sim-defined enum, e.g., Train, Test, etc."}, {Name: "Testing", Doc: "Testing is true if the model is being run in a testing mode,\nso no weight changes or other associated computations should be done.\nThis flag should only affect learning-related behavior."}, {Name: "MinusPhase", Doc: "MinusPhase is true if this is the minus phase, when a stimulus is present\nand learning is occuring. Could also be in a non-learning phase when\nno stimulus is present."}, {Name: "PlusPhase", Doc: "PlusPhase is true if this is the plus phase, when the outcome / bursting\nis occurring, driving positive learning; else minus or non-learning phase."}, {Name: "PhaseCycle", Doc: "Cycle within current phase, minus or plus."}, {Name: "Cycle", Doc: "Cycle within Trial: number of iterations of activation updating (settling)\non the current state. This is reset at NewState."}, {Name: "ThetaCycles", Doc: "ThetaCycles is the length of the theta cycle (i.e., Trial),\nin terms of 1 msec Cycles. Some network update steps depend on doing something\nat the end of the theta cycle (e.g., CTCtxtPath).\nShould be ISICycles + MinusCycles + PlusCycles"}, {Name: "ISICycles", Doc: "ISICycles is the number of inter-stimulus-interval cycles,\nwhich happen prior to the minus phase (i.e., after the last plus phase)."}, {Name: "MinusCycles", Doc: "MinusCycles is the number of cycles in the minus phase. Typically 150,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "PlusCycles", Doc: "PlusCycles is the number of cycles in the plus phase. Typically 50,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "ThetaStart", Doc: "ThetaStart is the cycle at which the current theta cycle started."}, {Name: "CyclesTotal", Doc: "CyclesTotal is the accumulated cycle count, which increments continuously\nfrom whenever it was last reset. Typically this is the number of milliseconds\nin simulation time."}, {Name: "Time", Doc: "Time is the accumulated amount of time the network has been running,\nin simulation-time (not real world time), in seconds."}, {Name: "TrialsTotal", Doc: "TrialsTotal is the total trial count, which increments continuously in NewState\n_only in Train mode_ from whenever it was last reset. Can be used for synchronizing\nweight updates across nodes."}, {Name: "TimePerCycle", Doc: "TimePerCycle is the amount of Time to increment per cycle."}, {Name: "SlowInterval", Doc: "SlowInterval is how frequently in Trials to perform slow adaptive processes\nsuch as synaptic scaling, associated in the brain with sleep,\nvia the SlowAdapt method.  This should be long enough for meaningful changes\nto accumulate. 100 is default but could easily be longer in larger models.\nBecause SlowCounter is incremented by NData, high NData cases (e.g. 16) likely need to\nincrease this value, e.g., 400 seems to produce overall consistent results in various models."}, {Name: "SlowCounter", Doc: "SlowCounter increments for each training trial, to trigger SlowAdapt at SlowInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "AdaptGiInterval", Doc: "AdaptGiInterval is how frequently in Trials to perform inhibition adaptation,\nwhich needs to be even slower than the SlowInterval."}, {Name: "AdaptGiCounter", Doc: "AdaptGiCounter increments for each training trial, to trigger AdaptGi at AdaptGiInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "RandCounter", Doc: "RandCounter is the random counter, incremented by maximum number of\npossible random numbers generated per cycle, regardless of how\nmany are actually used. This is shared across all layers so must\nencompass all possible param settings."}}})
 
 // SetNData sets the [Context.NData]:
 // number of data parallel items to process currently.
@@ -24824,6 +24769,10 @@ func (t *Context) SetMinusCycles(v int32) *Context <span class="cov0" title="0">
 // PlusCycles is the number of cycles in the plus phase. Typically 50,
 // but may be set longer if ThetaCycles is above default of 200.
 func (t *Context) SetPlusCycles(v int32) *Context <span class="cov0" title="0">{ t.PlusCycles = v; return t }</span>
+
+// SetThetaStart sets the [Context.ThetaStart]:
+// ThetaStart is the cycle at which the current theta cycle started.
+func (t *Context) SetThetaStart(v int32) *Context <span class="cov0" title="0">{ t.ThetaStart = v; return t }</span>
 
 // SetCyclesTotal sets the [Context.CyclesTotal]:
 // CyclesTotal is the accumulated cycle count, which increments continuously
@@ -24911,7 +24860,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LayerV
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnCaParams", IDName: "learn-ca-params", Doc: "LearnCaParams parameterizes the neuron-level calcium signals driving learning:\nLearnCa = NMDA + VGCC Ca sources, where VGCC can be simulated from spiking or\nuse the more complex and dynamaic VGCC channel directly.\nLearnCa is then integrated in a cascading manner at multiple time scales:\nCaM (as in calmodulin), CaP (ltP, CaMKII, plus phase), CaD (ltD, DAPK1, minus phase).", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}, {Tool: "gosl", Directive: "import", Args: []string{"github.com/emer/axon/v2/kinase"}}}, Fields: []types.Field{{Name: "Norm", Doc: "Norm is the denominator used for normalizing [LearnCa], so the\nmax is roughly 1 - 1.5 or so, which works best in terms of previous\nstandard learning rules, and overall learning performance."}, {Name: "SpikeVGCC", Doc: "SpikeVGCC uses spikes to generate VGCC instead of actual VGCC current.\nSee SpikeVGCCa for calcium contribution from each spike."}, {Name: "SpikeVgccCa", Doc: "SpikeVgccCa is the multiplier on spike for computing Ca contribution\nto [LearnCa], in SpikeVGCC mode."}, {Name: "VgccTau", Doc: "VgccTau is the time constant of decay for VgccCa calcium.\nIt is highly transient around spikes, so decay and diffusion\nfactors are more important than for long-lasting NMDA factor.\nVgccCa is integrated separately in [VgccCaInt] prior to adding\ninto NMDA Ca in [LearnCa]."}, {Name: "PosBias", Doc: "PosBias is a multiplier on [LearnCaP] in computing [CaDiff] that drives learning.\nIn some rare cases this can be useful in adjusting overall weight dynamics."}, {Name: "ETraceTau", Doc: "ETraceTau is the time constant for integrating an eligibility trace factor,\nwhich computes an exponential integrator of local neuron-wise error gradients."}, {Name: "ETraceScale", Doc: "ETraceScale multiplies the contribution of the ETrace to learning, determining\nthe strength of its effect. This is definitely beneficial in cases that can\nbenefit from longer traces, such as the deep music sim.\nWhere beneficial, 0.1 or so is a useful value."}, {Name: "pad"}, {Name: "Dt", Doc: "Dt are time constants for integrating [LearnCa] across\nM, P and D cascading levels."}, {Name: "VgccDt", Doc: "VgccDt rate = 1 / tau"}, {Name: "ETraceDt", Doc: "ETraceDt rate = 1 / tau"}, {Name: "NormInv", Doc: "NormInv = 1 / Norm"}, {Name: "pad2"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnTimingParams", IDName: "learn-timing-params", Doc: "LearnTimingParams parameterizes the timing of Ca-driven Kinase\nalgorithm learning, based on detecting the first major peak of\ndifferential fast - slow activity associated with the start of\nthe minus phases: [MinusPeak]. Learning is enabled if CaD is above\nthreshold a given number of Cycles (ms) after that peak.\nLearning can actually occur a given number of cycles after that,\nor at a negative offset from the _subsequent_ minus peak, which\nshould follow the subsequent plus phase, and thus work better in\nmore variable timing contexts.", Fields: []types.Field{{Name: "SynCaCycles", Doc: "SynCaCycles is the number of cycles over which to integrate the synaptic\npre * post calcium trace, which provides the credit assignment factor.\nMust be a multiple of NeuronTraceCycles (10). Used for all learning (timed or not)."}, {Name: "LearnThr", Doc: "LearnThr is the threshold on CaD to be eligible for learning.\nApplies to non-timing based learning too."}, {Name: "On", Doc: "On indicates whether to use the timing parameters to drive\nlearning timing, or instead just learn at the end of the trial\nautomatically."}, {Name: "Refractory", Doc: "Refractory makes new learning depend on dropping below the learning\nthreshold. Applies only to timing based learning."}, {Name: "MinusWindow", Doc: "MinusWindow is the number of cycles (ms) for the minus phase\npeak-finding window: the highest [TimeDiff] value within this window\nbecomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],\nand starting the window for [EnableCycles] to detect if the CaD is above\nthreshold."}, {Name: "EnableWindow", Doc: "EnableWindow is the number of cycles (ms) relative to the minus phase\npeak, [MinusCycles], to check if the CaD level gets above the LearnThr\nthreshold, at which point [EnableCycles] is set."}, {Name: "LearnCycles", Doc: "LearnCycles is the time offset in cycles (ms) for when learning occurs.\nIf &gt;= 0, then it is relative to the [MinusWindow] time.\nOtherwise it is relative to the [MinusCycles] peak time, if there was a\nprior [Enabled] event, which is then saved into [EnabledPrev], thus\ngoing back to the plus phase before the start of the current minus phase."}, {Name: "TimeDiffTau", Doc: "Time constant for integrating [TimeDiff] as the absolute value of\nCaDiff integrated over time to smooth out significant local bumps."}, {Name: "TimeDiffDt", Doc: "Dt is 1/Tau"}, {Name: "Old", Doc: "Old uses the old version of the logic: ignores MinusWindow, just uses EnableWindow"}, {Name: "pad"}, {Name: "pad1"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnTimingParams", IDName: "learn-timing-params", Doc: "LearnTimingParams parameterizes the timing of Ca-driven Kinase\nalgorithm learning, based on detecting the first major peak of\ndifferential fast - slow activity associated with the start of\nthe minus phases: [MinusPeak]. Learning is enabled if CaD is above\nthreshold a given number of Cycles (ms) after that peak.\nLearning can actually occur a given number of cycles after that,\nor at a negative offset from the _subsequent_ minus peak, which\nshould follow the subsequent plus phase, and thus work better in\nmore variable timing contexts.", Fields: []types.Field{{Name: "SynCaCycles", Doc: "SynCaCycles is the number of cycles over which to integrate the synaptic\npre * post calcium trace, which provides the credit assignment factor.\nMust be a multiple of NeuronTraceCycles (10). Used for all learning (timed or not)."}, {Name: "LearnThr", Doc: "LearnThr is the threshold on CaD to be eligible for learning.\nApplies to non-timing based learning too."}, {Name: "On", Doc: "On indicates whether to use the timing parameters to drive\nlearning timing, or instead just learn at the end of the trial\nautomatically."}, {Name: "Refractory", Doc: "Refractory makes new learning depend on dropping below the learning\nthreshold. Applies only to timing based learning."}, {Name: "MinusWindow", Doc: "MinusWindow is the number of cycles (ms) for the minus phase\npeak-finding window: the highest [TimeDiff] value within this window\nbecomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],\nand starting the window for [EnableCycles] to detect if the CaD is above\nthreshold. Generally keep this at default and adjust LearnCycles for longer\nor shorter windows."}, {Name: "EnableWindow", Doc: "EnableWindow is the number of cycles (ms) relative to the minus phase\npeak, [MinusCycles], to check if the CaD level gets above the LearnThr\nthreshold, at which point [EnableCycles] is set. The default of 40 is\nis typically best."}, {Name: "EnableAtEnd", Doc: "EnableAtEnd indicates that the enabled determination happens only at\nthe end of the EnableWindow, otherwise it can happen at any point."}, {Name: "LearnCycles", Doc: "LearnCycles is the time offset in cycles (ms) for when learning occurs.\nIf &gt;= 0, then it is relative to the [MinusWindow] time.\nOtherwise it is relative to the [MinusCycles] peak time, if there was a\nprior [Enabled] event, which is then saved into [EnabledPrev], thus\ngoing back to the plus phase before the start of the current minus phase."}, {Name: "TimeDiffTau", Doc: "Time constant for integrating [TimeDiff] as the absolute value of\nCaDiff integrated over time to smooth out significant local bumps."}, {Name: "TimeDiffDt", Doc: "Dt is 1/Tau"}, {Name: "pad"}, {Name: "pad1"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.TrgAvgActParams", IDName: "trg-avg-act-params", Doc: "TrgAvgActParams govern the target and actual long-term average activity in neurons.\nTarget value is adapted by neuron-wise error and difference in actual vs. target.\ndrives synaptic scaling at a slow timescale (Network.SlowInterval).", Fields: []types.Field{{Name: "GiBaseInit", Doc: "GiBaseInit sets an initial [GiBase] value, as a proportion of TrgRange.Max - [TrgAvg].\nThis gives neurons differences in intrinsic inhibition / leak as a starting bias.\nThis is independent of using the target values to scale synaptic weights. Only used if &gt; 0."}, {Name: "RescaleOn", Doc: "RescaleOn is whether to use target average activity mechanism to rescale\nsynaptic weights, so that activity tracks the target values."}, {Name: "ErrLRate", Doc: "ErrLRate is the learning rate for adjustments to [TrgAvg] value based on the\nneuron-level error signal. Population TrgAvg values are renormalized to\na fixed overall average, in TrgRange. Generally, deviating from the default value\nof this parameter doesn't make much difference."}, {Name: "SynScaleRate", Doc: "SynScaleRate is a rate parameter for how much to scale synaptic weights\nin proportion to the [AvgDif] between target and actual proportion activity.\nThis determines the effective strength of the constraint, and larger models\nmay need more than the weaker default value."}, {Name: "SubMean", Doc: "SubMean is the amount of the mean [TrgAvg] change to subtract when updating.\n1 = full zero sum changes. 1 works best in general, but in some cases it\nmay be better to start with 0 and then increase using network SetSubMean\nmethod at a later point."}, {Name: "Permute", Doc: "Permute the order of TrgAvg values within layer. Otherwise they are just\nassigned in order from highest to lowest for easy visualization.\nGenerally must be true if any topographic weights are being used."}, {Name: "Pool", Doc: "Pool means use pool-level target values if pool-level inhibition and\n4D pooled layers are present. If pool sizes are relatively small,\nthen may not be useful to distribute targets just within pool."}, {Name: "pad"}, {Name: "TrgRange", Doc: "TrgRange is the range of target normalized average activations.\nIndividual neuron [TrgAvg] values are assigned values within this range,\nand clamped within this range. This is a critical parameter and the default\nusually works best."}}})
 
@@ -29851,11 +29800,15 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         net.ConnectLayers(m1, vl, full, axon.ForwardPath).AddClass("VLM1")
 
         net.ConnectLayers(gpi, motor, actPath, axon.InhibPath).AddClass("FmGPI")
-        net.ConnectLayers(m1PT, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS ToMotor")
-        // net.ConnectLayers(m1PTp, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS")
-        net.ConnectLayers(m1, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS ToMotor")
-
-        net.ConnectLayers(motor, pf, motorPFPath, axon.ForwardPath)
+        if ss.Config.Params.CortexPaths </span><span class="cov0" title="0">{
+                net.ConnectLayers(m1PT, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS ToMotor")
+                // net.ConnectLayers(m1PTp, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS")
+                net.ConnectLayers(m1, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS ToMotor")
+        }</span> else<span class="cov0" title="0"> {
+                net.ConnectLayers(state, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS ToMotor")
+                net.ConnectLayers(s1, motor, full, axon.ForwardPath).AddClass("M1ToMotorBS ToMotor")
+        }</span>
+        <span class="cov0" title="0">net.ConnectLayers(motor, pf, motorPFPath, axon.ForwardPath)
 
         net.ConnectLayers(state, stn, full, axon.ForwardPath).AddClass("ToDSTN FmState")
         net.ConnectLayers(state, m1, full, axon.ForwardPath).AddClass("ToM1 FmState")
@@ -29870,27 +29823,30 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         toMatrix := full
         // toMatrix := mtxRandPath // works, but not as reliably
         net.ConnectToDSMatrix(state, matrixGo, matrixNo, toMatrix, "StateToMatrix", "FmState")
-        net.ConnectToDSMatrix(s1, matrixGo, matrixNo, toMatrix, "S1ToMatrix")
-        net.ConnectToDSMatrix(m1, matrixGo, matrixNo, toMatrix, "M1ToMatrix")
+        if ss.Config.Params.CortexPaths </span><span class="cov0" title="0">{
+                net.ConnectToDSMatrix(s1, matrixGo, matrixNo, toMatrix, "S1ToMatrix")
+                net.ConnectToDSMatrix(m1, matrixGo, matrixNo, toMatrix, "M1ToMatrix")
+        }</span>
 
         // better without:
         // net.ConnectToDSMatrix(m1PT, matrixGo, matrixNo, toMatrix, "M1PTToMatrix")
         // net.ConnectToDSMatrix(m1PTp, matrixGo, matrixNo, toMatrix, "M1PTpToMatrix")
 
-        net.ConnectToDSPatch(state, patchD1, patchD2, toMatrix, "StateToPatch", "FmState")
-        net.ConnectToDSPatch(s1, patchD1, patchD2, toMatrix, "S1ToPatch")
-        net.ConnectToDSPatch(m1, patchD1, patchD2, toMatrix, "M1ToPatch")
-
-        // better with:
-        net.ConnectToDSPatch(m1PT, patchD1, patchD2, toMatrix, "M1PTToPatch")
-        net.ConnectToDSPatch(m1PTp, patchD1, patchD2, toMatrix, "M1PTpToPatch")
+        <span class="cov0" title="0">net.ConnectToDSPatch(state, patchD1, patchD2, toMatrix, "StateToPatch", "FmState")
+        if ss.Config.Params.CortexPaths </span><span class="cov0" title="0">{
+                net.ConnectToDSPatch(s1, patchD1, patchD2, toMatrix, "S1ToPatch")
+                net.ConnectToDSPatch(m1, patchD1, patchD2, toMatrix, "M1ToPatch")
+                // better with:
+                net.ConnectToDSPatch(m1PT, patchD1, patchD2, toMatrix, "M1PTToPatch")
+                net.ConnectToDSPatch(m1PTp, patchD1, patchD2, toMatrix, "M1PTpToPatch")
+        }</span>
 
         // note: just using direct pathways here -- theoretically through CL
         // TODO: not working! -- need to make these modulatory in the right way.
         // net.ConnectToDSMatrix(motor, matrixGo, p1to1).AddClass("CLToMatrix")
         // net.ConnectToDSMatrix(motor, matrixNo, p1to1).AddClass("CLToMatrix")
 
-        pf.PlaceRightOf(gpi, space)
+        <span class="cov0" title="0">pf.PlaceRightOf(gpi, space)
         snc.PlaceBehind(stn, space)
         m1VM.PlaceRightOf(pf, space)
         vl.PlaceRightOf(m1VM, space)
@@ -29912,8 +29868,8 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         net.Defaults()
         net.SetNThreads(ss.Config.Run.NThreads)
         ss.ApplyParams()
-        net.InitWeights()
-}</span>
+        net.InitWeights()</span>
+}
 
 func (ss *Sim) ApplyParams() <span class="cov0" title="0">{
         ss.Params.Script = ss.Config.Params.Script
@@ -30509,6 +30465,12 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                 runAllFunc(mode, level, phase == Start)
         }</span>)
 
+        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer, axon.CTLayer, axon.PTMaintLayer, axon.PTPredLayer)
+        learnTimingFunc := axon.StatLearnTiming(ss.Stats, ss.Current, net, Trial, Run, superLays...)
+        ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
+                learnTimingFunc(mode, level, phase == Start)
+        }</span>)
+
         <span class="cov0" title="0">patchStats := []string{"PPD1Cor", "PPD1Err", "PPD2Cor", "PPD2Err", "PPDAD1Cor", "PPDAD1Err", "PPDAD2Cor", "PPDAD2Err", "PPDAD1Cur", "PPDAD2Cur"}
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
                 if level &lt; Trial </span><span class="cov0" title="0">{
@@ -30807,6 +30769,9 @@ type ParamConfig struct {
 
         // NCortexUnits is the number of units per X,Y dim, for cortex.
         NCortexUnits int `default:"6"`
+
+        // CortexPaths determines if paths from cortex are constructed
+        CortexPaths bool `default:"true"`
 
         // Script is an interpreted script that is run to set parameters in Layer and Path
         // sheets, by default using the "Script" set name.
@@ -31403,13 +31368,15 @@ var LayerParams = axon.LayerSheets{
 
                                 ly.Acts.Decay.GBuffs.SetBool(true) // this is important for non-PFC layers
 
-                                ly.Learn.Timing.On.SetBool(false)
-                                // ly.Learn.Timing.Refractory.SetBool(true)
-                                ly.Learn.Timing.LearnThr = 0.1 // 0.1 &gt; 0.15 &gt; 0.05 -- key even without timing!!!
-
+                                ly.Learn.Timing.LearnThr = 0.1    // 0.1 &gt; 0.15 &gt; 0.05 -- key even without timing!!!
                                 ly.Learn.Timing.SynCaCycles = 200 // 200 &gt; 180 &gt; 220 &gt; 250, 160 for 250/50 cyc
-                                ly.Learn.Timing.LearnCycles = 210 // 210 &gt;= 200 &gt;= 190 &gt; 220
-                                // ly.Learn.Timing.TimeDiffTau = 4
+
+                                ly.Learn.Timing.On.SetBool(true)
+                                ly.Learn.Timing.Refractory.SetBool(true)
+                                ly.Learn.Timing.MinusWindow = 120 // 120
+                                ly.Learn.Timing.LearnCycles = 50  // 50 or -60 best but sig worse
+                                ly.Learn.Timing.EnableWindow = 40 // 40 best
+                                ly.Learn.Timing.TimeDiffTau = 4   // 4 still best
                         }</span>},
                 {Sel: ".PFCLayer", Doc: "pfc",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -31460,7 +31427,8 @@ var LayerParams = axon.LayerSheets{
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Inhib.Layer.Gi = 0.7 // 0.7 &gt; 0.8 &gt; 0.9 with SSGi=2
                                 // ly.CT.GeGain = 0.05     // 0.05 &gt;= 0.07 &gt; 0.03
-                                ly.CT.DecayTau = 100 // 100 &gt;= 120, 80
+                                ly.CT.DecayTau = 100              // 100 &gt;= 120, 80
+                                ly.Learn.Timing.On.SetBool(false) // key
                         }</span>},
                 {Sel: ".CTLayer", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -31468,6 +31436,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.CT.GeGain = 5        // 5 &gt; 3, 8
                                 ly.CT.DecayTau = 100    // 100 &gt; 120 &gt;&gt; 80
                                 // ly.Acts.Dend.SSGi = 2   // 2 new default
+                                ly.Learn.Timing.On.SetBool(false) // key
                         }</span>},
                 {Sel: "#MotorBS", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -36536,6 +36505,7 @@ func (ss *Sim) ConfigGUI(b tree.Node) <span class="cov0" title="0">{
         ss.GUI.MakeBody(b, ss, ss.Root, ss.Config.Name, ss.Config.Title, ss.Config.Doc)
         ss.GUI.StopLevel = Trial
         nv := ss.GUI.AddNetView("Network")
+        nv.Options.Paths = false
         nv.Options.MaxRecs = 2 * ss.Config.Run.Cycles()
         nv.Options.Raster.Max = ss.Config.Run.Cycles()
         nv.Options.LayerNameSize = 0.02
@@ -38020,6 +37990,12 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                 perTrlFunc(mode, level, phase == Start)
         }</span>)
 
+        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer, axon.CTLayer)
+        learnTimingFunc := axon.StatLearnTiming(ss.Stats, ss.Current, net, Trial, Run, superLays...)
+        ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
+                learnTimingFunc(mode, level, phase == Start)
+        }</span>)
+
         <span class="cov0" title="0">prevCorFunc := axon.StatPrevCorSim(ss.Stats, ss.Current, net, Trial, Run, "InputP")
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
                 prevCorFunc(mode, level, phase == Start)
@@ -38541,12 +38517,14 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.CaLearn.ETraceTau = 4               // 4 == 5
                                 ly.Learn.CaLearn.ETraceScale = 0             // 0 &gt; 0.1 &gt; 0.05, 0.2 etc
 
-                                ly.Learn.Timing.On.SetBool(false)
-                                // ly.Learn.Timing.Refractory.SetBool(true)
                                 ly.Learn.Timing.LearnThr = 0.1
-                                ly.Learn.Timing.SynCaCycles = 160 // 160 def good
-                                // ly.Learn.Timing.Cycles = 170
-                                // ly.Learn.Timing.TimeDiffTau = 4
+                                ly.Learn.Timing.On.SetBool(true)
+                                ly.Learn.Timing.SynCaCycles = 160         // 160 def good
+                                ly.Learn.Timing.Refractory.SetBool(false) // ref is fine
+                                ly.Learn.Timing.MinusWindow = 120         // 120
+                                ly.Learn.Timing.LearnCycles = 20          // 20 or -60
+                                ly.Learn.Timing.EnableWindow = 40         // 40 best
+                                ly.Learn.Timing.TimeDiffTau = 4           // 4 still best
 
                                 // ly.Learn.CaSpike.SpikeCaSyn = 8 // vs 12 in lvis -- 12 does NOT work here
                         }</span>},
@@ -41943,6 +41921,10 @@ func (ev *EmeryEnv) Defaults() <span class="cov0" title="0">{
 
 // Config configures the environment
 func (ev *EmeryEnv) Config(ndata, ncycles int, dataNode *tensorfs.Node, netGPU *gpu.GPU) <span class="cov0" title="0">{
+        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
+                ev.RunRandSeed = 173
+        }</span>
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed)
         ev.NData = ndata
         ev.Cycle.Max = ncycles
         ev.Params.TimeBins = ncycles / ev.Params.TimeBinCycles
@@ -41986,10 +41968,7 @@ func (ev *EmeryEnv) Config(ndata, ncycles int, dataNode *tensorfs.Node, netGPU *
 }
 
 func (ev *EmeryEnv) Init(run int) <span class="cov0" title="0">{
-        if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
-                ev.RunRandSeed = 173
-        }</span>
-        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
         ev.CurrentTime = 0
         ev.WriteIndex = 0
         ev.Motion.Init()
@@ -44357,6 +44336,12 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                 }</span>)
         }
 
+        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer, axon.CTLayer)
+        learnTimingFunc := axon.StatLearnTiming(ss.Stats, ss.Current, net, Trial, Run, superLays...)
+        ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
+                learnTimingFunc(mode, level, phase == Start)
+        }</span>)
+
         <span class="cov0" title="0">lays := net.LayersByType(axon.SuperLayer, axon.CTLayer, axon.PulvinarLayer, axon.InputLayer)
         actGeFunc := axon.StatLayerActGe(ss.Stats, net, Train, Trial, Run, lays...)
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
@@ -45161,12 +45146,15 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.RLRate.SpikeThr = 0.1 // 0.1 def
                                 ly.Learn.RLRate.Min = 0.001
 
+                                ly.Learn.Timing.LearnThr = 0.1
+                                ly.Learn.Timing.SynCaCycles = 160
+
                                 ly.Learn.Timing.On.SetBool(true)         // time &gt; trial!
                                 ly.Learn.Timing.Refractory.SetBool(true) // ref &gt; not
-                                // ly.Learn.Timing.LearnThr = 0.1
-                                // ly.Learn.Timing.SynCaCycles = 160
-                                // ly.Learn.Timing.Cycles = 170
-                                // ly.Learn.Timing.TimeDiffTau = 4
+                                ly.Learn.Timing.MinusWindow = 120        // 120
+                                ly.Learn.Timing.LearnCycles = 40         // 50 or -60?
+                                ly.Learn.Timing.EnableWindow = 40        // 40 best
+                                ly.Learn.Timing.TimeDiffTau = 4          // 4 still best
                         }</span>},
                 {Sel: ".InputLayer", Doc: "all V1 input layers",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52153,6 +52141,12 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                 perTrlFunc(mode, level, phase == Start)
         }</span>)
 
+        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer, axon.CTLayer)
+        learnTimingFunc := axon.StatLearnTiming(ss.Stats, ss.Current, net, Trial, Run, superLays...)
+        ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
+                learnTimingFunc(mode, level, phase == Start)
+        }</span>)
+
         <span class="cov0" title="0">laysAll := net.LayersByType(axon.SuperLayer, axon.CTLayer, axon.TargetLayer, axon.InputLayer)
         actGeFunc := axon.StatLayerActGe(ss.Stats, net, Train, Trial, Run, laysAll...)
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
@@ -52341,7 +52335,7 @@ var LayerParams = axon.LayerSheets{
 
                                 ly.Acts.Decay.GBuffs.SetBool(true) // true is significantly better
                                 ly.Acts.Decay.Act = 0              // does not replace GBuffs init
-                                ly.Acts.Decay.Glong = 0.8          // 0.6 &gt; 0 -- todo try time with 0?
+                                ly.Acts.Decay.Glong = 0.6          // 0.6 &gt; 0 -- todo try time with 0?
                                 ly.Acts.Dend.SSGi = 2              // 2 new default
                                 ly.Acts.Dend.GExp = 0.2            // 0.2 &gt; 0.1 &gt; 0
                                 ly.Acts.Dend.GR = 3                // 2 good for 0.2
@@ -52393,12 +52387,15 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.RLRate.SpikeThr = 0.1 // 0.1 def
                                 ly.Learn.RLRate.Min = 0.001
 
-                                ly.Learn.Timing.On.SetBool(false) // time fails after a bit.
-                                // ly.Learn.Timing.Refractory.SetBool(true)
                                 // ly.Learn.Timing.LearnThr = 0.1
                                 // ly.Learn.Timing.SynCaCycles = 160
-                                // ly.Learn.Timing.Cycles = 170
-                                // ly.Learn.Timing.TimeDiffTau = 4
+
+                                ly.Learn.Timing.On.SetBool(true)
+                                // ly.Learn.Timing.Refractory.SetBool(true)
+                                ly.Learn.Timing.MinusWindow = 120 // 120
+                                ly.Learn.Timing.LearnCycles = 30  // 30?
+                                ly.Learn.Timing.EnableWindow = 40 // 40 best
+                                ly.Learn.Timing.TimeDiffTau = 4   // 4 still best
                         }</span>},
                 {Sel: ".InputLayer", Doc: "all V1 input layers",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52434,6 +52431,8 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Layer.Gi = 1.0 // 1.1?
                                 ly.Inhib.Pool.Gi = 1.05 // was 1.0 but gi mult goes up
+
+                                ly.Learn.Timing.LearnCycles = 60
                         }</span>},
                 {Sel: ".TEO", Doc: "initial activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52454,6 +52453,8 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.On.SetBool(true)         // needs pool-level
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Pool.Gi = 1.12 // 1.12 &gt; others for non-adapt
+
+                                ly.Learn.Timing.LearnCycles = 60
                         }</span>},
                 {Sel: "#Output", Doc: "general output, Localist default -- see RndOutPats, LocalOutPats",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -56276,11 +56277,10 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.Refractory.SetBool(false) // ?
                                 ly.Learn.Timing.LearnThr = 0.1            // 0.1 best for trial-based
                                 ly.Learn.Timing.SynCaCycles = 160         // 160 best for trial-based
-                                ly.Learn.Timing.Old.SetBool(true)
-                                ly.Learn.Timing.MinusWindow = 120
-                                ly.Learn.Timing.LearnCycles = 0    // -60 or 0
-                                ly.Learn.Timing.EnableWindow = 170 // 40 best
-                                ly.Learn.Timing.TimeDiffTau = 4    // 4 still best
+                                ly.Learn.Timing.MinusWindow = 60          // 120
+                                ly.Learn.Timing.LearnCycles = 110         // 50 or -60?
+                                ly.Learn.Timing.EnableWindow = 100        // 40 best
+                                ly.Learn.Timing.TimeDiffTau = 4           // 4 still best
                         }</span>},
                 {Sel: "#V1", Doc: "pool inhib (not used), initial activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -60176,13 +60176,14 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.CaSpike.SpikeCaSyn = 8
 
                                 ly.Learn.Timing.LearnThr = 0.1
-                                ly.Learn.Timing.On.SetBool(true)
-                                ly.Learn.Timing.Refractory.SetBool(false)
                                 ly.Learn.Timing.SynCaCycles = 160
-                                ly.Learn.Timing.Old.SetBool(true)
-                                ly.Learn.Timing.MinusWindow = 130
-                                ly.Learn.Timing.LearnCycles = 0
-                                ly.Learn.Timing.EnableWindow = 150
+
+                                ly.Learn.Timing.On.SetBool(true) // this is very bad for ra
+                                ly.Learn.Timing.Refractory.SetBool(false)
+                                ly.Learn.Timing.MinusWindow = 120
+                                ly.Learn.Timing.LearnCycles = 30
+                                ly.Learn.Timing.EnableWindow = 40
+                                ly.Learn.Timing.EnableAtEnd.SetBool(true)
                                 ly.Learn.Timing.TimeDiffTau = 4
 
                                 // ly.Learn.CaLearn.ETraceTau = 4
