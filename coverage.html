@@ -5821,7 +5821,7 @@ const LayerTypesN LayerTypes = 37
 
 var _LayerTypesValueMap = map[string]LayerTypes{`SuperLayer`: 0, `InputLayer`: 1, `TargetLayer`: 2, `CompareLayer`: 3, `CTLayer`: 4, `PulvinarLayer`: 5, `TRNLayer`: 6, `PTMaintLayer`: 7, `PTPredLayer`: 8, `DSMatrixLayer`: 9, `VSMatrixLayer`: 10, `DSPatchLayer`: 11, `STNLayer`: 12, `GPLayer`: 13, `BGThalLayer`: 14, `VSGatedLayer`: 15, `IOLayer`: 16, `CNiIOLayer`: 17, `CNiUpLayer`: 18, `CNeUpLayer`: 19, `CNeDnLayer`: 20, `BLALayer`: 21, `CeMLayer`: 22, `VSPatchLayer`: 23, `LHbLayer`: 24, `DrivesLayer`: 25, `UrgencyLayer`: 26, `USLayer`: 27, `PVLayer`: 28, `LDTLayer`: 29, `VTALayer`: 30, `RewLayer`: 31, `RWPredLayer`: 32, `RWDaLayer`: 33, `TDPredLayer`: 34, `TDIntegLayer`: 35, `TDDaLayer`: 36}
 
-var _LayerTypesDescMap = map[LayerTypes]string{0: `Super is a superficial cortical layer (lamina 2-3-4) which does not receive direct input or targets. In more generic models, it should be used as a Hidden layer, and maps onto the Hidden type in LayerTypes.`, 1: `Input is a layer that receives direct external input in its Ext inputs. Biologically, it can be a primary sensory layer, or a thalamic layer.`, 2: `Target is a layer that receives direct external target inputs used for driving plus-phase learning. Simple target layers are generally not used in more biological models, which instead use predictive learning via Pulvinar or related mechanisms.`, 3: `Compare is a layer that receives external comparison inputs, which drive statistics but do NOT drive activation or learning directly. It is rarely used in axon.`, 4: `CT are layer 6 corticothalamic projecting neurons, which drive &amp;#34;top down&amp;#34; predictions in Pulvinar layers. They maintain information over time via stronger NMDA channels and use maintained prior state information to generate predictions about current states forming on Super layers that then drive PT (5IB) bursting activity, which are the plus-phase drivers of Pulvinar activity.`, 5: `Pulvinar are thalamic relay cell neurons in the higher-order Pulvinar nucleus of the thalamus, and functionally isomorphic neurons in the MD thalamus, and potentially other areas. These cells alternately reflect predictions driven by CT pathways, and actual outcomes driven by 5IB Burst activity from corresponding PT or Super layer neurons that provide strong driving inputs.`, 6: `TRNLayer is thalamic reticular nucleus layer for inhibitory competition within the thalamus.`, 7: `PTMaintLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that exhibit robust, stable maintenance of activity over the duration of a goal engaged window, modulated by basal ganglia (BG) disinhibitory gating, supported by strong MaintNMDA channels and recurrent excitation. The lateral PTSelfMaint pathway uses MaintG to drive GMaintRaw input that feeds into the stronger, longer MaintNMDA channels, and the ThalToPT ModulatoryG pathway from BGThalamus multiplicatively modulates the strength of other inputs, such that only at the time of BG gating are these strong enough to drive sustained active maintenance. Use Act.Dend.ModGain to parameterize.`, 8: `PTPredLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that combine modulatory input from PTMaintLayer sustained maintenance and CTLayer dynamic predictive learning that helps to predict state changes during the period of active goal maintenance. This layer provides the primary input to VSPatch US-timing prediction layers, and other layers that require predictive dynamic`, 9: `DSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for dorsal striatum, which interact with matrisomes and receive PF (parafasciculus) feedback signals.`, 10: `VSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for ventral striatum, which drive goal-selection gating signals through the MD thalamus, and activate instinctive behaviors based on learned inputs projecting to various output pathways.`, 11: `DSPatchLayer represents the dorsolateral striosomal spiny neurons that modulate the activity of SNc dopamine to a given Pool.`, 12: `STNLayer represents subthalamic nucleus neurons, with two subtypes: STNp are more strongly driven and get over bursting threshold, driving strong, rapid activation of the KCa channels, causing a long pause in firing, which creates a window during which GPe dynamics resolve Go vs. No balance. STNs are more weakly driven and thus more slowly activate KCa, resulting in a longer period of activation, during which the GPi is inhibited to prevent premature gating based only MtxGo inhibition -- gating only occurs when GPePr signal has had a chance to integrate its MtxNo inputs.`, 13: `GPLayer represents a globus pallidus layer in the BG, including: GPePr, GPeAk (arkypallidal), and GPi / SNr. Has intrinsic activity.`, 14: `BGThalLayer represents a BG gated thalamic layer, which receives BG gating in the form of an inhibitory pathway from GPi. Located mainly in the Ventral thalamus: VA / VM / VL, and also parts of MD mediodorsal thalamus.`, 15: `VSGated represents explicit coding of VS gating status: JustGated and HasGated (since last US or failed predicted US), For visualization and / or motor action signaling.`, 16: `IOLayer represents a cerebellum inferior olive (IO) layer, which drive learning in associated cerebellar nuclei and Purkinje cells. Receives paired input from the CNiIOLayer inhibitory prediction neurons and specific sensory channels that are being predicted, and a modulatory input from the efferent copy of motor action to initiate it. GaP = integrated GeSyn, GaM = integrated GiSyn, GaD = offset GiSyn, TimeDiff = GaP - GaD, TPeakCycle = 1 if error spike.`, 17: `CNiIOLayer represents the cerebellar nuclei inhibitory prediction neurons, which learn to predict the activity of a specific sensory input, and inhibit it in the corresponding CNeUpLayer`, 18: `CNiUpLayer represents the cerebellar nuclei inhibitory upgoing output neurons, which learn from IOLayer error signals to predict specific sensory inputs based on motor commands, thereby cancelling the effects of self-generated motor commands.`, 19: `CNeUpLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the upbound microzones, with specialized mechanisms for direct inhibitory shunting (from [CNiUpLayer]) of excitatory synaptic input from specific sensory inputs.`, 20: `CNeDnLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the downbound microzones.`, 21: `BLALayer represents a basolateral amygdala layer which learns to associate arbitrary stimuli (CSs) with behaviorally salient outcomes (USs)`, 22: `CeMLayer represents a central nucleus of the amygdala layer.`, 23: `VSPatchLayer represents a ventral striatum patch layer, which learns to represent the expected amount of dopamine reward and projects both directly with shunting inhibition to the VTA and indirectly via the LHb / RMTg to cancel phasic dopamine firing to expected rewards (i.e., reward prediction error).`, 24: `LHbLayer represents the lateral habenula, which drives dipping in the VTA. It tracks the Global LHb values for visualization purposes -- updated by VTALayer.`, 25: `DrivesLayer represents the Drives in .Rubicon framework. It tracks the Global Drives values for visualization and predictive learning purposes.`, 26: `UrgencyLayer represents the Urgency factor in Rubicon framework. It tracks the Global Urgency.Urge value for visualization and predictive learning purposes.`, 27: `USLayer represents a US unconditioned stimulus layer (USpos or USneg). It tracks the Global USpos or USneg, for visualization and predictive learning purposes. Actual US inputs are set in Rubicon.`, 28: `PVLayer represents a PV primary value layer (PVpos or PVneg) representing the total primary value as a function of US inputs, drives, and effort. It tracks the Global VTA.PVpos, PVneg values for visualization and predictive learning purposes.`, 29: `LDTLayer represents the laterodorsal tegmentum layer, which is the primary limbic ACh (acetylcholine) driver to other ACh: BG cholinergic interneurons (CIN) and nucleus basalis ACh areas. The phasic ACh release signals reward salient inputs from CS, US and US omssion, and it drives widespread disinhibition of BG gating and VTA DA firing. It receives excitation from superior colliculus which computes a temporal derivative (stimulus specific adaptation, SSA) of sensory inputs, and inhibitory input from OFC, ACC driving suppression of distracting inputs during goal-engaged states.`, 30: `VTALayer represents the ventral tegmental area, which releases dopamine. It computes final DA value from Rubicon-computed LHb PVDA (primary value DA), updated at start of each trial from updated US, Effort, etc state, and cycle-by-cycle LV learned value state reflecting CS inputs, in the Amygdala (CeM). Its activity reflects this DA level, which is effectively broadcast vial Global state values to all layers.`, 31: `RewLayer represents positive (first unit) or negative (second unit) reward values, showing spiking rates for each, and Act always represents the signed value.`, 32: `RWPredLayer computes reward prediction for a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). Activity is computed as linear function of excitatory conductance. The first unit in the layer represents positive reward, second negative. Use with RWPath which does simple delta-rule learning on minus-plus.`, 33: `RWDaLayer computes a dopamine (DA) signal based on a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). It computes difference between r(t) and RWPred values. r(t) is accessed directly from a Rew layer -- if no external input then no DA is computed -- critical for effective use of RW only for PV cases. RWPred prediction is also accessed directly from Rew layer to avoid any issues.`, 34: `TDPredLayer is the temporal differences reward prediction layer. It represents estimated value V(t) in the minus phase, and computes estimated V(t+1) based on its learned weights in plus phase, using the TDPredPath pathway type for DA modulated learning. The first unit in the layer represents positive reward, second negative.`, 35: `TDIntegLayer is the temporal differences reward integration layer. It represents estimated value V(t) from prior time step in the minus phase, and estimated discount * V(t+1) + r(t) in the plus phase. It gets Rew, PrevPred from Context.NeuroMod, and Special LayerValues from TDPredLayer. The first unit in the layer represents positive reward, second negative.`, 36: `TDDaLayer computes a dopamine (DA) signal as the temporal difference (TD) between the TDIntegLayer activations in the minus and plus phase. These are retrieved from Special LayerValues.`}
+var _LayerTypesDescMap = map[LayerTypes]string{0: `Super is a superficial cortical layer (lamina 2-3-4) which does not receive direct input or targets. In more generic models, it should be used as a Hidden layer, and maps onto the Hidden type in LayerTypes.`, 1: `Input is a layer that receives direct external input in its Ext inputs. Biologically, it can be a primary sensory layer, or a thalamic layer.`, 2: `Target is a layer that receives direct external target inputs used for driving plus-phase learning. Simple target layers are generally not used in more biological models, which instead use predictive learning via Pulvinar or related mechanisms.`, 3: `Compare is a layer that receives external comparison inputs, which drive statistics but do NOT drive activation or learning directly. It is rarely used in axon.`, 4: `CT are layer 6 corticothalamic projecting neurons, which drive &amp;#34;top down&amp;#34; predictions in Pulvinar layers. They maintain information over time via stronger NMDA channels and use maintained prior state information to generate predictions about current states forming on Super layers that then drive PT (5IB) bursting activity, which are the plus-phase drivers of Pulvinar activity.`, 5: `Pulvinar are thalamic relay cell neurons in the higher-order Pulvinar nucleus of the thalamus, and functionally isomorphic neurons in the MD thalamus, and potentially other areas. These cells alternately reflect predictions driven by CT pathways, and actual outcomes driven by 5IB Burst activity from corresponding PT or Super layer neurons that provide strong driving inputs.`, 6: `TRNLayer is thalamic reticular nucleus layer for inhibitory competition within the thalamus.`, 7: `PTMaintLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that exhibit robust, stable maintenance of activity over the duration of a goal engaged window, modulated by basal ganglia (BG) disinhibitory gating, supported by strong MaintNMDA channels and recurrent excitation. The lateral PTSelfMaint pathway uses MaintG to drive GMaintRaw input that feeds into the stronger, longer MaintNMDA channels, and the ThalToPT ModulatoryG pathway from BGThalamus multiplicatively modulates the strength of other inputs, such that only at the time of BG gating are these strong enough to drive sustained active maintenance. Use Act.Dend.ModGain to parameterize.`, 8: `PTPredLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that combine modulatory input from PTMaintLayer sustained maintenance and CTLayer dynamic predictive learning that helps to predict state changes during the period of active goal maintenance. This layer provides the primary input to VSPatch US-timing prediction layers, and other layers that require predictive dynamic`, 9: `DSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for dorsal striatum, which interact with matrisomes and receive PF (parafasciculus) feedback signals.`, 10: `VSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for ventral striatum, which drive goal-selection gating signals through the MD thalamus, and activate instinctive behaviors based on learned inputs projecting to various output pathways.`, 11: `DSPatchLayer represents the dorsolateral striosomal spiny neurons that modulate the activity of SNc dopamine to a given Pool.`, 12: `STNLayer represents subthalamic nucleus neurons, with two subtypes: STNp are more strongly driven and get over bursting threshold, driving strong, rapid activation of the KCa channels, causing a long pause in firing, which creates a window during which GPe dynamics resolve Go vs. No balance. STNs are more weakly driven and thus more slowly activate KCa, resulting in a longer period of activation, during which the GPi is inhibited to prevent premature gating based only MtxGo inhibition -- gating only occurs when GPePr signal has had a chance to integrate its MtxNo inputs.`, 13: `GPLayer represents a globus pallidus layer in the BG, including: GPePr, GPeAk (arkypallidal), and GPi / SNr. Has intrinsic activity.`, 14: `BGThalLayer represents a BG gated thalamic layer, which receives BG gating in the form of an inhibitory pathway from GPi. Located mainly in the Ventral thalamus: VA / VM / VL, and also parts of MD mediodorsal thalamus.`, 15: `VSGated represents explicit coding of VS gating status: JustGated and HasGated (since last US or failed predicted US), For visualization and / or motor action signaling.`, 16: `IOLayer represents a cerebellum inferior olive (IO) layer, which drive learning in associated cerebellar nuclei and Purkinje cells. Receives paired input from the CNiIOLayer inhibitory prediction neurons and specific sensory channels that are being predicted, and a modulatory input from the efferent copy of motor action to initiate it. GaP = integrated GeSyn, GaM = integrated GiSyn, GaD = offset GiSyn, TimeDiff = GaP - GaD, TimePeak = 1 if error spike, else baseline. MinusCycle = afferent envelope start cycle;`, 17: `CNiIOLayer represents the cerebellar nuclei inhibitory prediction neurons, which learn to predict the activity of a specific sensory input, and inhibit it in the corresponding CNeUpLayer`, 18: `CNiUpLayer represents the cerebellar nuclei inhibitory upgoing output neurons, which learn from IOLayer error signals to predict specific sensory inputs based on motor commands, thereby cancelling the effects of self-generated motor commands.`, 19: `CNeUpLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the upbound microzones, with specialized mechanisms for direct inhibitory shunting (from [CNiUpLayer]) of excitatory synaptic input from specific sensory inputs.`, 20: `CNeDnLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the downbound microzones.`, 21: `BLALayer represents a basolateral amygdala layer which learns to associate arbitrary stimuli (CSs) with behaviorally salient outcomes (USs)`, 22: `CeMLayer represents a central nucleus of the amygdala layer.`, 23: `VSPatchLayer represents a ventral striatum patch layer, which learns to represent the expected amount of dopamine reward and projects both directly with shunting inhibition to the VTA and indirectly via the LHb / RMTg to cancel phasic dopamine firing to expected rewards (i.e., reward prediction error).`, 24: `LHbLayer represents the lateral habenula, which drives dipping in the VTA. It tracks the Global LHb values for visualization purposes -- updated by VTALayer.`, 25: `DrivesLayer represents the Drives in .Rubicon framework. It tracks the Global Drives values for visualization and predictive learning purposes.`, 26: `UrgencyLayer represents the Urgency factor in Rubicon framework. It tracks the Global Urgency.Urge value for visualization and predictive learning purposes.`, 27: `USLayer represents a US unconditioned stimulus layer (USpos or USneg). It tracks the Global USpos or USneg, for visualization and predictive learning purposes. Actual US inputs are set in Rubicon.`, 28: `PVLayer represents a PV primary value layer (PVpos or PVneg) representing the total primary value as a function of US inputs, drives, and effort. It tracks the Global VTA.PVpos, PVneg values for visualization and predictive learning purposes.`, 29: `LDTLayer represents the laterodorsal tegmentum layer, which is the primary limbic ACh (acetylcholine) driver to other ACh: BG cholinergic interneurons (CIN) and nucleus basalis ACh areas. The phasic ACh release signals reward salient inputs from CS, US and US omssion, and it drives widespread disinhibition of BG gating and VTA DA firing. It receives excitation from superior colliculus which computes a temporal derivative (stimulus specific adaptation, SSA) of sensory inputs, and inhibitory input from OFC, ACC driving suppression of distracting inputs during goal-engaged states.`, 30: `VTALayer represents the ventral tegmental area, which releases dopamine. It computes final DA value from Rubicon-computed LHb PVDA (primary value DA), updated at start of each trial from updated US, Effort, etc state, and cycle-by-cycle LV learned value state reflecting CS inputs, in the Amygdala (CeM). Its activity reflects this DA level, which is effectively broadcast vial Global state values to all layers.`, 31: `RewLayer represents positive (first unit) or negative (second unit) reward values, showing spiking rates for each, and Act always represents the signed value.`, 32: `RWPredLayer computes reward prediction for a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). Activity is computed as linear function of excitatory conductance. The first unit in the layer represents positive reward, second negative. Use with RWPath which does simple delta-rule learning on minus-plus.`, 33: `RWDaLayer computes a dopamine (DA) signal based on a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). It computes difference between r(t) and RWPred values. r(t) is accessed directly from a Rew layer -- if no external input then no DA is computed -- critical for effective use of RW only for PV cases. RWPred prediction is also accessed directly from Rew layer to avoid any issues.`, 34: `TDPredLayer is the temporal differences reward prediction layer. It represents estimated value V(t) in the minus phase, and computes estimated V(t+1) based on its learned weights in plus phase, using the TDPredPath pathway type for DA modulated learning. The first unit in the layer represents positive reward, second negative.`, 35: `TDIntegLayer is the temporal differences reward integration layer. It represents estimated value V(t) from prior time step in the minus phase, and estimated discount * V(t+1) + r(t) in the plus phase. It gets Rew, PrevPred from Context.NeuroMod, and Special LayerValues from TDPredLayer. The first unit in the layer represents positive reward, second negative.`, 36: `TDDaLayer computes a dopamine (DA) signal as the temporal difference (TD) between the TDIntegLayer activations in the minus and plus phase. These are retrieved from Special LayerValues.`}
 
 var _LayerTypesMap = map[LayerTypes]string{0: `SuperLayer`, 1: `InputLayer`, 2: `TargetLayer`, 3: `CompareLayer`, 4: `CTLayer`, 5: `PulvinarLayer`, 6: `TRNLayer`, 7: `PTMaintLayer`, 8: `PTPredLayer`, 9: `DSMatrixLayer`, 10: `VSMatrixLayer`, 11: `DSPatchLayer`, 12: `STNLayer`, 13: `GPLayer`, 14: `BGThalLayer`, 15: `VSGatedLayer`, 16: `IOLayer`, 17: `CNiIOLayer`, 18: `CNiUpLayer`, 19: `CNeUpLayer`, 20: `CNeDnLayer`, 21: `BLALayer`, 22: `CeMLayer`, 23: `VSPatchLayer`, 24: `LHbLayer`, 25: `DrivesLayer`, 26: `UrgencyLayer`, 27: `USLayer`, 28: `PVLayer`, 29: `LDTLayer`, 30: `VTALayer`, 31: `RewLayer`, 32: `RWPredLayer`, 33: `RWDaLayer`, 34: `TDPredLayer`, 35: `TDIntegLayer`, 36: `TDDaLayer`}
 
@@ -11720,7 +11720,8 @@ const (
         // and specific sensory channels that are being predicted, and a modulatory
         // input from the efferent copy of motor action to initiate it.
         // GaP = integrated GeSyn, GaM = integrated GiSyn, GaD = offset GiSyn,
-        // TimeDiff = GaP - GaD, TPeakCycle = 1 if error spike.
+        // TimeDiff = GaP - GaD, TimePeak = 1 if error spike, else baseline.
+        // MinusCycle = afferent envelope start cycle;
         IOLayer
 
         // CNiIOLayer represents the cerebellar nuclei inhibitory prediction
@@ -12986,14 +12987,14 @@ func (pt *PathParams) DWtSynDSPatch(ctx *Context, syni, si, ri, lpi, pi, di uint
 // for cerebellar neurons that learn from IO LearnNow signals.
 func (pt *PathParams) DWtCNIO(ctx *Context, rlay *LayerParams, syni, si, ri, lpi, pi, di uint32) {
 </span>        learnNow := int32(Neurons.Value(int(ri), int(di), int(LearnNow)))
-        if learnNow-(ctx.CyclesTotal-ctx.ThetaCycles) &lt; 0 { // not in this time window
+        if learnNow-ctx.ThetaStart &lt; 0 { // not in this time window
                 SynapseTraces.Set(0.0, int(syni), int(di), int(DTr))
                 SynapseTraces.Set(0.0, int(syni), int(di), int(DiDWt))
 </span>                return
         }
-</span>        isErrSpike := Neurons.Value(int(ri), int(di), int(TPeakCycle)) == 1
+</span>        isErrSpike := Neurons.Value(int(ri), int(di), int(TimePeak)) == 1
         if !isErrSpike {
-</span>                learnNow = int32(Neurons.Value(int(ri), int(di), int(TimeDiff))) // learn at peak
+</span>                learnNow = int32(Neurons.Value(int(ri), int(di), int(MinusCycle))) // learn at peak
         }
         stcyc := learnNow - rlay.Nuclear.SendTimeOff
         nbins := rlay.Nuclear.SendTimeBins
@@ -13004,7 +13005,7 @@ func (pt *PathParams) DWtCNIO(ctx *Context, rlay *LayerParams, syni, si, ri, lpi
         }
         // todo: rlrate? Neurons[ri, di, RLRate]
 </span>        dwt := sact
-        if Neurons.Value(int(ri), int(di), int(TPeakCycle)) == 0 { // means that we got to end of cycle with no err: decay
+        if !isErrSpike {
                 ract := Neurons.Value(int(ri), int(di), int(GaP)) // peak act
 </span>                dwt = -sact * ract * rlay.Nuclear.Decay
 </span>        }
@@ -13385,7 +13386,8 @@ type LearnTimingParams struct {
 
         // EnableAtEnd indicates that the enabled determination happens only at
         // the end of the EnableWindow, otherwise it can happen at any point.
-        EnableAtEnd slbool.Bool
+        // This is generally beneficial but not for deep layers such as PFC.
+        EnableAtEnd slbool.Bool `default:"true"`
 
         // MinusWindow is the number of cycles (ms) for the minus phase
         // peak-finding window: the highest [TimeDiff] value within this window
@@ -13398,8 +13400,9 @@ type LearnTimingParams struct {
         // NUps is the number of successive (per MaxUpGap) increments in peak value
         // required to detect a minus peak. This presumes a reasonably slow integration
         // process so the curve is spread out a bit, but it does a good job of filtering
-        // more transient blips. Set to 0 to disable this.
-        NUps int32 `default:"15"`
+        // more transient blips. Set to 0 to disable, which is needed for deeper layers
+        // with more persistent activity.
+        NUps int32 `default:"18,0"`
 
         // MaxUpGap is the maximum gap in cycles between successive increments
         // in peak value (per NUps). If longer than this, then the up counter
@@ -13417,7 +13420,7 @@ type LearnTimingParams struct {
         // Otherwise it is relative to the [MinusCycles] peak time, if there was a
         // prior [Enabled] event, which is then saved into [EnabledPrev], thus
         // going back to the plus phase before the start of the current minus phase.
-        LearnCycles int32 `default:"20,30,-30"`
+        LearnCycles int32 `default:"30,50-30"`
 
         // Time constant for integrating [TimeDiff] as the absolute value of
         // CaDiff integrated over time to smooth out significant local bumps.
@@ -13430,7 +13433,7 @@ type LearnTimingParams struct {
 func (lt *LearnTimingParams) Defaults() {
         lt.SynCaCycles = 160
         lt.LearnThr = 0.1
-        lt.NUps = 0
+        lt.NUps = 18
         lt.MaxUpGap = 2
         lt.MinusWindow = 120
         lt.EnableWindow = 40
@@ -17432,7 +17435,7 @@ func (ly *LayerParams) IsNuclear() bool {
 </span>
         if ly.Type == CNeUpLayer || ly.Type == CNeDnLayer {
                 Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
-                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+                Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
                 Neurons.Set(0.0, int(ni), int(di), int(GaM))
                 Neurons.Set(0.0, int(ni), int(di), int(GaP))
                 Neurons.Set(0.0, int(ni), int(di), int(GaD))
@@ -17446,7 +17449,7 @@ func (ly *LayerParams) IsNuclear() bool {
 </span>        envCyc := ctx.CyclesTotal - effAct // cycle within envelope
         if envCyc &gt;= ly.Nuclear.ActionEnv {
                 Neurons.Set(0.0, int(ni), int(di), int(MinusCycle))
-                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+                Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
 </span>                Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
         }
 }
@@ -17457,7 +17460,7 @@ func (ly *LayerParams) IsNuclear() bool {
 func (ly *LayerParams) NuclearDWtNeuron(ctx *Context, ni uint32) {
 </span>        dbase := float32(0)
 </span>        for di := uint32(0); di &lt; ly.MaxData; di++ {
-</span>                if Neurons.Value(int(ni), int(di), int(Enabled)) == 1.0 { // non-baseline
+</span>                if Neurons.Value(int(ni), int(di), int(TimePeak)) == 1.0 { // non-baseline
                         continue
                 }
 </span>                aerr := ly.Nuclear.ActTarget - Neurons.Value(int(ni), int(di), int(CaD))
@@ -17530,7 +17533,7 @@ func (ly *LayerParams) IOCopy(ctx *Context, lpi, pi, ni, di uint32) {
         ioi := uint32(ly.Nuclear.IOLayIndex)
         ioly := GetLayers(ioi)
         Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(LearnNow)), int(ni), int(di), int(LearnNow))
-        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(Enabled)), int(ni), int(di), int(Enabled))
+        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(TimePeak)), int(ni), int(di), int(TimePeak))
 </span>        Neurons.Set(Neurons.Value(int(ioly.Indexes.NeurSt+lni), int(di), int(MinusCycle)), int(ni), int(di), int(MinusCycle))
 }
 
@@ -17583,7 +17586,7 @@ func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
 </span>                Neurons.Set(0.0, int(ni), int(di), int(Spike))
                 if Neurons.Value(int(ni), int(di), int(GModSyn)) &gt; ly.IO.EfferentThr { // efferent always activates.
                         Neurons.Set(cycTot, int(ni), int(di), int(MinusCycle)) // efferent activation cycle
-                        Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+                        Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
 </span>                        Neurons.Set(0.0, int(ni), int(di), int(LearnNow))
 </span>                }
                 return
@@ -17601,7 +17604,7 @@ func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
         if gaP &gt; ly.Learn.Timing.LearnThr &amp;&amp; errVal &gt; ly.IO.ErrThr {
                 Neurons.Set(1.0, int(ni), int(di), int(Spike))       // error spike
                 Neurons.Set(cycTot, int(ni), int(di), int(LearnNow)) // record point of error
-</span>                Neurons.Set(1.0, int(ni), int(di), int(Enabled))     // records that we got err spike
+</span>                Neurons.Set(1.0, int(ni), int(di), int(TimePeak))    // records that we got err spike
         }
 }
 
@@ -17624,9 +17627,9 @@ func (ly *LayerParams) CNeLearn(ctx *Context, lpi, pi, ni, di uint32) {
                 Neurons.Set(adev, int(ni), int(di), int(GaP))
                 Neurons.Set(dev, int(ni), int(di), int(GaM))         // actual direction for learning
                 Neurons.Set(cycTot, int(ni), int(di), int(LearnNow)) // learn at max
-</span>                Neurons.Set(1.0, int(ni), int(di), int(Enabled))     // for visualization
+</span>                Neurons.Set(1.0, int(ni), int(di), int(TimePeak))    // for visualization
         } else {
-</span>                Neurons.Set(0.0, int(ni), int(di), int(Enabled))
+</span>                Neurons.Set(0.0, int(ni), int(di), int(TimePeak))
         }
 }
 
@@ -17640,8 +17643,8 @@ func (ly *LayerParams) CNiLearn(ctx *Context, lpi, pi, ni, di uint32) {
 </span>        act := Neurons.Value(int(ni), int(di), int(CaP))
         if act &gt; Neurons.Value(int(ni), int(di), int(GaP)) {
                 Neurons.Set(act, int(ni), int(di), int(GaP))
-                Neurons.Set(cycTot, int(ni), int(di), int(TimeDiff)) // learn at max
-</span>                Neurons.Set(1.0, int(ni), int(di), int(GaD))         // for visualization
+                Neurons.Set(cycTot, int(ni), int(di), int(MinusCycle)) // learn at max
+</span>                Neurons.Set(1.0, int(ni), int(di), int(GaD))           // for visualization
         } else {
 </span>                Neurons.Set(0.0, int(ni), int(di), int(GaD))
         }
@@ -24898,7 +24901,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LayerV
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnCaParams", IDName: "learn-ca-params", Doc: "LearnCaParams parameterizes the neuron-level calcium signals driving learning:\nLearnCa = NMDA + VGCC Ca sources, where VGCC can be simulated from spiking or\nuse the more complex and dynamaic VGCC channel directly.\nLearnCa is then integrated in a cascading manner at multiple time scales:\nCaM (as in calmodulin), CaP (ltP, CaMKII, plus phase), CaD (ltD, DAPK1, minus phase).", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}, {Tool: "gosl", Directive: "import", Args: []string{"github.com/emer/axon/v2/kinase"}}}, Fields: []types.Field{{Name: "Norm", Doc: "Norm is the denominator used for normalizing [LearnCa], so the\nmax is roughly 1 - 1.5 or so, which works best in terms of previous\nstandard learning rules, and overall learning performance."}, {Name: "SpikeVGCC", Doc: "SpikeVGCC uses spikes to generate VGCC instead of actual VGCC current.\nSee SpikeVGCCa for calcium contribution from each spike."}, {Name: "SpikeVgccCa", Doc: "SpikeVgccCa is the multiplier on spike for computing Ca contribution\nto [LearnCa], in SpikeVGCC mode."}, {Name: "VgccTau", Doc: "VgccTau is the time constant of decay for VgccCa calcium.\nIt is highly transient around spikes, so decay and diffusion\nfactors are more important than for long-lasting NMDA factor.\nVgccCa is integrated separately in [VgccCaInt] prior to adding\ninto NMDA Ca in [LearnCa]."}, {Name: "PosBias", Doc: "PosBias is a multiplier on [LearnCaP] in computing [CaDiff] that drives learning.\nIn some rare cases this can be useful in adjusting overall weight dynamics."}, {Name: "ETraceTau", Doc: "ETraceTau is the time constant for integrating an eligibility trace factor,\nwhich computes an exponential integrator of local neuron-wise error gradients."}, {Name: "ETraceScale", Doc: "ETraceScale multiplies the contribution of the ETrace to learning, determining\nthe strength of its effect. This is definitely beneficial in cases that can\nbenefit from longer traces, such as the deep music sim.\nWhere beneficial, 0.1 or so is a useful value."}, {Name: "pad"}, {Name: "Dt", Doc: "Dt are time constants for integrating [LearnCa] across\nM, P and D cascading levels."}, {Name: "VgccDt", Doc: "VgccDt rate = 1 / tau"}, {Name: "ETraceDt", Doc: "ETraceDt rate = 1 / tau"}, {Name: "NormInv", Doc: "NormInv = 1 / Norm"}, {Name: "pad2"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnTimingParams", IDName: "learn-timing-params", Doc: "LearnTimingParams parameterizes the timing of Ca-driven Kinase\nalgorithm learning, based on detecting the first major peak of\ndifferential fast - slow activity associated with the start of\nthe minus phases: [MinusPeak]. Learning is enabled if CaD is above\nthreshold a given number of Cycles (ms) after that peak.\nLearning can actually occur a given number of cycles after that,\nor at a negative offset from the _subsequent_ minus peak, which\nshould follow the subsequent plus phase, and thus work better in\nmore variable timing contexts.", Fields: []types.Field{{Name: "SynCaCycles", Doc: "SynCaCycles is the number of cycles over which to integrate the synaptic\npre * post calcium trace, which provides the credit assignment factor.\nMust be a multiple of NeuronTraceCycles (10). Used for all learning (timed or not)."}, {Name: "LearnThr", Doc: "LearnThr is the threshold on CaD to be eligible for learning.\nApplies to non-timing based learning too."}, {Name: "On", Doc: "On indicates whether to use the timing parameters to drive\nlearning timing, or instead just learn at the end of the trial\nautomatically."}, {Name: "Refractory", Doc: "Refractory makes new learning depend on dropping below the learning\nthreshold. Applies only to timing based learning."}, {Name: "EnableAtEnd", Doc: "EnableAtEnd indicates that the enabled determination happens only at\nthe end of the EnableWindow, otherwise it can happen at any point."}, {Name: "MinusWindow", Doc: "MinusWindow is the number of cycles (ms) for the minus phase\npeak-finding window: the highest [TimeDiff] value within this window\nbecomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],\nand starting the window for [EnableCycles] to detect if the CaD is above\nthreshold. Generally keep this at default and adjust LearnCycles for longer\nor shorter windows."}, {Name: "NUps", Doc: "NUps is the number of successive (per MaxUpGap) increments in peak value\nrequired to detect a minus peak. This presumes a reasonably slow integration\nprocess so the curve is spread out a bit, but it does a good job of filtering\nmore transient blips. Set to 0 to disable this."}, {Name: "MaxUpGap", Doc: "MaxUpGap is the maximum gap in cycles between successive increments\nin peak value (per NUps). If longer than this, then the up counter\nis reset, and the peak values start to decay."}, {Name: "EnableWindow", Doc: "EnableWindow is the number of cycles (ms) relative to the minus phase\npeak, [MinusCycles], to check if the CaD level gets above the LearnThr\nthreshold, at which point [EnableCycles] is set. The default of 40 is\nis typically best."}, {Name: "LearnCycles", Doc: "LearnCycles is the time offset in cycles (ms) for when learning occurs.\nIf &gt;= 0, then it is relative to the [MinusWindow] time.\nOtherwise it is relative to the [MinusCycles] peak time, if there was a\nprior [Enabled] event, which is then saved into [EnabledPrev], thus\ngoing back to the plus phase before the start of the current minus phase."}, {Name: "TimeDiffTau", Doc: "Time constant for integrating [TimeDiff] as the absolute value of\nCaDiff integrated over time to smooth out significant local bumps."}, {Name: "TimeDiffDt", Doc: "Dt is 1/Tau"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LearnTimingParams", IDName: "learn-timing-params", Doc: "LearnTimingParams parameterizes the timing of Ca-driven Kinase\nalgorithm learning, based on detecting the first major peak of\ndifferential fast - slow activity associated with the start of\nthe minus phases: [MinusPeak]. Learning is enabled if CaD is above\nthreshold a given number of Cycles (ms) after that peak.\nLearning can actually occur a given number of cycles after that,\nor at a negative offset from the _subsequent_ minus peak, which\nshould follow the subsequent plus phase, and thus work better in\nmore variable timing contexts.", Fields: []types.Field{{Name: "SynCaCycles", Doc: "SynCaCycles is the number of cycles over which to integrate the synaptic\npre * post calcium trace, which provides the credit assignment factor.\nMust be a multiple of NeuronTraceCycles (10). Used for all learning (timed or not)."}, {Name: "LearnThr", Doc: "LearnThr is the threshold on CaD to be eligible for learning.\nApplies to non-timing based learning too."}, {Name: "On", Doc: "On indicates whether to use the timing parameters to drive\nlearning timing, or instead just learn at the end of the trial\nautomatically."}, {Name: "Refractory", Doc: "Refractory makes new learning depend on dropping below the learning\nthreshold. Applies only to timing based learning."}, {Name: "EnableAtEnd", Doc: "EnableAtEnd indicates that the enabled determination happens only at\nthe end of the EnableWindow, otherwise it can happen at any point.\nThis is generally beneficial but not for deep layers such as PFC."}, {Name: "MinusWindow", Doc: "MinusWindow is the number of cycles (ms) for the minus phase\npeak-finding window: the highest [TimeDiff] value within this window\nbecomes the minus-phase peak, setting [MinusPeak] and [MinusCycles],\nand starting the window for [EnableCycles] to detect if the CaD is above\nthreshold. Generally keep this at default and adjust LearnCycles for longer\nor shorter windows."}, {Name: "NUps", Doc: "NUps is the number of successive (per MaxUpGap) increments in peak value\nrequired to detect a minus peak. This presumes a reasonably slow integration\nprocess so the curve is spread out a bit, but it does a good job of filtering\nmore transient blips. Set to 0 to disable, which is needed for deeper layers\nwith more persistent activity."}, {Name: "MaxUpGap", Doc: "MaxUpGap is the maximum gap in cycles between successive increments\nin peak value (per NUps). If longer than this, then the up counter\nis reset, and the peak values start to decay."}, {Name: "EnableWindow", Doc: "EnableWindow is the number of cycles (ms) relative to the minus phase\npeak, [MinusCycles], to check if the CaD level gets above the LearnThr\nthreshold, at which point [EnableCycles] is set. The default of 40 is\nis typically best."}, {Name: "LearnCycles", Doc: "LearnCycles is the time offset in cycles (ms) for when learning occurs.\nIf &gt;= 0, then it is relative to the [MinusWindow] time.\nOtherwise it is relative to the [MinusCycles] peak time, if there was a\nprior [Enabled] event, which is then saved into [EnabledPrev], thus\ngoing back to the plus phase before the start of the current minus phase."}, {Name: "TimeDiffTau", Doc: "Time constant for integrating [TimeDiff] as the absolute value of\nCaDiff integrated over time to smooth out significant local bumps."}, {Name: "TimeDiffDt", Doc: "Dt is 1/Tau"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.TrgAvgActParams", IDName: "trg-avg-act-params", Doc: "TrgAvgActParams govern the target and actual long-term average activity in neurons.\nTarget value is adapted by neuron-wise error and difference in actual vs. target.\ndrives synaptic scaling at a slow timescale (Network.SlowInterval).", Fields: []types.Field{{Name: "GiBaseInit", Doc: "GiBaseInit sets an initial [GiBase] value, as a proportion of TrgRange.Max - [TrgAvg].\nThis gives neurons differences in intrinsic inhibition / leak as a starting bias.\nThis is independent of using the target values to scale synaptic weights. Only used if &gt; 0."}, {Name: "RescaleOn", Doc: "RescaleOn is whether to use target average activity mechanism to rescale\nsynaptic weights, so that activity tracks the target values."}, {Name: "ErrLRate", Doc: "ErrLRate is the learning rate for adjustments to [TrgAvg] value based on the\nneuron-level error signal. Population TrgAvg values are renormalized to\na fixed overall average, in TrgRange. Generally, deviating from the default value\nof this parameter doesn't make much difference."}, {Name: "SynScaleRate", Doc: "SynScaleRate is a rate parameter for how much to scale synaptic weights\nin proportion to the [AvgDif] between target and actual proportion activity.\nThis determines the effective strength of the constraint, and larger models\nmay need more than the weaker default value."}, {Name: "SubMean", Doc: "SubMean is the amount of the mean [TrgAvg] change to subtract when updating.\n1 = full zero sum changes. 1 works best in general, but in some cases it\nmay be better to start with 0 and then increase using network SetSubMean\nmethod at a later point."}, {Name: "Permute", Doc: "Permute the order of TrgAvg values within layer. Otherwise they are just\nassigned in order from highest to lowest for easy visualization.\nGenerally must be true if any topographic weights are being used."}, {Name: "Pool", Doc: "Pool means use pool-level target values if pool-level inhibition and\n4D pooled layers are present. If pool sizes are relatively small,\nthen may not be useful to distribute targets just within pool."}, {Name: "pad"}, {Name: "TrgRange", Doc: "TrgRange is the range of target normalized average activations.\nIndividual neuron [TrgAvg] values are assigned values within this range,\nand clamped within this range. This is a critical parameter and the default\nusually works best."}}})
 
@@ -30134,7 +30137,7 @@ func (ss *Sim) SoftMaxChoose2D(vt *tensor.Float64, mode Modes) int <span class="
         <span class="cov0" title="0">for i, p := range probs </span><span class="cov0" title="0">{
                 probs[i] = p / tot
         }</span>
-        <span class="cov0" title="0">chs := randx.PChoose32(probs)
+        <span class="cov0" title="0">chs := randx.PChoose32(probs, ss.Net.Rand)
         return chs</span>
 }
 
@@ -30161,7 +30164,7 @@ func (ss *Sim) SoftMaxChoose4D(vt *tensor.Float64, mode Modes) int <span class="
                 probs[i] = p / tot
                 // fmt.Println(i, p, probs[i])
         }</span>
-        <span class="cov0" title="0">chs := randx.PChoose32(probs)
+        <span class="cov0" title="0">chs := randx.PChoose32(probs, ss.Net.Rand)
         return chs</span>
 }
 
@@ -31400,7 +31403,7 @@ var LayerParams = axon.LayerSheets{
                 {Sel: "Layer", Doc: "clamp gain makes big diff on overall excitation, gating propensity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Acts.Clamp.Ge = 1.0         // 1.5 is def, was 0.6 (too low)
-                                ly.Acts.Noise.On.SetBool(true) // true &gt;= false (mino)
+                                ly.Acts.Noise.On.SetBool(true) // true &gt;= false (minor)
                                 ly.Acts.Noise.Ge = 0.0001      // 0.0001 &gt; others; could just be noise ;)
                                 ly.Acts.Noise.Gi = 0.0001      // 0.0001 perhaps better than others
 
@@ -31409,15 +31412,15 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.LearnThr = 0.1    // 0.1 &gt; 0.15 &gt; 0.05 -- key even without timing!!!
                                 ly.Learn.Timing.SynCaCycles = 200 // 200 &gt; 180 &gt; 220 &gt; 250, 160 for 250/50 cyc
 
-                                ly.Learn.Timing.On.SetBool(true)
-                                ly.Learn.Timing.Refractory.SetBool(false) // ref is better!
-                                ly.Learn.Timing.NUps = 20
+                                ly.Learn.Timing.On.SetBool(false)
+                                ly.Learn.Timing.Refractory.SetBool(false) // true == false
+                                ly.Learn.Timing.NUps = 0                  // 0 &gt;&gt; 18
                                 ly.Learn.Timing.MaxUpGap = 4
-                                ly.Learn.Timing.MinusWindow = 120 // 120
-                                ly.Learn.Timing.LearnCycles = 50  // 50 or -60 best but sig worse
-                                ly.Learn.Timing.EnableWindow = 40 // 40 best
-                                ly.Learn.Timing.EnableAtEnd.SetBool(true)
-                                ly.Learn.Timing.TimeDiffTau = 4 // 4 still best
+                                ly.Learn.Timing.MinusWindow = 120          // 120
+                                ly.Learn.Timing.LearnCycles = 50           // 50 or -60 best but sig worse
+                                ly.Learn.Timing.EnableWindow = 40          // 40 best
+                                ly.Learn.Timing.EnableAtEnd.SetBool(false) // false &gt; true
+                                ly.Learn.Timing.TimeDiffTau = 4            // 4 still best
                         }</span>},
                 {Sel: ".PFCLayer", Doc: "pfc",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -41215,7 +41218,7 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
                         case "CNeUpGi":<span class="cov0" title="0">
                                 stat = layers[3].AvgMaxVarByPool("Gi", pool, di).Avg</span>
                         case "CNeUpLearn":<span class="cov0" title="0">
-                                stat = layers[3].AvgMaxVarByPool("Enabled", pool, di).Avg</span>
+                                stat = layers[3].AvgMaxVarByPool("TimePeak", pool, di).Avg</span>
                         case "CNeUpAbsDev":<span class="cov0" title="0">
                                 stat = layers[3].AvgMaxVarByPool("GaP", pool, di).Avg</span>
                         case "CNeDn":<span class="cov0" title="0">
@@ -41267,7 +41270,7 @@ func (ss *Sim) ConfigStatAdaptFilt() <span class="cov0" title="0">{
                                         case "CNeUpMax":<span class="cov0" title="0">
                                                 stat = axon.PoolAvgMax(axon.AMCaPMax, axon.AMCycle, axon.Max, cnepi, uint32(di))</span>
                                         case "IOErrs":<span class="cov0" title="0">
-                                                stat = ioly.AvgMaxVarByPool("Enabled", 0, di).Avg</span>
+                                                stat = ioly.AvgMaxVarByPool("TimePeak", 0, di).Avg</span>
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
                                         tsr.AppendRowFloat(float64(stat))</span>
@@ -44377,7 +44380,7 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                 }</span>)
         }
 
-        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer, axon.CTLayer)
+        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer)
         learnTimingFunc := axon.StatLearnTiming(ss.Stats, ss.Current, net, Trial, Run, superLays...)
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
                 learnTimingFunc(mode, level, phase == Start)
@@ -45192,10 +45195,13 @@ var LayerParams = axon.LayerSheets{
 
                                 ly.Learn.Timing.On.SetBool(true)         // time &gt; trial!
                                 ly.Learn.Timing.Refractory.SetBool(true) // ref &gt; not
-                                ly.Learn.Timing.MinusWindow = 120        // 120
-                                ly.Learn.Timing.LearnCycles = 40         // 50 or -60?
-                                ly.Learn.Timing.EnableWindow = 40        // 40 best
-                                ly.Learn.Timing.TimeDiffTau = 4          // 4 still best
+                                ly.Learn.Timing.NUps = 0                 // 0 &gt; 18
+                                ly.Learn.Timing.MaxUpGap = 2
+                                ly.Learn.Timing.MinusWindow = 120          // 120
+                                ly.Learn.Timing.LearnCycles = 40           // 40,50 or -60?
+                                ly.Learn.Timing.EnableWindow = 40          // 40 best
+                                ly.Learn.Timing.EnableAtEnd.SetBool(false) // false &gt;&gt; true
+                                ly.Learn.Timing.TimeDiffTau = 4            // 4 still best
                         }</span>},
                 {Sel: ".InputLayer", Doc: "all V1 input layers",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -45304,6 +45310,9 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Layer.Gi = 1.0 // 1
                                 ly.Inhib.Pool.Gi = 1.05 // 1.05 &gt; others
+
+                                ly.Learn.Timing.NUps = 18        // beneficial here only
+                                ly.Learn.Timing.LearnCycles = 50 // 40,50 or -60?
                         }</span>},
                 {Sel: "#V2CT", Doc: "more inhibition",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52182,7 +52191,7 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                 perTrlFunc(mode, level, phase == Start)
         }</span>)
 
-        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer, axon.CTLayer)
+        <span class="cov0" title="0">superLays := net.LayersByType(axon.SuperLayer)
         learnTimingFunc := axon.StatLearnTiming(ss.Stats, ss.Current, net, Trial, Run, superLays...)
         ss.AddStat(func(mode Modes, level Levels, phase StatsPhase) </span><span class="cov0" title="0">{
                 learnTimingFunc(mode, level, phase == Start)
@@ -52434,10 +52443,10 @@ var LayerParams = axon.LayerSheets{
 
                                 ly.Learn.Timing.On.SetBool(true)
                                 // ly.Learn.Timing.Refractory.SetBool(true)
-                                ly.Learn.Timing.NUps = 20
-                                ly.Learn.Timing.MaxUpGap = 4
+                                ly.Learn.Timing.NUps = 18
+                                ly.Learn.Timing.MaxUpGap = 2
                                 ly.Learn.Timing.MinusWindow = 120 // 120
-                                ly.Learn.Timing.LearnCycles = 30  // 30 is too short, doesn't learn
+                                ly.Learn.Timing.LearnCycles = 60  // 60
                                 ly.Learn.Timing.EnableWindow = 40 // 40 best
                                 ly.Learn.Timing.EnableAtEnd.SetBool(true)
                                 ly.Learn.Timing.TimeDiffTau = 4 // 4 still best
@@ -52464,7 +52473,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Layer.Gi = 1.0 // 1.1?
                                 ly.Inhib.Pool.Gi = 1.05 // was 0.95 but gi mult goes up..
-                                // ly.Learn.CaLearn.PosBias = 1.1 // time: 1.1 &gt; others
+                                // ly.Learn.CaLearn.PosBias = 1.1 // time: not needed w/ v1v2=1.8
                         }</span>},
                 {Sel: ".V4", Doc: "pool inhib, sparse activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52488,6 +52497,11 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.On.SetBool(true)         // needs pool-level
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Pool.Gi = 1.12 // 1.12 &gt; others for non-adapt
+
+                                ly.Learn.Timing.On.SetBool(false) // false -- doesn't work here
+                                // ly.Learn.Timing.NUps = 0
+                                // ly.Learn.Timing.MaxUpGap = 2
+                                // ly.Learn.Timing.MinusWindow = 120 // 120 &gt; 110 &gt;&gt; 130
                         }</span>},
                 {Sel: "#TE", Doc: "initial activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52499,7 +52513,10 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Pool.FB = 4
                                 ly.Inhib.Pool.Gi = 1.12 // 1.12 &gt; others for non-adapt
 
-                                // ly.Learn.Timing.LearnCycles = 60
+                                ly.Learn.Timing.On.SetBool(false)
+                                // ly.Learn.Timing.NUps = 0
+                                // ly.Learn.Timing.MaxUpGap = 2
+                                // ly.Learn.Timing.MinusWindow = 120
                         }</span>},
                 {Sel: "#Output", Doc: "general output, Localist default -- see RndOutPats, LocalOutPats",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
@@ -52601,7 +52618,7 @@ var PathParams = axon.PathSheets{
                                 pt.SWts.Init.Mean = 0.4 // .4 here is key!
                                 pt.SWts.Limit.Min = 0.1 // .1-.7
                                 pt.SWts.Limit.Max = 0.7 //
-                                pt.PathScale.Abs = 1.4  // 1.4 for trial, 1.8 for time
+                                pt.PathScale.Abs = 1.8  // 1.4 for trial, 1.8 for time
                         }</span>},
                 {Sel: ".V1V2fmSm", Doc: "weaker",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
@@ -56323,8 +56340,8 @@ var LayerParams = axon.LayerSheets{
                                 ly.Learn.Timing.LearnThr = 0.1            // 0.1 best for trial-based
                                 ly.Learn.Timing.SynCaCycles = 160         // 160 best for trial-based
                                 ly.Learn.Timing.MinusWindow = 120         // 120
-                                ly.Learn.Timing.NUps = 20
-                                ly.Learn.Timing.MaxUpGap = 4
+                                ly.Learn.Timing.NUps = 18
+                                ly.Learn.Timing.MaxUpGap = 2
                                 ly.Learn.Timing.LearnCycles = 50  // 50 or -60?
                                 ly.Learn.Timing.EnableWindow = 40 // 40 best
                                 ly.Learn.Timing.EnableAtEnd.SetBool(true)
@@ -60228,7 +60245,7 @@ var LayerParams = axon.LayerSheets{
 
                                 ly.Learn.Timing.On.SetBool(true)
                                 ly.Learn.Timing.Refractory.SetBool(false)
-                                ly.Learn.Timing.NUps = 15
+                                ly.Learn.Timing.NUps = 18
                                 ly.Learn.Timing.MinusWindow = 120
                                 ly.Learn.Timing.LearnCycles = 40
                                 ly.Learn.Timing.EnableWindow = 40
@@ -65145,6 +65162,7 @@ func init() <span class="cov0" title="0">{
                 "PathTypesValues":              reflect.ValueOf(axon.PathTypesValues),
                 "Paths":                        reflect.ValueOf(&amp;axon.Paths).Elem(),
                 "PathsVar":                     reflect.ValueOf(axon.PathsVar),
+                "PeakUps":                      reflect.ValueOf(axon.PeakUps),
                 "Phase":                        reflect.ValueOf(axon.Phase),
                 "PlusPhaseEndNeuron":           reflect.ValueOf(axon.PlusPhaseEndNeuron),
                 "PlusPhaseEndPool":             reflect.ValueOf(axon.PlusPhaseEndPool),
