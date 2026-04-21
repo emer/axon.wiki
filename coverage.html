@@ -14591,7 +14591,7 @@ import (
 //   - The clearInputs function is called at the start of the minus phase to begin
 //     the ISI period, and applyInputs is called after that to apply new inputs.
 //   - embedded beta phases within theta, that record Beta1 and Beta2 states.
-//   - net.Cycle() at every cycle step.
+//   - net.Cycle() at every ycle step.
 //   - net.DWt() and net.WtFromDWt() learning calls in training mode, with netview update
 //     between these two calls if it is visible and viewing synapse variables.
 //   - netview update calls at appropriate levels (no-op if no GUI).
@@ -14629,23 +14629,30 @@ func LooperStandard(ls *looper.Stacks, net *Network, viewFunc func(mode enums.En
         }
 }
 
+// LooperCycleGetNeurons returns true if should get neurons back from GPU
+// for current cycle, based on network params.
+func LooperCycleGetNeurons(ls *looper.Stacks, net *Network, viewFunc func(mode enums.Enum) *NetViewUpdate, cycle, mode enums.Enum) bool <span class="cov0" title="0">{
+        if ls.ModeStack().StepLevel.Int64() == cycle.Int64() </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov0" title="0">if view := viewFunc(mode); view != nil &amp;&amp; view.View != nil </span><span class="cov0" title="0">{
+                if view.IsCycleUpdating() </span><span class="cov0" title="0">{
+                        return true
+                }</span> else<span class="cov0" title="0"> {
+                        if view.Time &lt; Theta </span><span class="cov0" title="0">{
+                                return true
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return false</span>
+}
+
 // LooperCycleStartFunc returns a standard looper OnStart function at Cycle level,
 // which runs every cycle and updates the view.
 func LooperCycleStartFunc(ls *looper.Stacks, net *Network, viewFunc func(mode enums.Enum) *NetViewUpdate, cycle, mode enums.Enum) func() <span class="cov0" title="0">{
         return func() </span><span class="cov0" title="0">{
-                getNeurons := false
-                if ls.ModeStack().StepLevel.Int64() == cycle.Int64() </span><span class="cov0" title="0">{
-                        getNeurons = true
-                }</span> else<span class="cov0" title="0"> if view := viewFunc(mode); view != nil &amp;&amp; view.View != nil </span><span class="cov0" title="0">{
-                        if view.IsCycleUpdating() </span><span class="cov0" title="0">{
-                                getNeurons = true
-                        }</span> else<span class="cov0" title="0"> {
-                                if view.Time &lt; Theta </span><span class="cov0" title="0">{
-                                        getNeurons = true
-                                }</span>
-                        }
-                }
-                <span class="cov0" title="0">net.Cycle(getNeurons)
+                getNeurons := LooperCycleGetNeurons(ls, net, viewFunc, cycle, mode)
+                net.Cycle(getNeurons)
                 if UseGPU &amp;&amp; !getNeurons </span><span class="cov0" title="0">{
                         net.Context().CycleInc() // keep synced
                 }</span>
@@ -40353,6 +40360,10 @@ type EnvConfig struct { //types:add
 
         // UnitsPer is the number of units per localist output unit. 4 best.
         UnitsPer int `default:"4"`
+
+        // MotorReadCycles is the interval in cycles for reading out motor control
+        // signals from the network
+        MotorReadCycles int `default:"10"`
 }
 
 // ParamConfig has config parameters related to sim params.
@@ -40691,6 +40702,10 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         <span class="cov0" title="0">rotAct, rotActMF, rotActThal := addInput("Rotate", "Full body horizontal rotation action, population coded left to right with gaussian tuning curves for a range of degrees for each unit (X axis) and redundant units for population code in the Y axis.")
 
+        eyePos := net.AddLayer4D("EyePos", axon.SuperLayer, 1, 2, ev.Params.UnitsPer, 1)
+        eyePos.AddClass("motorOut")
+        eyePos.Doc = "eye position control layer: relative balance in L - R activity determines set point for eye position"
+
         // rotActPrev, rotActPrevPop := addInput("ActRotatePrev", "Previous trial's version of ActRotate. This should be implicitly maintained but currently is not.")
         // _ = rotActPrevPop
 
@@ -40707,10 +40722,10 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">vsRotVel, vsRotVelThal, vsRotVelThalP := addInputPulv("VSRotHVel", "Vestibular horizontal rotation velocity, computed from the physics model over time. Population coded left to right with gaussian tuning curves for a range of degrees for each unit (X axis) and redundant units for population code in the Y axis.")
+        <span class="cov0" title="0">vsRotVel, vsRotVelThal, vsRotVelThalP := addInputPulv("VShv", "Vestibular horizontal rotation velocity, computed from the physics model over time. Population coded left to right with gaussian tuning curves for a range of degrees for each unit (X axis) and redundant units for population code in the Y axis.")
         _ = vsRotVelThalP
 
-        vmRotVel, vmRotVelThal, vmRotVelThalP := addInputPulv("VMRotHVel", "Full-field visual motion computed from the eye using retinal motion filter (see Env tab for visual environment). Population coded left to right with gaussian tuning curves for a range of velocities for each unit (X axis) and redundant units for population code in the Y axis.")
+        vmRotVel, vmRotVelThal, vmRotVelThalP := addInputPulv("VMhv", "Full-field visual motion computed from the eye using retinal motion filter (see Env tab for visual environment). Population coded left to right with gaussian tuning curves for a range of velocities for each unit (X axis) and redundant units for population code in the Y axis.")
 
         s1, s1ct := net.AddSuperCT2D("S1", "", 10, 10, space, one2one) // one2one learn &gt; full
         s1.Doc = "Neocortical integrated vestibular and full-field visual motion processing. Does predictive learning on both input signals, more like S2 (secondary), but just using one for simplicity."
@@ -40744,7 +40759,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         ioDn, cniIODn, cneDn := net.AddNuclearCNDn(vsRotVel, rotAct, cycles-20, space)
         _, _ = ioDn, cneDn
 
-        // upgoing forward model
+        // upgoing adaptive filter model
         pt := net.ConnectLayers(vsRotVel, cneUp, p1to1, axon.ForwardPath).AddClass("SenseToCNeUp")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
@@ -40764,10 +40779,14 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         net.ConnectLayers(rotActMF, cneDn, full, axon.CNIOPath).AddClass("MF", "MFToCNeDn")
 
+        pt = net.ConnectLayers(cneDn, eyePos, p1to1, axon.ForwardPath).AddClass("Reflex")
+        pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
+
         // position
 
+        <span class="cov0" title="0">eyePos.PlaceRightOf(rotAct, float32(ev.Params.PopCodeUnits))
         // rotActPrev.PlaceBehind(rotActThal, space)
-        vsRotVel.PlaceRightOf(rotAct, float32(ev.Params.PopCodeUnits))
+        vsRotVel.PlaceRightOf(eyePos, float32(ev.Params.PopCodeUnits))
         vmRotVel.PlaceRightOf(vsRotVel, float32(ev.Params.PopCodeUnits))
         // if ev.LeftEye {
         //         eyeLIn.PlaceRightOf(vmRotVel, space)
@@ -40828,6 +40847,7 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
 
         trials := int(math32.IntMultipleGE(float32(ss.Config.Run.Trials), float32(ss.Config.Run.NData)))
         cycles := ss.Config.Run.Cycles()
+        net := ss.Net
 
         ls.AddStack(Train, Trial).
                 AddLevel(Expt, 1).
@@ -40836,16 +40856,29 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
                 AddLevelIncr(Trial, trials, ss.Config.Run.NData).
                 AddLevel(Cycle, cycles)
 
-        axon.LooperStandard(ls, ss.Net, ss.NetViewUpdater, Cycle, Trial, Train,
-                func(mode enums.Enum) </span><span class="cov0" title="0">{ ss.Net.ClearInputs() }</span>,
+        axon.LooperStandard(ls, net, ss.NetViewUpdater, Cycle, Trial, Train,
+                func(mode enums.Enum) </span><span class="cov0" title="0">{ net.ClearInputs() }</span>,
                 func(mode enums.Enum) <span class="cov0" title="0">{ ss.TakeNextActions(mode.(Modes)) }</span>,
         )
         <span class="cov0" title="0">ls.Stacks[Train].OnInit.Add("Init", ss.Init)
         ls.Loop(Train, Run).OnStart.Add("NewRun", ss.NewRun)
 
         for mode, st := range ls.Stacks </span><span class="cov0" title="0">{
-                st.Loops[Cycle].OnStart.Add("ApplyInputs", func() </span><span class="cov0" title="0">{ ss.ApplyInputs(mode.(Modes)) }</span>)
-                <span class="cov0" title="0">plusPhase := st.Loops[Cycle].EventByName("MinusPhase:End")
+                cl := st.Loops[Cycle]
+                cl.OnStart.Replace("Cycle", func() bool </span><span class="cov0" title="0">{
+                        getNeurons := axon.LooperCycleGetNeurons(ls, net, ss.NetViewUpdater, Cycle, Train)
+                        cyc := cl.Counter.Cur
+                        if cyc%ss.Config.Env.MotorReadCycles == 0 </span><span class="cov0" title="0">{
+                                getNeurons = true
+                        }</span>
+                        <span class="cov0" title="0">net.Cycle(getNeurons)
+                        if axon.UseGPU &amp;&amp; !getNeurons </span><span class="cov0" title="0">{
+                                net.Context().CycleInc() // keep synced
+                        }</span>
+                        <span class="cov0" title="0">return false</span>
+                })
+                <span class="cov0" title="0">cl.OnStart.Add("ApplyInputs", func() </span><span class="cov0" title="0">{ ss.ApplyInputs(mode.(Modes)) }</span>)
+                <span class="cov0" title="0">plusPhase := cl.EventByName("MinusPhase:End")
                 plusPhase.OnEvent.InsertBefore("PlusPhase:Start", "NextAction", func() bool </span><span class="cov0" title="0">{
                         // note: critical to have this happen *after* MinusPhase:End and *before* PlusPhase:Start
                         // because minus phase end has gated info, and plus phase start applies action input
@@ -40859,7 +40892,7 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
 
         ls.Loop(Train, Run).OnEnd.Add("SaveWeights", func() </span><span class="cov0" title="0">{
                 ctrString := fmt.Sprintf("%03d_%05d", ls.Loop(Train, Run).Counter.Cur, ls.Loop(Train, Epoch).Counter.Cur)
-                axon.SaveWeightsIfConfigSet(ss.Net, ss.Config.Log.SaveWeights, ctrString, ss.RunName())
+                axon.SaveWeightsIfConfigSet(net, ss.Config.Log.SaveWeights, ctrString, ss.RunName())
         }</span>)
 
         <span class="cov0" title="0">if ss.Config.GUI </span><span class="cov0" title="0">{
@@ -40877,11 +40910,11 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
         <span class="cov0" title="0">ss.Loops = ls</span>
 }
 
-// ApplyInputs applies input patterns from given environment for given mode.
-// Any other start-of-trial logic can also be put here.
+// ApplyInputs applies input patterns for given mode.
+// This is called every Cycle, not trial.
 func (ss *Sim) ApplyInputs(mode Modes) <span class="cov0" title="0">{
         net := ss.Net
-        ctx := ss.Net.Context()
+        ctx := net.Context()
         ndata := int(ctx.NData)
         lays := net.LayersByType(axon.InputLayer, axon.TargetLayer)
         curModeDir := ss.Current.Dir(mode.String())
@@ -40907,6 +40940,35 @@ func (ss *Sim) ApplyInputs(mode Modes) <span class="cov0" title="0">{
         if cyc == 0 </span><span class="cov0" title="0">{
                 for di := uint32(0); di &lt; ctx.NData; di++ </span><span class="cov0" title="0">{
                         curModeDir.StringValue("TrialName", ndata).SetString1D(ev.String(), int(di))
+                }</span>
+        }
+        <span class="cov0" title="0">ss.ReadMotor(mode)</span>
+}
+
+// ReadMotor reads motor control layer activity,
+// drives corresponding motor actions.
+func (ss *Sim) ReadMotor(mode Modes) <span class="cov0" title="0">{
+        net := ss.Net
+        ctx := net.Context()
+        ndata := int(ctx.NData)
+        lays := []string{"EyePos"}
+        curModeDir := ss.Current.Dir(mode.String())
+        ev := ss.Envs.ByMode(mode).(*emery.EmeryEnv)
+        cyc := ss.Loops.Loop(mode, Cycle).Counter.Cur
+        read := cyc%ss.Config.Env.MotorReadCycles == 0
+        if !read </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">mxcyc := int(ctx.ThetaCycles) / ss.Config.Env.MotorReadCycles
+        cycidx := cyc / ss.Config.Env.MotorReadCycles
+        for _, lnm := range lays </span><span class="cov0" title="0">{
+                ly := ss.Net.LayerByName(lnm)
+                for di := range ndata </span><span class="cov0" title="0">{
+                        l := ly.AvgMaxVarByPool("CaP", 1, di).Avg
+                        r := ly.AvgMaxVarByPool("CaP", 2, di).Avg
+                        lr := l - r
+                        curModeDir.Float64(lnm, ndata, mxcyc).Set(float64(lr), di, cycidx)
+                        ev.TakeAction(di, emery.EyeRotateH, lr)
                 }</span>
         }
 }
@@ -41123,7 +41185,7 @@ func (ss *Sim) ConfigStatVis() <span class="cov0" title="0">{
                                         case "VisVestibCor":<span class="cov0" title="0">
                                                 stat = ev.VisVestibCorrelCycle(di)</span>
                                         case "EmeryAng":<span class="cov0" title="0">
-                                                stat = float64(ev.SenseValue(di, emery.VSRotHDir, false))</span> // current
+                                                stat = float64(ev.SenseValue(di, emery.VShd, false))</span> // current
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
                                         tsr.AppendRowFloat(float64(stat))</span>
@@ -41141,7 +41203,7 @@ func (ss *Sim) ConfigStatVis() <span class="cov0" title="0">{
 
 func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
         net := ss.Net
-        prefix := "VSRotHVel"
+        prefix := "VShv"
         pool := 1 // 0 = layer pool, get first pool
         layerNames := []string{"IOUp", "CNiIOUp", "CNiUp", "CNeUp", "CNeDn"}
         layers := make([]*axon.Layer, len(layerNames))
@@ -41232,7 +41294,7 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
 
 func (ss *Sim) ConfigStatAdaptFilt() <span class="cov0" title="0">{
         net := ss.Net
-        prefix := "VSRotHVel"
+        prefix := "VShv"
         cnely := net.LayerByName(prefix + "CNeUp")
         cnepi := cnely.Params.PoolIndex(0)
         ioly := net.LayerByName(prefix + "IOUp")
@@ -41327,7 +41389,7 @@ func (ss *Sim) ConfigGUI(b tree.Node) <span class="cov0" title="0">{
         nv.Options.Paths = false
         nv.Options.MaxRecs = 2 * ss.Config.Run.Cycles()
         nv.Options.Raster.Max = ss.Config.Run.Cycles()
-        nv.Options.LayerNameSize = 0.03
+        nv.Options.LayerNameSize = 0.02
         nv.SetNet(ss.Net)
         ss.TrainUpdate.Config(nv, axon.Theta, ss.StatCounters) // Theta
         ss.GUI.OnStop = func(mode, level enums.Enum) </span><span class="cov0" title="0">{
@@ -41440,6 +41502,9 @@ const (
 
         // Forward moving forward or backward.
         Forward
+
+        // EyeRotateH horizontal eye rotation: adds to target angle.
+        EyeRotateH
 )
 
 // ActionMaxValues are expected max sensory value, for normalizing.
@@ -41560,6 +41625,9 @@ type Emery struct {
 
         // Right eye of emery
         EyeR *builder.Body `display:"-"`
+
+        // joint for the right eye (revolute, not ball).
+        EyeRSocket *builder.Joint
 }
 
 func (em *Emery) Defaults() <span class="cov0" title="0">{
@@ -41605,31 +41673,35 @@ func (em *Emery) Make(wl *builder.World, sc *phyxyz.Scene, ev *EmeryEnv) <span c
                 params := physics.GetParams(0)
 
                 av := physics.AngularVelocityAt(hd.DynamicIndex, math32.Vec3(headsz, 0, 0), math32.Vec3(0, 1, 0))
-                ev.SetSenseValue(world, VSRotHVel, -av.Z)
+                ev.SetSenseValue(world, VShv, -av.Z)
 
                 bd := obj.Body(int(EmeryBody))
                 av = physics.DynamicQuat(bd.DynamicIndex, params.Next).ToEuler()
-                ev.SetSenseValue(world, VSRotHDir, math32.RadToDeg(av.Y))
+                ev.SetSenseValue(world, VShd, math32.RadToDeg(av.Y))
 
                 av = physics.AngularAccelAt(hd.DynamicIndex, math32.Vec3(headsz, 0, 0), math32.Vec3(0, 1, 0))
-                ev.SetSenseValue(world, VSRotHAccel, av.Z)
+                ev.SetSenseValue(world, VSha, av.Z)
 
                 av = physics.DynamicVel(hd.DynamicIndex, params.Next)
-                ev.SetSenseValue(world, VSLinearVel, av.Length())
+                ev.SetSenseValue(world, VShlv, av.Length())
 
                 av = physics.DynamicAcc(hd.DynamicIndex, params.Next)
-                ev.SetSenseValue(world, VSLinearAccel, av.Length())
+                ev.SetSenseValue(world, VShla, av.Length())
         }</span>)
 
-        <span class="cov0" title="0">eyeoff := math32.Vec3(-headsz*.6, headsz*.1, -(headsz + eyesz*.3))
-        bd := obj.NewDynamicSkin(sc, name+"_eye-l", physics.Box, "green", mass*.01, math32.Vec3(eyesz, eyesz*.5, eyesz*.2), headPos.Add(eyeoff), rot)
-        ej := obj.NewJointFixed(head, bd, eyeoff, math32.Vec3(0, 0, -eyesz*.3))
+        <span class="cov0" title="0">eyeDepth := eyesz * .8
+        eyeOff := math32.Vec3(-headsz*.6, headsz*.1, -(headsz + eyeDepth))
+        bd := obj.NewDynamicSkin(sc, name+"_eye-l", physics.Box, "green", mass*.01, math32.Vec3(eyesz, eyesz*.5, eyesz*.2), headPos.Add(eyeOff), rot)
+        ej := obj.NewJointFixed(head, bd, eyeOff, math32.Vec3(0, 0, 0))
         ej.ParentFixed = true
 
-        eyeoff.X = headsz * .6
-        em.EyeR = obj.NewDynamicSkin(sc, name+"_eye-r", physics.Box, "green", mass*.01, math32.Vec3(eyesz, eyesz*.5, eyesz*.2), headPos.Add(eyeoff), rot)
-        ej = obj.NewJointFixed(head, em.EyeR, eyeoff, math32.Vec3(0, 0, -eyesz*.3))
-        ej.ParentFixed = true</span>
+        eyeOff.X = headsz * .6
+        em.EyeR = obj.NewDynamicSkin(sc, name+"_eye-r", physics.Box, "green", mass*.01, math32.Vec3(eyesz, eyesz*.5, eyesz*.2), headPos.Add(eyeOff), rot)
+        erj := obj.NewJointRevolute(head, em.EyeR, eyeOff, math32.Vec3(0, 0, 0), math32.Vec3(0, 1, 0))
+        erj.ParentFixed = true
+        erj.NoLinearRotation = true
+        erj.DoFs[0].Limit.Set(-2, 2)
+        em.EyeRSocket = erj</span>
 
         // emr.Updater(func() {
         //         ev := vw.Env
@@ -41681,6 +41753,9 @@ func (ev *EmeryEnv) TakeAction(di int, act Actions, val float32) <span class="co
         case Forward:<span class="cov0" title="0">
                 ang := math32.Pi*.5 - jd.DoF(2).Current.Pos
                 jd.AddPlaneXZPos(ang, val, ev.Params.ActionStiff)</span>
+        case EyeRotateH:<span class="cov0" title="0">
+                je := ev.Physics.Builder.ReplicaJoint(ev.Emery.EyeRSocket, di)
+                je.AddTargetAngle(0, val, ev.Params.ActionStiff)</span>
         }
 }
 
@@ -41703,20 +41778,20 @@ import (
         "cogentcore.org/core/enums"
 )
 
-var _ActionsValues = []Actions{0, 1}
+var _ActionsValues = []Actions{0, 1, 2}
 
 // ActionsN is the highest valid value for type Actions, plus one.
 //
 //gosl:start
-const ActionsN Actions = 2
+const ActionsN Actions = 3
 
 //gosl:end
 
-var _ActionsValueMap = map[string]Actions{`Rotate`: 0, `Forward`: 1}
+var _ActionsValueMap = map[string]Actions{`Rotate`: 0, `Forward`: 1, `EyeRotateH`: 2}
 
-var _ActionsDescMap = map[Actions]string{0: `Rotate is overall body rotation. Positive or negative for left vs. right.`, 1: `Forward moving forward or backward.`}
+var _ActionsDescMap = map[Actions]string{0: `Rotate is overall body rotation. Positive or negative for left vs. right.`, 1: `Forward moving forward or backward.`, 2: `EyeRotateH horizontal eye rotation: sets the target angle, not the delta`}
 
-var _ActionsMap = map[Actions]string{0: `Rotate`, 1: `Forward`}
+var _ActionsMap = map[Actions]string{0: `Rotate`, 1: `Forward`, 2: `EyeRotateH`}
 
 // String returns the string representation of this Actions value.
 func (i Actions) String() string <span class="cov0" title="0">{ return enums.String(i, _ActionsMap) }</span>
@@ -41804,11 +41879,11 @@ const SensesN Senses = 6
 
 //gosl:end
 
-var _SensesValueMap = map[string]Senses{`VSRotHVel`: 0, `VMRotHVel`: 1, `VSRotHDir`: 2, `VSRotHAccel`: 3, `VSLinearVel`: 4, `VSLinearAccel`: 5}
+var _SensesValueMap = map[string]Senses{`VShv`: 0, `VMhv`: 1, `VShd`: 2, `VSha`: 3, `VShlv`: 4, `VShla`: 5}
 
-var _SensesDescMap = map[Senses]string{0: `VSRotHVel is vestibular rotational head velocity (horiz plane).`, 1: `VMRotHVel is full-field visual-motion rotation (horiz plane).`, 2: `VSRotHDir is the ground-truth actual head direction (horiz plane).`, 3: `VSRotHAccel is vestibular rotational head acceleration (horiz plane).`, 4: `VSLinearVel is vestibular linear velocity. This is not actually something that can be sensed directly by the vestibular system: only linear accel.`, 5: `VSLinearAccel is vestibular linear acceleration.`}
+var _SensesDescMap = map[Senses]string{0: `VShv is vestibular rotational head velocity (horiz plane).`, 1: `VMhv is full-field visual-motion rotation (horiz plane).`, 2: `VShd is the ground-truth actual head direction (horiz plane).`, 3: `VSha is vestibular rotational head acceleration (horiz plane).`, 4: `VShlv is vestibular linear velocity. This is not actually something that can be sensed directly by the vestibular system: only linear accel.`, 5: `VShla is vestibular linear acceleration.`}
 
-var _SensesMap = map[Senses]string{0: `VSRotHVel`, 1: `VMRotHVel`, 2: `VSRotHDir`, 3: `VSRotHAccel`, 4: `VSLinearVel`, 5: `VSLinearAccel`}
+var _SensesMap = map[Senses]string{0: `VShv`, 1: `VMhv`, 2: `VShd`, 3: `VSha`, 4: `VShlv`, 5: `VShla`}
 
 // String returns the string representation of this Senses value.
 func (i Senses) String() string <span class="cov0" title="0">{ return enums.String(i, _SensesMap) }</span>
@@ -41985,7 +42060,7 @@ func (ev *EmeryEnv) Config(ndata, ncycles int, dataNode *tensorfs.Node, netGPU *
         // No extension = rate code, Pop = population code version for cortex
         // rate code has up and down versions, with redundancy
 
-        for s := range VSRotHDir </span><span class="cov0" title="0">{ // only render below VSRotHDir ground truth
+        for s := range VShd </span><span class="cov0" title="0">{ // only render below VShd ground truth
                 ev.States[s.String()] = tensor.NewFloat32(ndata, ev.Params.UnitsPer, 2)
                 ev.States[s.String()+"MF"] = tensor.NewFloat32(ndata, ev.Params.TimeBins, 1, 1, ev.Params.PopCodeUnits)
                 ev.States[s.String()+"Thal"] = tensor.NewFloat32(ndata, ev.Params.TimeBins, 1, 1, ev.Params.PopCodeUnits)
@@ -42268,6 +42343,10 @@ func (ge *GUI) ConfigGUI(ev *EmeryEnv, b core.Widget) <span class="cov0" title="
         ge.SceneEditor.UpdateWidget()
         sc := ge.SceneEditor.SceneXYZ()
 
+        sc.Camera.Pose.Pos = math32.Vec3(-1.4, 3.6, -2.5)
+        sc.Camera.LookAt(math32.Vec3(0.15, 0.39, -0.7), math32.Vec3(0.54, 0.58, 0.61))
+        sc.SaveCamera("3")
+
         sc.Camera.Pose.Pos = math32.Vec3(0, 29, -4)
         sc.Camera.LookAt(math32.Vec3(0, 4, -5), math32.Vec3(0, 1, 0))
         sc.SaveCamera("2")
@@ -42429,31 +42508,31 @@ import (
 type Senses int32 //enums:enum
 
 const (
-        // VSRotHVel is vestibular rotational head velocity (horiz plane).
-        VSRotHVel Senses = iota
+        // VShv is vestibular rotational head velocity (horiz plane).
+        VShv Senses = iota
 
-        // VMRotHVel is full-field visual-motion rotation (horiz plane).
-        VMRotHVel
+        // VMhv is full-field visual-motion rotation (horiz plane).
+        VMhv
 
-        // note: values below VSRotHDir are not rendered, only for reference
+        // note: values below VShd are not rendered, only for reference
 
-        // VSRotHDir is the ground-truth actual head direction (horiz plane).
-        VSRotHDir
+        // VShd is the ground-truth actual head direction (horiz plane).
+        VShd
 
-        // VSRotHAccel is vestibular rotational head acceleration (horiz plane).
-        VSRotHAccel
+        // VSha is vestibular rotational head acceleration (horiz plane).
+        VSha
 
-        // VSLinearVel is vestibular linear velocity. This is not actually something
+        // VShlv is vestibular linear velocity. This is not actually something
         // that can be sensed directly by the vestibular system: only linear accel.
-        VSLinearVel
+        VShlv
 
-        // VSLinearAccel is vestibular linear acceleration.
-        VSLinearAccel
+        // VShla is vestibular linear acceleration.
+        VShla
 )
 
 // IsVestibular returns true if given sense is vestibular, else visual
 func (s Senses) IsVestibular() bool <span class="cov0" title="0">{
-        if s == VMRotHVel </span><span class="cov0" title="0">{
+        if s == VMhv </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">return true</span>
@@ -42510,7 +42589,7 @@ func (ev *EmeryEnv) VisMotion() <span class="cov0" title="0">{
                 es := ev.EmeryState(di)
                 es.EyeRImage = imgs[di]
                 eyelv := full.Value(di, 0, 1) - full.Value(di, 0, 0)
-                ev.SetSenseValue(di, VMRotHVel, eyelv)
+                ev.SetSenseValue(di, VMhv, eyelv)
         }</span>
 }
 
@@ -42550,7 +42629,7 @@ func (ev *EmeryEnv) AverageSenses() <span class="cov0" title="0">{
 // RenderSenses renders sensory states for current sensory values.
 func (ev *EmeryEnv) RenderSenses() <span class="cov0" title="0">{
         ev.AverageSenses()
-        for s := range VSRotHDir </span><span class="cov0" title="0">{ // only render below VSRotHDir ground truth
+        for s := range VShd </span><span class="cov0" title="0">{ // only render below VShd ground truth
                 for di := range ev.NData </span><span class="cov0" title="0">{
                         es := ev.EmeryState(di)
                         val := es.SenseNormed[s]
@@ -42559,27 +42638,27 @@ func (ev *EmeryEnv) RenderSenses() <span class="cov0" title="0">{
         }
 }
 
-// VisVestibCorrelCycle returns the correlation between the visual (VMRotHVel)
-// and vestibular (VSRotHVel) signals at the cycle level,
-// for tuning the visual motion params (VSRotHVel is ground truth).
+// VisVestibCorrelCycle returns the correlation between the visual (VMhv)
+// and vestibular (VShv) signals at the cycle level,
+// for tuning the visual motion params (VShv is ground truth).
 func (ev *EmeryEnv) VisVestibCorrelCycle(di int) float64 <span class="cov0" title="0">{
         dd := ev.SenseData.Dir("Cycle").Dir(ev.diName(di))
-        vm := dd.Float32(VMRotHVel.String(), ev.Params.BufferSize)
+        vm := dd.Float32(VMhv.String(), ev.Params.BufferSize)
         madj := tensor.NewFloat32FromValues(vm.Values[ev.Params.VisMotionInterval:]...)
-        vs := dd.Float32(VSRotHVel.String(), ev.Params.BufferSize)
+        vs := dd.Float32(VShv.String(), ev.Params.BufferSize)
         sadj := tensor.NewFloat32FromValues(vs.Values[:ev.Params.BufferSize-ev.Params.VisMotionInterval]...)
         cor := metric.Correlation(madj, sadj).Float1D(0)
         return cor
 }</span>
 
-// VisVestibCorrelAvg returns the correlation between the visual (VMRotHVel)
-// and vestibular (VSRotHVel) signals at the averaged and normalized level.
-// for tuning the visual motion params (VSRotHVel is ground truth).
+// VisVestibCorrelAvg returns the correlation between the visual (VMhv)
+// and vestibular (VShv) signals at the averaged and normalized level.
+// for tuning the visual motion params (VShv is ground truth).
 func (ev *EmeryEnv) VisVestibCorrelAvg(di int) float64 <span class="cov0" title="0">{
         avgBufSz := ev.Params.BufferSize / 10
         dd := ev.SenseData.Dir("Avg").Dir(ev.diName(di))
-        vm := dd.Float32(VMRotHVel.String(), avgBufSz)
-        vs := dd.Float32(VSRotHVel.String(), avgBufSz)
+        vm := dd.Float32(VMhv.String(), avgBufSz)
+        vs := dd.Float32(VShv.String(), avgBufSz)
         cor := metric.Correlation(vm, vs).Float1D(0)
         return cor
 }</span>
@@ -42621,7 +42700,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepsp
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.EmeryBodies", IDName: "emery-bodies", Doc: "EmeryBodies are indexes for the physics body elements of Emery."})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.Emery", IDName: "emery", Doc: "Emery encapsulates all the emery agent config and physics.", Fields: []types.Field{{Name: "Length", Doc: "full length of emery"}, {Name: "Obj", Doc: "emery object"}, {Name: "XZ", Doc: "PlaneXZ joint for controlling 2D position."}, {Name: "Neck", Doc: "joint for the neck."}, {Name: "EyeR", Doc: "Right eye of emery"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.Emery", IDName: "emery", Doc: "Emery encapsulates all the emery agent config and physics.", Fields: []types.Field{{Name: "Length", Doc: "full length of emery"}, {Name: "Obj", Doc: "emery object"}, {Name: "XZ", Doc: "PlaneXZ joint for controlling 2D position."}, {Name: "Neck", Doc: "joint for the neck."}, {Name: "EyeR", Doc: "Right eye of emery"}, {Name: "EyeRSocket", Doc: "joint for the right eye (revolute, not ball)."}}})
 
 // SetLength sets the [Emery.Length]:
 // full length of emery
@@ -42642,6 +42721,10 @@ func (t *Emery) SetNeck(v *builder.Joint) *Emery <span class="cov0" title="0">{ 
 // SetEyeR sets the [Emery.EyeR]:
 // Right eye of emery
 func (t *Emery) SetEyeR(v *builder.Body) *Emery <span class="cov0" title="0">{ t.EyeR = v; return t }</span>
+
+// SetEyeRSocket sets the [Emery.EyeRSocket]:
+// joint for the right eye (revolute, not ball).
+func (t *Emery) SetEyeRSocket(v *builder.Joint) *Emery <span class="cov0" title="0">{ t.EyeRSocket = v; return t }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.EmeryState", IDName: "emery-state", Doc: "EmeryState has all the state info for each Emery instance.", Fields: []types.Field{{Name: "SenseValues", Doc: "SenseValues has the current sensory values from physics model,\nstored here by the Sensor function for subsequent recording."}, {Name: "SenseAverages", Doc: "SenseAverages has the average delayed sensory values over\nSensoryWindow, which goes into SenseNormed for rendering."}, {Name: "SenseNormed", Doc: "SenseNormed has the normalized versions of SenseAverages,\nwhich is what is actually rendered."}, {Name: "EyeRImage", Doc: "current captured images"}, {Name: "EyeLImage", Doc: "current captured images"}, {Name: "NextActions", Doc: "NextActions are the next action values set by sim, and rendered\ndepending on RenderNextAction value."}, {Name: "CurActions", Doc: "CurActions are the current action values, updated by TakeNextAction,\nand rendered depending on RenderNextAction value."}}})
 
