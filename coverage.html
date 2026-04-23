@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/emer/axon/v2/axon/neuron.go (96.6%)</option>
 				
-				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.7%)</option>
+				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.1%)</option>
 				
 				<option value="file30">github.com/emer/axon/v2/axon/nuclear-net.go (0.0%)</option>
 				
@@ -17564,25 +17564,48 @@ func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
         gaM += ly.IO.GDt * (Neurons.Value(int(ni), int(di), int(GiSyn)) - gaM)
         Neurons.Set(gaM, int(ni), int(di), int(GaM))
 
-        inhibAct := gaM
-</span>        // NeuronTraceCycles to ensure that full bin is filled
-        if effAct &gt; 0 &amp;&amp; envCyc &lt;= ly.IO.EfferentOff+NeuronTraceCycles {
-</span>                inhibAct = 1.0
-        }
-        NeuronTraceIncrement(inhibAct, CaSynTrace, ctx.CyclesTotal, ni, di) // always store
-
         Neurons.Set(0.0, int(ni), int(di), int(TimeDiff)) // set below for display
         Neurons.Set(0.0, int(ni), int(di), int(Spike))    // default is no spike
 
+</span>        // NeuronTraceCycles to ensure that full bin is filled
+        if effAct &gt; 0 &amp;&amp; envCyc &lt;= ly.IO.EfferentOff+NeuronTraceCycles {
+</span>                NeuronTraceSet(gaM, CaSynTrace, ctx.CyclesTotal, ni, di)
+        } else {
+</span>                NeuronTraceIncrement(gaM, CaSynTrace, ctx.CyclesTotal, ni, di)
+        }
+
+        // this does a precise waveform: has lots of issues..
+        //         binsPer := NetworkIxs[0].NNeuronTraceBins
+        // rBin := (ctx.CyclesTotal - ly.IO.TimeOff) % binsPer // ly.IO.TimeOff &lt; NeuronTraceCycles
+        // rBi := NeuronTraceBinIndex(CaSynTrace, rBin)
+        // oldInhib := Neurons[ni, di, int(NeuronTraces+NeuronVars(rBi))]
+        //
+        // wBin := ctx.CyclesTotal % binsPer
+        // wBi := NeuronTraceBinIndex(CaSynTrace, wBin)
+        // Neurons[ni, di, int(NeuronTraces+NeuronVars(wBi))] = inhibAct // write to new
+
+        // this does a bin-level time integrated waveform, much more robust.
         oldInhib := float32(0)
+        oldInhibP := float32(0)
         nbins := ly.IO.TimeOff / NeuronTraceCycles
-        nbins = max(1, nbins-1)
+        nbins = max(2, nbins+1)
 </span>        stcyc := ctx.CyclesTotal - ly.IO.TimeOff
         for i := range nbins {
                 bi := NeuronTraceIndex(CaSynTrace, stcyc+i*NeuronTraceCycles)
-</span>                oldInhib += Neurons.Value(int(ni), int(di), int(NeuronTraces+NeuronVars(bi)))
+</span>                tr := Neurons.Value(int(ni), int(di), int(NeuronTraces+NeuronVars(bi)))
+                if i &lt; nbins-1 {
+</span>                        oldInhib += tr
+</span>                }
+                if i &gt; 0 {
+</span>                        oldInhibP += tr
+                }
         }
-        oldInhib /= float32(nbins)
+        oldInhibP /= float32(nbins - 1)
+        oldInhib /= float32(nbins - 1)
+        cySt := stcyc - ((stcyc / NeuronTraceCycles) * NeuronTraceCycles)
+        mix := float32(cySt) / float32(NeuronTraceCycles)
+        oldInhib = (1-mix)*oldInhib + mix*oldInhibP
+
         Neurons.Set(oldInhib, int(ni), int(di), int(GaD))
 </span>
         if Neurons.Value(int(ni), int(di), int(LearnNow)) &gt; 0 { // already learned, done until cleared in NuclearLearnReset
@@ -40361,9 +40384,9 @@ type EnvConfig struct { //types:add
         // UnitsPer is the number of units per localist output unit. 4 best.
         UnitsPer int `default:"4"`
 
-        // MotorReadCycles is the interval in cycles for reading out motor control
-        // signals from the network
-        MotorReadCycles int `default:"10"`
+        // ReadNetInterval is the interval in cycles for reading network
+        // state including motor control signals from the network.
+        ReadNetInterval int `default:"10"`
 }
 
 // ParamConfig has config parameters related to sim params.
@@ -40512,6 +40535,7 @@ import (
         "fmt"
         "os"
         "reflect"
+        "strings"
 
         "cogentcore.org/core/base/metadata"
         "cogentcore.org/core/base/reflectx"
@@ -40703,13 +40727,20 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         <span class="cov0" title="0">rotAct, rotActMF, rotActThal := addInput("Rotate", "Full body horizontal rotation action, population coded left to right with gaussian tuning curves for a range of degrees for each unit (X axis) and redundant units for population code in the Y axis.")
 
         eyePos := net.AddLayer4D("EyePos", axon.SuperLayer, 1, 2, ev.Params.UnitsPer, 1)
-        eyePos.AddClass("motorOut")
-        eyePos.Doc = "eye position control layer: relative balance in L - R activity determines set point for eye position"
+        eyePos.AddClass("MotorOut")
+        eyePos.Doc = "VOR eye position control layer: relative balance in L - R activity drives changes in eye position set point, driven by anticipated vestibular signals from efferent copy of motor actions"
+
+        vorInhib := net.AddLayer2D("VORInhib", axon.InputLayer, ev.Params.UnitsPer, 1)
+        vorInhib.AddClass("RateIn")
+        vorInhib.Doc = "VOR (vestibulo-ocular reflex) inhibition control input -- if active then cerebellar anticipation of vestibular signals does NOT drive compensatory eye movements"
+
+        pt := net.ConnectLayers(vorInhib, eyePos, full, axon.InhibPath).AddClass("MotorInhib")
+        pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
         // rotActPrev, rotActPrevPop := addInput("ActRotatePrev", "Previous trial's version of ActRotate. This should be implicitly maintained but currently is not.")
         // _ = rotActPrevPop
 
-        addInputPulv := func(nm string, doc string) (in, thal, thalP *axon.Layer) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">addInputPulv := func(nm string, doc string) (in, thal, thalP *axon.Layer) </span><span class="cov0" title="0">{
                 in = net.AddLayer4D(nm, axon.InputLayer, 1, 2, ev.Params.UnitsPer, 1)
                 in.AddClass("RateIn")
                 in.Doc = "Rate code version. " + doc
@@ -40760,7 +40791,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         _, _ = ioDn, cneDn
 
         // upgoing adaptive filter model
-        pt := net.ConnectLayers(vsRotVel, cneUp, p1to1, axon.ForwardPath).AddClass("SenseToCNeUp")
+        pt = net.ConnectLayers(vsRotVel, cneUp, p1to1, axon.ForwardPath).AddClass("SenseToCNeUp")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
         // net.ConnectLayers(rotActPrev, cniIOUp, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiIOUp")
@@ -40785,6 +40816,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         // position
 
         <span class="cov0" title="0">eyePos.PlaceRightOf(rotAct, float32(ev.Params.PopCodeUnits))
+        vorInhib.PlaceRightOf(eyePos, space)
         // rotActPrev.PlaceBehind(rotActThal, space)
         vsRotVel.PlaceRightOf(eyePos, float32(ev.Params.PopCodeUnits))
         vmRotVel.PlaceRightOf(vsRotVel, float32(ev.Params.PopCodeUnits))
@@ -40868,7 +40900,7 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
                 cl.OnStart.Replace("Cycle", func() bool </span><span class="cov0" title="0">{
                         getNeurons := axon.LooperCycleGetNeurons(ls, net, ss.NetViewUpdater, Cycle, Train)
                         cyc := cl.Counter.Cur
-                        if cyc%ss.Config.Env.MotorReadCycles == 0 </span><span class="cov0" title="0">{
+                        if cyc%ss.Config.Env.ReadNetInterval == 0 </span><span class="cov0" title="0">{
                                 getNeurons = true
                         }</span>
                         <span class="cov0" title="0">net.Cycle(getNeurons)
@@ -40916,10 +40948,13 @@ func (ss *Sim) ApplyInputs(mode Modes) <span class="cov0" title="0">{
         net := ss.Net
         ctx := net.Context()
         ndata := int(ctx.NData)
+
+        ss.ReadNetState(mode)
+
         lays := net.LayersByType(axon.InputLayer, axon.TargetLayer)
         curModeDir := ss.Current.Dir(mode.String())
         ev := ss.Envs.ByMode(mode).(*emery.EmeryEnv)
-        cyc := ss.Loops.Loop(mode, Cycle).Counter.Cur
+        cyc := int(ctx.Cycle)
         render := cyc%ev.Params.TimeBinCycles == 0
         ev.RenderStates = render
         ev.Step()
@@ -40942,32 +40977,42 @@ func (ss *Sim) ApplyInputs(mode Modes) <span class="cov0" title="0">{
                         curModeDir.StringValue("TrialName", ndata).SetString1D(ev.String(), int(di))
                 }</span>
         }
-        <span class="cov0" title="0">ss.ReadMotor(mode)</span>
 }
 
-// ReadMotor reads motor control layer activity,
-// drives corresponding motor actions.
-func (ss *Sim) ReadMotor(mode Modes) <span class="cov0" title="0">{
+// ReadNetState reads state back from the model, including motor control layer
+// activity, which drives corresponding motor actions.
+func (ss *Sim) ReadNetState(mode Modes) <span class="cov0" title="0">{
         net := ss.Net
         ctx := net.Context()
         ndata := int(ctx.NData)
         lays := []string{"EyePos"}
         curModeDir := ss.Current.Dir(mode.String())
         ev := ss.Envs.ByMode(mode).(*emery.EmeryEnv)
-        cyc := ss.Loops.Loop(mode, Cycle).Counter.Cur
-        read := cyc%ss.Config.Env.MotorReadCycles == 0
+        cyc := int(ctx.Cycle) - 1
+
+        if !axon.UseGPU </span><span class="cov0" title="0">{
+                ss.ReadNuclearState(net, mode, cyc, int(ctx.ThetaCycles))
+        }</span>
+
+        <span class="cov0" title="0">read := cyc%ss.Config.Env.ReadNetInterval == 0
         if !read </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">mxcyc := int(ctx.ThetaCycles) / ss.Config.Env.MotorReadCycles
-        cycidx := cyc / ss.Config.Env.MotorReadCycles
-        for _, lnm := range lays </span><span class="cov0" title="0">{
+
+        <span class="cov0" title="0">cycMax := int(ctx.ThetaCycles) / ss.Config.Env.ReadNetInterval
+        cycIndex := cyc / ss.Config.Env.ReadNetInterval
+
+        if axon.UseGPU </span><span class="cov0" title="0">{
+                ss.ReadNuclearState(net, mode, cycIndex, cycMax)
+        }</span>
+
+        <span class="cov0" title="0">for _, lnm := range lays </span><span class="cov0" title="0">{
                 ly := ss.Net.LayerByName(lnm)
                 for di := range ndata </span><span class="cov0" title="0">{
                         l := ly.AvgMaxVarByPool("CaP", 1, di).Avg
                         r := ly.AvgMaxVarByPool("CaP", 2, di).Avg
                         lr := l - r
-                        curModeDir.Float64(lnm, ndata, mxcyc).Set(float64(lr), di, cycidx)
+                        curModeDir.Float64(lnm, ndata, cycMax).Set(float64(lr), di, cycIndex)
                         ev.TakeAction(di, emery.EyeRotateH, lr)
                 }</span>
         }
@@ -41201,18 +41246,98 @@ func (ss *Sim) ConfigStatVis() <span class="cov0" title="0">{
         })
 }
 
-func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
-        net := ss.Net
-        prefix := "VShv"
-        pool := 1 // 0 = layer pool, get first pool
+// ReadNuclearState reads key Nuclear cerebellum state variables from
+// the network, at the cycle level (ReadNetInterval).
+// cycIndex is the current cycle index in range of cycMax to record into.
+func (ss *Sim) ReadNuclearState(net *axon.Network, mode Modes, cycIndex, cycMax int) <span class="cov0" title="0">{
+        ctx := net.Context()
+        ndata := int(ctx.NData)
+        prefixes := []string{"VShv"}
         layerNames := []string{"IOUp", "CNiIOUp", "CNiUp", "CNeUp", "CNeDn"}
         layers := make([]*axon.Layer, len(layerNames))
         pools := make([]uint32, len(layerNames))
-        for li, lnm := range layerNames </span><span class="cov0" title="0">{
-                layers[li] = net.LayerByName(prefix + lnm)
-                pools[li] = layers[li].Params.PoolIndex(1) // 4D
+        statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi", "CNeUpLearn", "CNeUpAbsDev", "CNeDn"}
+        for _, pf := range prefixes </span><span class="cov0" title="0">{
+                for li, lnm := range layerNames </span><span class="cov0" title="0">{
+                        layers[li] = net.LayerByName(pf + lnm)
+                        pools[li] = layers[li].Params.PoolIndex(1) // 4D
+                }</span>
+                <span class="cov0" title="0">for _, name := range statNames </span><span class="cov0" title="0">{
+                        pname := pf + name
+                        curModeDir := ss.Current.Dir(mode.String())
+                        for di := range ndata </span><span class="cov0" title="0">{
+                                diu := uint32(di)
+                                for pool := range 2 </span><span class="cov0" title="0">{
+                                        poolu := uint32(pool)
+                                        var stat float32
+                                        switch name </span>{
+                                        case "IOenv":<span class="cov0" title="0">
+                                                stat = layers[0].AvgMaxVarByPool("MinusCycle", 1+pool, di).Avg
+                                                if math32.IsNaN(stat) || stat &lt; 0 </span><span class="cov0" title="0">{
+                                                        stat = 0
+                                                }</span> else<span class="cov0" title="0"> {
+                                                        stat = 1
+                                                }</span>
+                                        case "IOe":<span class="cov0" title="0">
+                                                stat = layers[0].AvgMaxVarByPool("GaP", 1+pool, di).Avg</span>
+                                        case "IOi":<span class="cov0" title="0">
+                                                stat = layers[0].AvgMaxVarByPool("GaM", 1+pool, di).Avg</span>
+                                        case "IOioff":<span class="cov0" title="0">
+                                                stat = layers[0].AvgMaxVarByPool("GaD", 1+pool, di).Avg</span>
+                                        case "IOerr":<span class="cov0" title="0">
+                                                stat = layers[0].AvgMaxVarByPool("TimeDiff", 1+pool, di).Avg</span>
+                                        case "IOspike":<span class="cov0" title="0">
+                                                if cycMax == int(ctx.ThetaCycles) </span><span class="cov0" title="0">{
+                                                        stat = layers[0].AvgMaxVarByPool("Spike", 1+pool, di).Avg
+                                                }</span> else<span class="cov0" title="0"> {
+                                                        stat = layers[0].AvgMaxVarByPool("LearnNow", 1+pool, di).Avg
+                                                        if math32.IsNaN(stat) </span><span class="cov0" title="0">{
+                                                                stat = 0
+                                                        }</span> else<span class="cov0" title="0"> {
+                                                                lcyc := int(stat)
+                                                                mn := cycIndex * ss.Config.Env.ReadNetInterval
+                                                                mx := mn + ss.Config.Env.ReadNetInterval
+                                                                if lcyc &gt;= mn &amp;&amp; lcyc &lt; mx </span><span class="cov0" title="0">{
+                                                                        stat = 1
+                                                                }</span> else<span class="cov0" title="0"> {
+                                                                        stat = 0
+                                                                }</span>
+                                                        }
+                                                }
+                                        case "CNiIO":<span class="cov0" title="0">
+                                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[1]+poolu, diu)</span>
+                                        case "CNiUp":<span class="cov0" title="0">
+                                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[2]+poolu, diu)</span>
+                                        case "CNeUp":<span class="cov0" title="0">
+                                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[3]+poolu, diu)</span>
+                                        case "CNeUpGe":<span class="cov0" title="0">
+                                                stat = layers[3].AvgMaxVarByPool("Ge", 1+pool, di).Avg</span>
+                                        case "CNeUpGi":<span class="cov0" title="0">
+                                                stat = layers[3].AvgMaxVarByPool("Gi", 1+pool, di).Avg</span>
+                                        case "CNeUpLearn":<span class="cov0" title="0">
+                                                stat = layers[3].AvgMaxVarByPool("TimePeak", 1+pool, di).Avg</span>
+                                        case "CNeUpAbsDev":<span class="cov0" title="0">
+                                                stat = layers[3].AvgMaxVarByPool("GaP", 1+pool, di).Avg</span>
+                                        case "CNeDn":<span class="cov0" title="0">
+                                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[4]+poolu, diu)</span>
+                                        }
+                                        <span class="cov0" title="0">curModeDir.Float64(pname, ndata, 2, cycMax).SetFloat(float64(stat), di, pool, cycIndex)</span>
+                                }
+                        }
+                }
+        }
+}
+
+func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
+        net := ss.Net
+        ctx := net.Context()
+        prefixes := []string{"VShv"}
+        cycMax := int(ctx.ThetaCycles) / ss.Config.Env.ReadNetInterval
+        if !axon.UseGPU </span><span class="cov0" title="0">{
+                cycMax = int(ctx.ThetaCycles)
         }</span>
-        <span class="cov0" title="0">statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi", "CNeUpLearn", "CNeUpAbsDev", "CNeDn"}
+        <span class="cov0" title="0">pool := 0
+        statNames := []string{"IOenv", "IOe", "IOi", "IOioff", "IOerr", "IOspike", "CNiIO", "CNiUp", "CNeUp", "CNeUpGe", "CNeUpGi", "CNeUpLearn", "CNeUpAbsDev", "CNeDn"}
         statDescs := map[string]string{
                 "IOenv":       "IO envelope initiated by action input to IO neurons",
                 "IOe":         "Integrated excitatory input to IO",
@@ -41234,60 +41359,34 @@ func (ss *Sim) ConfigStatNuclearCycle() <span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">di := 0
-                diu := uint32(di)
-                for _, name := range statNames </span><span class="cov0" title="0">{
-                        modeDir := ss.Stats.Dir(mode.String())
-                        curModeDir := ss.Current.Dir(mode.String())
-                        levelDir := modeDir.Dir(level.String())
-                        tsr := levelDir.Float64(name)
-                        ndata := 1
-                        if phase == Start </span><span class="cov0" title="0">{
-                                tsr.SetNumRows(0)
-                                plot.SetFirstStyler(tsr, func(s *plot.Style) </span><span class="cov0" title="0">{
-                                        s.Range.SetMin(0).SetMax(1)
-                                        if name != "CNeUpGe" &amp;&amp; name != "CNeUpGi" </span><span class="cov0" title="0">{
-                                                s.On = true
-                                        }</span>
-                                })
-                                <span class="cov0" title="0">metadata.SetDoc(tsr, statDescs[name])
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">var stat float32
-                        switch name </span>{
-                        case "IOenv":<span class="cov0" title="0">
-                                stat = layers[0].AvgMaxVarByPool("MinusCycle", pool, di).Avg
-                                if stat &gt; 0 </span><span class="cov0" title="0">{
-                                        stat = 1
+                for _, pf := range prefixes </span><span class="cov0" title="0">{
+                        for _, name := range statNames </span><span class="cov0" title="0">{
+                                pname := pf + name
+                                modeDir := ss.Stats.Dir(mode.String())
+                                curModeDir := ss.Current.Dir(mode.String())
+                                levelDir := modeDir.Dir(level.String())
+                                tsr := levelDir.Float64(pname)
+                                ndata := 1
+                                if phase == Start </span><span class="cov0" title="0">{
+                                        tsr.SetNumRows(0)
+                                        plot.SetFirstStyler(tsr, func(s *plot.Style) </span><span class="cov0" title="0">{
+                                                s.Range.SetMin(0).SetMax(1)
+                                                if strings.HasPrefix(name, "IO") </span><span class="cov0" title="0">{
+                                                        s.On = true
+                                                }</span>
+                                        })
+                                        <span class="cov0" title="0">metadata.SetDoc(tsr, statDescs[name])
+                                        continue</span>
+                                }
+                                <span class="cov0" title="0">cyc := int(ctx.Cycle) - 1
+                                cycIndex := cyc / ss.Config.Env.ReadNetInterval
+                                if !axon.UseGPU </span><span class="cov0" title="0">{
+                                        cycIndex = cyc
                                 }</span>
-                        case "IOe":<span class="cov0" title="0">
-                                stat = layers[0].AvgMaxVarByPool("GaP", pool, di).Avg</span>
-                        case "IOi":<span class="cov0" title="0">
-                                stat = layers[0].AvgMaxVarByPool("GaM", pool, di).Avg</span>
-                        case "IOioff":<span class="cov0" title="0">
-                                stat = layers[0].AvgMaxVarByPool("GaD", pool, di).Avg</span>
-                        case "IOerr":<span class="cov0" title="0">
-                                stat = layers[0].AvgMaxVarByPool("TimeDiff", pool, di).Avg</span>
-                        case "IOspike":<span class="cov0" title="0">
-                                stat = layers[0].AvgMaxVarByPool("Spike", pool, di).Avg</span>
-                        case "CNiIO":<span class="cov0" title="0">
-                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[1], diu)</span>
-                        case "CNiUp":<span class="cov0" title="0">
-                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[2], diu)</span>
-                        case "CNeUp":<span class="cov0" title="0">
-                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[3], diu)</span>
-                        case "CNeUpGe":<span class="cov0" title="0">
-                                stat = layers[3].AvgMaxVarByPool("Ge", pool, di).Avg</span>
-                        case "CNeUpGi":<span class="cov0" title="0">
-                                stat = layers[3].AvgMaxVarByPool("Gi", pool, di).Avg</span>
-                        case "CNeUpLearn":<span class="cov0" title="0">
-                                stat = layers[3].AvgMaxVarByPool("TimePeak", pool, di).Avg</span>
-                        case "CNeUpAbsDev":<span class="cov0" title="0">
-                                stat = layers[3].AvgMaxVarByPool("GaP", pool, di).Avg</span>
-                        case "CNeDn":<span class="cov0" title="0">
-                                stat = axon.PoolAvgMax(axon.AMCaP, axon.AMCycle, axon.Avg, pools[4], diu)</span>
+
+                                <span class="cov0" title="0">stat := curModeDir.Float64(pname, ndata, 2, cycMax).Float(di, pool, cycIndex)
+                                tsr.AppendRowFloat(float64(stat))</span>
                         }
-                        <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
-                        tsr.AppendRowFloat(float64(stat))</span>
                 }
         })
 }
@@ -41489,6 +41588,8 @@ func main() <span class="cov0" title="0">{ egui.Run[deepspace.Sim, deepspace.Con
 
 package emery
 
+import "cogentcore.org/lab/base/randx"
+
 // Actions are motor actions as abstracted coordinated plans
 // that unfold over time, at a level above individual muscles.
 // They are recorded in data continuously, with 0 meaning no
@@ -41534,7 +41635,17 @@ func (ev *EmeryEnv) TakeNextActions() <span class="cov0" title="0">{
                         ev.WriteData(ev.ActionData, di, act.String(), val)
                 }</span>
         }
-        <span class="cov0" title="0">ev.RenderCurActions()</span>
+        <span class="cov0" title="0">ev.RenderCurActions()
+
+        for di := range ev.NData </span><span class="cov0" title="0">{
+                vorInhib := randx.BoolP32(ev.Params.VORInhibP, ev.Rand)
+                val := float32(0)
+                if vorInhib </span><span class="cov0" title="0">{
+                        val = 1
+                }</span>
+                <span class="cov0" title="0">ev.WriteData(ev.ActionData, di, "VORInhib", val)
+                ev.RenderControl(di, "VORInhib", val)</span>
+        }
 }
 
 // TakeActions applies current actions to physics.
@@ -41566,6 +41677,7 @@ func (ev *EmeryEnv) RenderNextActions() <span class="cov0" title="0">{
 // RenderCurActions renders the current action values, from TakeNextActions.
 func (ev *EmeryEnv) RenderCurActions() <span class="cov0" title="0">{
         ev.renderActions(true)
+
 }</span>
 
 // renderActions renders sensory states for current sensory values.
@@ -42071,7 +42183,10 @@ func (ev *EmeryEnv) Config(ndata, ncycles int, dataNode *tensorfs.Node, netGPU *
                 ev.States[a.String()+"MF"] = tensor.NewFloat32(ndata, ev.Params.TimeBins, 1, 1, ev.Params.PopCodeUnits)
                 ev.States[a.String()+"Thal"] = tensor.NewFloat32(ndata, ev.Params.TimeBins, 1, 1, ev.Params.PopCodeUnits)
         }</span>
-        <span class="cov0" title="0">gp := netGPU
+
+        <span class="cov0" title="0">ev.States["VORInhib"] = tensor.NewFloat32(ndata, ev.Params.UnitsPer, 1)
+
+        gp := netGPU
         var dev *gpu.Device
         var err error
         if gp == nil </span><span class="cov0" title="0">{
@@ -42259,6 +42374,13 @@ func (ev *EmeryEnv) RenderPop(di, bin int, clear bool, snm string, val float32) 
         ev.Params.PopCode.Encode(&amp;sv.Values, val, ev.Params.PopCodeUnits, popcode.Set)</span>
 }
 
+// RenderControl renders monolithic control input.
+func (ev *EmeryEnv) RenderControl(di int, snm string, val float32) <span class="cov0" title="0">{
+        vs := ev.States[snm]
+        sv := vs.SubSpace(di).(*tensor.Float32)
+        tensor.SetAllFloat64(sv, float64(val))
+}</span>
+
 // Compile-time check that implements Env interface
 var _ env.Env = (*EmeryEnv)(nil)
 </pre>
@@ -42430,6 +42552,9 @@ func (sd *SensoryDelays) Defaults() <span class="cov0" title="0">{
 
 // Params are misc parameters the environment.
 type Params struct {
+        // Probability of VOR inhibition.
+        VORInhibP float32
+
         // MaxRotate is maximum rotation angle magnitude per action, in degrees.
         MaxRotate float32
 
@@ -42476,6 +42601,7 @@ type Params struct {
 func (pr *Params) Defaults() <span class="cov0" title="0">{
         pr.Delays.Defaults()
         pr.LeftEye = false
+        pr.VORInhibP = 1
         pr.MaxRotate = 5
         pr.VisMotionInterval = 5
         pr.TimeBinCycles = 10
@@ -43292,7 +43418,7 @@ var LayerParams = axon.LayerSheets{
                         }</span>},
                 {Sel: ".IOLayer", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.IO.ErrThr = 0.02
+                                ly.IO.ErrThr = 0.1
                                 ly.IO.TimeOff = 60
                                 ly.IO.EfferentOff = 30
                                 ly.IO.GTau = 20
@@ -43364,6 +43490,10 @@ var PathParams = axon.PathSheets{
                 {Sel: ".FromPulv", Doc: "defaults to .Back but generally weaker is better",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
                                 pt.PathScale.Rel = 0.1 // 0.1 == 0.15 &gt; 0.05
+                        }</span>},
+                {Sel: ".MotorInhib", Doc: "inhibition",
+                        Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
+                                pt.PathScale.Abs = 4
                         }</span>},
                 {Sel: ".FromAct", Doc: "strong from act",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
