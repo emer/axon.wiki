@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/emer/axon/v2/axon/neuron.go (96.6%)</option>
 				
-				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.1%)</option>
+				<option value="file29">github.com/emer/axon/v2/axon/nuclear-layer.go (11.0%)</option>
 				
 				<option value="file30">github.com/emer/axon/v2/axon/nuclear-net.go (0.0%)</option>
 				
@@ -17567,12 +17567,12 @@ func (ly *LayerParams) IOLearn(ctx *Context, lpi, pi, ni, di uint32) {
         Neurons.Set(0.0, int(ni), int(di), int(TimeDiff)) // set below for display
         Neurons.Set(0.0, int(ni), int(di), int(Spike))    // default is no spike
 
-</span>        // NeuronTraceCycles to ensure that full bin is filled
+        // NeuronTraceCycles to ensure that full bin is filled
+</span>        inhibAct := gaM
         if effAct &gt; 0 &amp;&amp; envCyc &lt;= ly.IO.EfferentOff+NeuronTraceCycles {
-</span>                NeuronTraceSet(gaM, CaSynTrace, ctx.CyclesTotal, ni, di)
-        } else {
-</span>                NeuronTraceIncrement(gaM, CaSynTrace, ctx.CyclesTotal, ni, di)
+</span>                inhibAct = 1.0
         }
+        NeuronTraceIncrement(inhibAct, CaSynTrace, ctx.CyclesTotal, ni, di)
 
         // this does a precise waveform: has lots of issues..
         //         binsPer := NetworkIxs[0].NNeuronTraceBins
@@ -43419,7 +43419,7 @@ var LayerParams = axon.LayerSheets{
                 {Sel: ".IOLayer", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.IO.ErrThr = 0.1
-                                ly.IO.TimeOff = 60
+                                ly.IO.TimeOff = 40
                                 ly.IO.EfferentOff = 30
                                 ly.IO.GTau = 20
                         }</span>},
