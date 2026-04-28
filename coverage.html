@@ -23738,6 +23738,14 @@ import (
         "github.com/emer/emergent/v2/looper"
 )
 
+const (
+        // Start initializes stats, in start arg of StatFuncs call.
+        Start = true
+
+        // Step is an iteration update of stats, in start arg of StatFuncs call.
+        Step = false
+)
+
 // StatsNode returns tensorfs Dir Node for given mode, level.
 func StatsNode(statsDir *tensorfs.Node, mode, level enums.Enum) *tensorfs.Node <span class="cov0" title="0">{
         modeDir := statsDir.Dir(mode.String())
@@ -29924,13 +29932,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -30563,7 +30564,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -30574,7 +30575,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt; Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -30612,7 +30613,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -32924,13 +32925,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -33366,7 +33360,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -33377,7 +33371,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -33416,7 +33410,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -35997,13 +35991,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -36579,7 +36566,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -36590,7 +36577,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt; Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -36628,7 +36615,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -37613,13 +37600,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params, config.go for Config
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -37978,7 +37958,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -37989,7 +37969,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -38027,7 +38007,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -38975,13 +38955,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params, config.go for Config
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -39384,7 +39357,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -39395,7 +39368,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -39433,7 +39406,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -40550,13 +40523,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params, config.go for Config
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -41054,7 +41020,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt; Trial </span><span class="cov0" title="0">{ // &lt; not &lt;=
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -41065,7 +41031,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         // if level == Cycle {
         //         return
         // }
-        ss.RunStats(mode, level, Step)
+        ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()
 }</span>
 
@@ -41108,7 +41074,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         // if level == Cycle {
                         //         continue
                         // }
-                        ss.RunStats(mode, level, Start)
+                        ss.RunStats(mode, level, axon.Start)
                 }</span>
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -43795,13 +43761,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -44471,7 +44430,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -44482,7 +44441,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -44520,7 +44479,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -47092,13 +47051,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -47388,7 +47340,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -47399,7 +47351,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -47440,7 +47392,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -48142,13 +48094,6 @@ const (
         Epoch
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -48545,7 +48490,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt; Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -48553,7 +48498,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
 func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         mode := lmd.(Modes)
         level := ltm.(Levels)
-        ss.RunStats(mode, level, Step)
+        ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()
 }</span>
 
@@ -48588,7 +48533,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                 mode := md.(Modes)
                 for _, lev := range st.Order </span><span class="cov0" title="0">{
                         level := lev.(Levels)
-                        ss.RunStats(mode, level, Start)
+                        ss.RunStats(mode, level, axon.Start)
                 }</span>
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -49544,13 +49489,6 @@ const (
         Condition
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see config.go for Config
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -49675,7 +49613,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt; Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -49683,7 +49621,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
 func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         mode := lmd.(Modes)
         level := ltm.(Levels)
-        ss.RunStats(mode, level, Step)
+        ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()
 }</span>
 
@@ -49714,9 +49652,9 @@ func (ss *Sim) RunName() string <span class="cov0" title="0">{
 
 // StatsInit initializes all the stats by calling Start across all modes and levels.
 func (ss *Sim) StatsInit() <span class="cov0" title="0">{
-        ss.RunStats(Test, Cycle, Start)
-        ss.RunStats(Test, Trial, Start)
-        ss.RunStats(Test, Condition, Start)
+        ss.RunStats(Test, Cycle, axon.Start)
+        ss.RunStats(Test, Trial, axon.Start)
+        ss.RunStats(Test, Condition, axon.Start)
         if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
                 tbs := ss.GUI.Tabs.AsLab()
                 _, idx := tbs.CurrentTab()
@@ -51239,13 +51177,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -51918,7 +51849,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -51929,7 +51860,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -51967,7 +51898,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -53102,13 +53033,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -53465,7 +53389,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -53476,7 +53400,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -53514,7 +53438,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -54073,13 +53997,6 @@ const (
         Trial
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see config.go for Config
 
 // LayerParams sets the minimal non-default params.
@@ -54273,7 +54190,7 @@ func (ss *Sim) NewRun() <span class="cov0" title="0">{
         ctx.Reset()
         ss.InputISI = 0
         ss.Net.InitWeights()
-        ss.RunStats(Test, Cycle, Start)
+        ss.RunStats(Test, Cycle, axon.Start)
 }</span>
 
 // InitRandSeed initializes the random seed based on current training run number
@@ -54298,7 +54215,7 @@ func (ss *Sim) RunCycles() <span class="cov0" title="0">{
                 }
                 <span class="cov0" title="0">ss.NeuronUpdate(ss.Net, inputOn)
                 ctx.Cycle = int32(cyc)
-                ss.RunStats(Test, Cycle, Step)
+                ss.RunStats(Test, Cycle, axon.Step)
                 ss.NetUpdate.UpdateCycle(cyc, Test, Cycle)
                 if ss.GUI.StopNow() </span><span class="cov0" title="0">{
                         break</span>
@@ -54371,7 +54288,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -54382,7 +54299,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -54413,8 +54330,8 @@ func (ss *Sim) RunName() string <span class="cov0" title="0">{
 
 // StatsInit initializes all the stats by calling Start across all modes and levels.
 func (ss *Sim) StatsInit() <span class="cov0" title="0">{
-        ss.RunStats(Test, Cycle, Start)
-        ss.RunStats(Test, Trial, Start)
+        ss.RunStats(Test, Cycle, axon.Start)
+        ss.RunStats(Test, Trial, axon.Start)
         if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
                 tbs := ss.GUI.Tabs.AsLab()
                 _, idx := tbs.CurrentTab()
@@ -55334,13 +55251,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -55706,7 +55616,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -55717,7 +55627,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -55755,7 +55665,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -56820,13 +56730,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -57147,7 +57050,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -57158,7 +57061,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -57197,7 +57100,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -58871,13 +58774,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -59290,7 +59186,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -59301,7 +59197,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt; Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -59339,7 +59235,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -59941,13 +59837,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params, config.go for config
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -60314,7 +60203,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -60325,7 +60214,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -60366,7 +60255,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -61069,13 +60958,6 @@ const (
         Expt
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -61432,7 +61314,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -61443,7 +61325,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -61481,7 +61363,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -62351,13 +62233,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -62624,7 +62499,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Trial </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -62635,7 +62510,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -62674,7 +62549,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
@@ -63256,13 +63131,6 @@ const (
         Run
 )
 
-const (
-        // Start initializes stats, in start arg of StatFuncs call.
-        Start = true
-        // Step is an iteration of stats, in start arg of StatFuncs call.
-        Step = false
-)
-
 // see params.go for params
 
 // Sim encapsulates the entire simulation model, and we define all the
@@ -63623,7 +63491,7 @@ func (ss *Sim) StatsStart(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level &lt;= Theta </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level-1, Start)</span>
+        <span class="cov0" title="0">ss.RunStats(mode, level-1, axon.Start)</span>
 }
 
 // StatsStep is called by Looper at each step of iteration,
@@ -63634,7 +63502,7 @@ func (ss *Sim) StatsStep(lmd, ltm enums.Enum) <span class="cov0" title="0">{
         if level == Cycle </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ss.RunStats(mode, level, Step)
+        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Step)
         tensorfs.DirTable(axon.StatsNode(ss.Stats, mode, level), nil).WriteToLog()</span>
 }
 
@@ -63673,7 +63541,7 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                         if level == Cycle </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ss.RunStats(mode, level, Start)</span>
+                        <span class="cov0" title="0">ss.RunStats(mode, level, axon.Start)</span>
                 }
         }
         <span class="cov0" title="0">if ss.GUI.Tabs != nil </span><span class="cov0" title="0">{
