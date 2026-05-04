@@ -5825,7 +5825,7 @@ const LayerTypesN LayerTypes = 37
 
 var _LayerTypesValueMap = map[string]LayerTypes{`SuperLayer`: 0, `InputLayer`: 1, `TargetLayer`: 2, `CompareLayer`: 3, `CTLayer`: 4, `PulvinarLayer`: 5, `TRNLayer`: 6, `PTMaintLayer`: 7, `PTPredLayer`: 8, `DSMatrixLayer`: 9, `VSMatrixLayer`: 10, `DSPatchLayer`: 11, `STNLayer`: 12, `GPLayer`: 13, `BGThalLayer`: 14, `VSGatedLayer`: 15, `IOLayer`: 16, `CNiIOLayer`: 17, `CNiUpLayer`: 18, `CNeUpLayer`: 19, `CNeDnLayer`: 20, `BLALayer`: 21, `CeMLayer`: 22, `VSPatchLayer`: 23, `LHbLayer`: 24, `DrivesLayer`: 25, `UrgencyLayer`: 26, `USLayer`: 27, `PVLayer`: 28, `LDTLayer`: 29, `VTALayer`: 30, `RewLayer`: 31, `RWPredLayer`: 32, `RWDaLayer`: 33, `TDPredLayer`: 34, `TDIntegLayer`: 35, `TDDaLayer`: 36}
 
-var _LayerTypesDescMap = map[LayerTypes]string{0: `Super is a superficial cortical layer (lamina 2-3-4) which does not receive direct input or targets. In more generic models, it should be used as a Hidden layer, and maps onto the Hidden type in LayerTypes.`, 1: `Input is a layer that receives direct external input in its Ext inputs. Biologically, it can be a primary sensory layer, or a thalamic layer.`, 2: `Target is a layer that receives direct external target inputs used for driving plus-phase learning. Simple target layers are generally not used in more biological models, which instead use predictive learning via Pulvinar or related mechanisms.`, 3: `Compare is a layer that receives external comparison inputs, which drive statistics but do NOT drive activation or learning directly. It is rarely used in axon.`, 4: `CT are layer 6 corticothalamic projecting neurons, which drive &amp;#34;top down&amp;#34; predictions in Pulvinar layers. They maintain information over time via stronger NMDA channels and use maintained prior state information to generate predictions about current states forming on Super layers that then drive PT (5IB) bursting activity, which are the plus-phase drivers of Pulvinar activity.`, 5: `Pulvinar are thalamic relay cell neurons in the higher-order Pulvinar nucleus of the thalamus, and functionally isomorphic neurons in the MD thalamus, and potentially other areas. These cells alternately reflect predictions driven by CT pathways, and actual outcomes driven by 5IB Burst activity from corresponding PT or Super layer neurons that provide strong driving inputs.`, 6: `TRNLayer is thalamic reticular nucleus layer for inhibitory competition within the thalamus.`, 7: `PTMaintLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that exhibit robust, stable maintenance of activity over the duration of a goal engaged window, modulated by basal ganglia (BG) disinhibitory gating, supported by strong MaintNMDA channels and recurrent excitation. The lateral PTSelfMaint pathway uses MaintG to drive GMaintRaw input that feeds into the stronger, longer MaintNMDA channels, and the ThalToPT ModulatoryG pathway from BGThalamus multiplicatively modulates the strength of other inputs, such that only at the time of BG gating are these strong enough to drive sustained active maintenance. Use Act.Dend.ModGain to parameterize.`, 8: `PTPredLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that combine modulatory input from PTMaintLayer sustained maintenance and CTLayer dynamic predictive learning that helps to predict state changes during the period of active goal maintenance. This layer provides the primary input to VSPatch US-timing prediction layers, and other layers that require predictive dynamic`, 9: `DSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for dorsal striatum, which interact with matrisomes and receive PF (parafasciculus) feedback signals.`, 10: `VSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for ventral striatum, which drive goal-selection gating signals through the MD thalamus, and activate instinctive behaviors based on learned inputs projecting to various output pathways.`, 11: `DSPatchLayer represents the dorsolateral striosomal spiny neurons that modulate the activity of SNc dopamine to a given Pool.`, 12: `STNLayer represents subthalamic nucleus neurons, with two subtypes: STNp are more strongly driven and get over bursting threshold, driving strong, rapid activation of the KCa channels, causing a long pause in firing, which creates a window during which GPe dynamics resolve Go vs. No balance. STNs are more weakly driven and thus more slowly activate KCa, resulting in a longer period of activation, during which the GPi is inhibited to prevent premature gating based only MtxGo inhibition -- gating only occurs when GPePr signal has had a chance to integrate its MtxNo inputs.`, 13: `GPLayer represents a globus pallidus layer in the BG, including: GPePr, GPeAk (arkypallidal), and GPi / SNr. Has intrinsic activity.`, 14: `BGThalLayer represents a BG gated thalamic layer, which receives BG gating in the form of an inhibitory pathway from GPi. Located mainly in the Ventral thalamus: VA / VM / VL, and also parts of MD mediodorsal thalamus.`, 15: `VSGated represents explicit coding of VS gating status: JustGated and HasGated (since last US or failed predicted US), For visualization and / or motor action signaling.`, 16: `IOLayer represents a cerebellum inferior olive (IO) layer, which drive learning in associated cerebellar nuclei and Purkinje cells. Receives paired input from the CNiIOLayer inhibitory prediction neurons and specific sensory channels that are being predicted, and a modulatory input from the efferent copy of motor action to initiate it. GaP = integrated GeSyn, GaM = integrated GiSyn, GaD = offset GiSyn, TimeDiff = GaP - GaD, TimePeak = 1 if error spike, else baseline. MinusCycle = afferent envelope start cycle;`, 17: `CNiIOLayer represents the cerebellar nuclei inhibitory prediction neurons, which learn to predict the activity of a specific sensory input, and inhibit it in the corresponding CNeUpLayer`, 18: `CNiUpLayer represents the cerebellar nuclei inhibitory upgoing output neurons, which learn from IOLayer error signals to predict specific sensory inputs based on motor commands, thereby cancelling the effects of self-generated motor commands.`, 19: `CNeUpLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the upbound microzones, with specialized mechanisms for direct inhibitory shunting (from [CNiUpLayer]) of excitatory synaptic input from specific sensory inputs.`, 20: `CNeDnLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the downbound microzones.`, 21: `BLALayer represents a basolateral amygdala layer which learns to associate arbitrary stimuli (CSs) with behaviorally salient outcomes (USs)`, 22: `CeMLayer represents a central nucleus of the amygdala layer.`, 23: `VSPatchLayer represents a ventral striatum patch layer, which learns to represent the expected amount of dopamine reward and projects both directly with shunting inhibition to the VTA and indirectly via the LHb / RMTg to cancel phasic dopamine firing to expected rewards (i.e., reward prediction error).`, 24: `LHbLayer represents the lateral habenula, which drives dipping in the VTA. It tracks the Global LHb values for visualization purposes -- updated by VTALayer.`, 25: `DrivesLayer represents the Drives in .Rubicon framework. It tracks the Global Drives values for visualization and predictive learning purposes.`, 26: `UrgencyLayer represents the Urgency factor in Rubicon framework. It tracks the Global Urgency.Urge value for visualization and predictive learning purposes.`, 27: `USLayer represents a US unconditioned stimulus layer (USpos or USneg). It tracks the Global USpos or USneg, for visualization and predictive learning purposes. Actual US inputs are set in Rubicon.`, 28: `PVLayer represents a PV primary value layer (PVpos or PVneg) representing the total primary value as a function of US inputs, drives, and effort. It tracks the Global VTA.PVpos, PVneg values for visualization and predictive learning purposes.`, 29: `LDTLayer represents the laterodorsal tegmentum layer, which is the primary limbic ACh (acetylcholine) driver to other ACh: BG cholinergic interneurons (CIN) and nucleus basalis ACh areas. The phasic ACh release signals reward salient inputs from CS, US and US omssion, and it drives widespread disinhibition of BG gating and VTA DA firing. It receives excitation from superior colliculus which computes a temporal derivative (stimulus specific adaptation, SSA) of sensory inputs, and inhibitory input from OFC, ACC driving suppression of distracting inputs during goal-engaged states.`, 30: `VTALayer represents the ventral tegmental area, which releases dopamine. It computes final DA value from Rubicon-computed LHb PVDA (primary value DA), updated at start of each trial from updated US, Effort, etc state, and cycle-by-cycle LV learned value state reflecting CS inputs, in the Amygdala (CeM). Its activity reflects this DA level, which is effectively broadcast vial Global state values to all layers.`, 31: `RewLayer represents positive (first unit) or negative (second unit) reward values, showing spiking rates for each, and Act always represents the signed value.`, 32: `RWPredLayer computes reward prediction for a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). Activity is computed as linear function of excitatory conductance. The first unit in the layer represents positive reward, second negative. Use with RWPath which does simple delta-rule learning on minus-plus.`, 33: `RWDaLayer computes a dopamine (DA) signal based on a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). It computes difference between r(t) and RWPred values. r(t) is accessed directly from a Rew layer -- if no external input then no DA is computed -- critical for effective use of RW only for PV cases. RWPred prediction is also accessed directly from Rew layer to avoid any issues.`, 34: `TDPredLayer is the temporal differences reward prediction layer. It represents estimated value V(t) in the minus phase, and computes estimated V(t+1) based on its learned weights in plus phase, using the TDPredPath pathway type for DA modulated learning. The first unit in the layer represents positive reward, second negative.`, 35: `TDIntegLayer is the temporal differences reward integration layer. It represents estimated value V(t) from prior time step in the minus phase, and estimated discount * V(t+1) + r(t) in the plus phase. It gets Rew, PrevPred from Context.NeuroMod, and Special LayerValues from TDPredLayer. The first unit in the layer represents positive reward, second negative.`, 36: `TDDaLayer computes a dopamine (DA) signal as the temporal difference (TD) between the TDIntegLayer activations in the minus and plus phase. These are retrieved from Special LayerValues.`}
+var _LayerTypesDescMap = map[LayerTypes]string{0: `Super is a superficial cortical layer (lamina 2-3-4) which does not receive direct input or targets. In more generic models, it should be used as a Hidden layer, and maps onto the Hidden type in LayerTypes.`, 1: `Input is a layer that receives direct external input in its Ext inputs. Biologically, it can be a primary sensory layer, or a thalamic layer.`, 2: `Target is a layer that receives direct external target inputs used for driving plus-phase learning. Simple target layers are generally not used in more biological models, which instead use predictive learning via Pulvinar or related mechanisms.`, 3: `Compare is a layer that receives external comparison inputs, which drive statistics but do NOT drive activation or learning directly. It is rarely used in axon.`, 4: `CT are layer 6 corticothalamic projecting neurons, which drive &amp;#34;top down&amp;#34; predictions in Pulvinar layers. They maintain information over time via stronger NMDA channels and use maintained prior state information to generate predictions about current states forming on Super layers that then drive PT (5IB) bursting activity, which are the plus-phase drivers of Pulvinar activity.`, 5: `Pulvinar are thalamic relay cell neurons in the higher-order Pulvinar nucleus of the thalamus, and functionally isomorphic neurons in the MD thalamus, and potentially other areas. These cells alternately reflect predictions driven by CT pathways, and actual outcomes driven by 5IB Burst activity from corresponding PT or Super layer neurons that provide strong driving inputs.`, 6: `TRNLayer is thalamic reticular nucleus layer for inhibitory competition within the thalamus.`, 7: `PTMaintLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that exhibit robust, stable maintenance of activity over the duration of a goal engaged window, modulated by basal ganglia (BG) disinhibitory gating, supported by strong MaintNMDA channels and recurrent excitation. The lateral PTSelfMaint pathway uses MaintG to drive GMaintRaw input that feeds into the stronger, longer MaintNMDA channels, and the ThalToPT ModulatoryG pathway from BGThalamus multiplicatively modulates the strength of other inputs, such that only at the time of BG gating are these strong enough to drive sustained active maintenance. Use Act.Dend.ModGain to parameterize.`, 8: `PTPredLayer implements the subset of pyramidal tract (PT) layer 5 intrinsic bursting (5IB) deep neurons that combine modulatory input from PTMaintLayer sustained maintenance and CTLayer dynamic predictive learning that helps to predict state changes during the period of active goal maintenance. This layer provides the primary input to VSPatch US-timing prediction layers, and other layers that require predictive dynamic`, 9: `DSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for dorsal striatum, which interact with matrisomes and receive PF (parafasciculus) feedback signals.`, 10: `VSMatrixLayer represents the matrisome spiny projection neurons (SPNs, MSNs) that are the main Go / No gating units in BG, and are modulated by phasic dopamine: D1 = Go, D2 = No. These are for ventral striatum, which drive goal-selection gating signals through the MD thalamus, and activate instinctive behaviors based on learned inputs projecting to various output pathways.`, 11: `DSPatchLayer represents the dorsolateral striosomal spiny neurons that modulate the activity of SNc dopamine to a given Pool.`, 12: `STNLayer represents subthalamic nucleus neurons, with two subtypes: STNp are more strongly driven and get over bursting threshold, driving strong, rapid activation of the KCa channels, causing a long pause in firing, which creates a window during which GPe dynamics resolve Go vs. No balance. STNs are more weakly driven and thus more slowly activate KCa, resulting in a longer period of activation, during which the GPi is inhibited to prevent premature gating based only MtxGo inhibition -- gating only occurs when GPePr signal has had a chance to integrate its MtxNo inputs.`, 13: `GPLayer represents a globus pallidus layer in the BG, including: GPePr, GPeAk (arkypallidal), and GPi / SNr. Has intrinsic activity.`, 14: `BGThalLayer represents a BG gated thalamic layer, which receives BG gating in the form of an inhibitory pathway from GPi. Located mainly in the Ventral thalamus: VA / VM / VL, and also parts of MD mediodorsal thalamus.`, 15: `VSGated represents explicit coding of VS gating status: JustGated and HasGated (since last US or failed predicted US), For visualization and / or motor action signaling.`, 16: `IOLayer represents a cerebellum inferior olive (IO) layer, which drive learning in associated cerebellar nuclei and Purkinje cells. Receives paired input from the CNiIOLayer inhibitory prediction neurons and specific sensory channels that are being predicted, and a modulatory input from the efferent copy of motor action to initiate it. GaP = integrated GeSyn, GaM = integrated GiSyn, GaD = offset GiSyn, TimeDiff = GaP - GaD, TimePeak = 1 if error spike, else baseline. MinusCycle = afferent envelope start cycle;`, 17: `CNiIOLayer represents the cerebellar nuclei inhibitory prediction neurons, which learn to predict the activity of a specific sensory input, and inhibit it in the corresponding CNeUpLayer`, 18: `CNiUpLayer represents the cerebellar nuclei inhibitory upbound output neurons, which learn from IOLayer error signals to predict specific sensory inputs based on motor commands, thereby cancelling the effects of self-generated motor commands.`, 19: `CNeUpLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the upbound microzones, with specialized mechanisms for direct inhibitory shunting (from [CNiUpLayer]) of excitatory synaptic input from specific sensory inputs.`, 20: `CNeDnLayer represents the cerebellar nuclei excitatory neurons, which have slow learning to maintain a target average firing rate, for the downbound microzones.`, 21: `BLALayer represents a basolateral amygdala layer which learns to associate arbitrary stimuli (CSs) with behaviorally salient outcomes (USs)`, 22: `CeMLayer represents a central nucleus of the amygdala layer.`, 23: `VSPatchLayer represents a ventral striatum patch layer, which learns to represent the expected amount of dopamine reward and projects both directly with shunting inhibition to the VTA and indirectly via the LHb / RMTg to cancel phasic dopamine firing to expected rewards (i.e., reward prediction error).`, 24: `LHbLayer represents the lateral habenula, which drives dipping in the VTA. It tracks the Global LHb values for visualization purposes -- updated by VTALayer.`, 25: `DrivesLayer represents the Drives in .Rubicon framework. It tracks the Global Drives values for visualization and predictive learning purposes.`, 26: `UrgencyLayer represents the Urgency factor in Rubicon framework. It tracks the Global Urgency.Urge value for visualization and predictive learning purposes.`, 27: `USLayer represents a US unconditioned stimulus layer (USpos or USneg). It tracks the Global USpos or USneg, for visualization and predictive learning purposes. Actual US inputs are set in Rubicon.`, 28: `PVLayer represents a PV primary value layer (PVpos or PVneg) representing the total primary value as a function of US inputs, drives, and effort. It tracks the Global VTA.PVpos, PVneg values for visualization and predictive learning purposes.`, 29: `LDTLayer represents the laterodorsal tegmentum layer, which is the primary limbic ACh (acetylcholine) driver to other ACh: BG cholinergic interneurons (CIN) and nucleus basalis ACh areas. The phasic ACh release signals reward salient inputs from CS, US and US omssion, and it drives widespread disinhibition of BG gating and VTA DA firing. It receives excitation from superior colliculus which computes a temporal derivative (stimulus specific adaptation, SSA) of sensory inputs, and inhibitory input from OFC, ACC driving suppression of distracting inputs during goal-engaged states.`, 30: `VTALayer represents the ventral tegmental area, which releases dopamine. It computes final DA value from Rubicon-computed LHb PVDA (primary value DA), updated at start of each trial from updated US, Effort, etc state, and cycle-by-cycle LV learned value state reflecting CS inputs, in the Amygdala (CeM). Its activity reflects this DA level, which is effectively broadcast vial Global state values to all layers.`, 31: `RewLayer represents positive (first unit) or negative (second unit) reward values, showing spiking rates for each, and Act always represents the signed value.`, 32: `RWPredLayer computes reward prediction for a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). Activity is computed as linear function of excitatory conductance. The first unit in the layer represents positive reward, second negative. Use with RWPath which does simple delta-rule learning on minus-plus.`, 33: `RWDaLayer computes a dopamine (DA) signal based on a simple Rescorla-Wagner learning dynamic (i.e., PV learning in the Rubicon framework). It computes difference between r(t) and RWPred values. r(t) is accessed directly from a Rew layer -- if no external input then no DA is computed -- critical for effective use of RW only for PV cases. RWPred prediction is also accessed directly from Rew layer to avoid any issues.`, 34: `TDPredLayer is the temporal differences reward prediction layer. It represents estimated value V(t) in the minus phase, and computes estimated V(t+1) based on its learned weights in plus phase, using the TDPredPath pathway type for DA modulated learning. The first unit in the layer represents positive reward, second negative.`, 35: `TDIntegLayer is the temporal differences reward integration layer. It represents estimated value V(t) from prior time step in the minus phase, and estimated discount * V(t+1) + r(t) in the plus phase. It gets Rew, PrevPred from Context.NeuroMod, and Special LayerValues from TDPredLayer. The first unit in the layer represents positive reward, second negative.`, 36: `TDDaLayer computes a dopamine (DA) signal as the temporal difference (TD) between the TDIntegLayer activations in the minus and plus phase. These are retrieved from Special LayerValues.`}
 
 var _LayerTypesMap = map[LayerTypes]string{0: `SuperLayer`, 1: `InputLayer`, 2: `TargetLayer`, 3: `CompareLayer`, 4: `CTLayer`, 5: `PulvinarLayer`, 6: `TRNLayer`, 7: `PTMaintLayer`, 8: `PTPredLayer`, 9: `DSMatrixLayer`, 10: `VSMatrixLayer`, 11: `DSPatchLayer`, 12: `STNLayer`, 13: `GPLayer`, 14: `BGThalLayer`, 15: `VSGatedLayer`, 16: `IOLayer`, 17: `CNiIOLayer`, 18: `CNiUpLayer`, 19: `CNeUpLayer`, 20: `CNeDnLayer`, 21: `BLALayer`, 22: `CeMLayer`, 23: `VSPatchLayer`, 24: `LHbLayer`, 25: `DrivesLayer`, 26: `UrgencyLayer`, 27: `USLayer`, 28: `PVLayer`, 29: `LDTLayer`, 30: `VTALayer`, 31: `RewLayer`, 32: `RWPredLayer`, 33: `RWDaLayer`, 34: `TDPredLayer`, 35: `TDIntegLayer`, 36: `TDDaLayer`}
 
@@ -11733,7 +11733,7 @@ const (
         // and inhibit it in the corresponding CNeUpLayer
         CNiIOLayer
 
-        // CNiUpLayer represents the cerebellar nuclei inhibitory upgoing
+        // CNiUpLayer represents the cerebellar nuclei inhibitory upbound
         // output neurons, which learn from IOLayer error signals to predict
         // specific sensory inputs based on motor commands, thereby cancelling
         // the effects of self-generated motor commands.
@@ -17404,7 +17404,7 @@ type NuclearParams struct {
         GeBaseLRate float32 `default:"0.01"`
 
         // CNeDnGiThr is the threshold on integrated GiSyn for triggering learning
-        // in CNeCn excitatory downgoing forward-model neurons, which are disinhibited
+        // in CNeCn excitatory downbound forward-model neurons, which are disinhibited
         // by CNiIO -&gt; CNiDn. Lower values are more stringent (more disinhibition).
         CNeDnGiThr float32 `default:"0.2"`
 
@@ -17778,12 +17778,16 @@ import "github.com/emer/emergent/v2/paths"
 
 // AddNuclearCNUp adds Nuclear model cerebellar upbound nucleus
 // for adaptive filtering of given sensory input layer,
-// from which they copy their shape. actEff layer is the efferent
-// copy of the action layer, which sends a full modulatory projection.
+// from which they copy their shape. if name is empty, then copied
+// from the sense layer name, otherwise prefix for CN layers.
+// actEff layer is the efferent copy of the action layer,
+// which sends a full modulatory projection.
 // actEnv is the default ActionEnv environment timing value in cycles.
-func (net *Network) AddNuclearCNUp(sense, actEff *Layer, actEnv int, space float32) (ioUp, cniIOUp, cniUp, cneUp *Layer) <span class="cov0" title="0">{
-        name := sense.Name
-        shp := sense.Shape
+func (net *Network) AddNuclearCNUp(sense, actEff *Layer, name, doc string, actEnv int, space float32) (ioUp, cniIOUp, cniUp, cneUp *Layer) <span class="cov0" title="0">{
+        if name == "" </span><span class="cov0" title="0">{
+                name = sense.Name
+        }</span>
+        <span class="cov0" title="0">shp := sense.Shape
         if shp.NumDims() == 2 </span><span class="cov0" title="0">{
                 ioUp = net.AddLayer2D(name+"IOUp", IOLayer, shp.DimSize(0), shp.DimSize(1))
                 cniIOUp = net.AddLayer2D(name+"CNiIOup", CNiIOLayer, shp.DimSize(0), shp.DimSize(1))
@@ -17795,7 +17799,12 @@ func (net *Network) AddNuclearCNUp(sense, actEff *Layer, actEnv int, space float
                 cniUp = net.AddLayer4D(name+"CNiUp", CNiUpLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
                 cneUp = net.AddLayer4D(name+"CNeUp", CNeUpLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
         }</span>
-        <span class="cov0" title="0">cniIOUp.SetBuildConfig("IOLayName", ioUp.Name)
+        <span class="cov0" title="0">ioUp.DocPrepend(doc)
+        cniIOUp.DocPrepend(doc)
+        cniUp.DocPrepend(doc)
+        cneUp.DocPrepend(doc)
+
+        cniIOUp.SetBuildConfig("IOLayName", ioUp.Name)
         cniUp.SetBuildConfig("IOLayName", ioUp.Name)
         cneUp.SetBuildConfig("IOLayName", ioUp.Name)
         cniIOUp.AddClass("CNLayer", "CNiLayer")
@@ -17842,12 +17851,16 @@ func (net *Network) AddNuclearCNUp(sense, actEff *Layer, actEnv int, space float
 
 // AddNuclearCNDn adds Nuclear model cerebellar downbound nucleus
 // for forward model learning from given sensory input layer,
-// from which they copy their shape. actEff layer is the efferent
-// copy of the action layer, which sends a full modulatory projection.
+// from which they copy their shape. if name is empty, then copied
+// from the sense layer name, otherwise prefix for CN layers.
+// actEff layer is the efferent copy of the action layer, which sends
+// a full modulatory projection.
 // actEnv is the default ActionEnv environment timing value in cycles.
-func (net *Network) AddNuclearCNDn(sense, actEff *Layer, actEnv int, space float32) (ioDn, cniIODn, cneDn *Layer) <span class="cov0" title="0">{
-        name := sense.Name
-        shp := sense.Shape
+func (net *Network) AddNuclearCNDn(sense, actEff *Layer, name, doc string, actEnv int, space float32) (ioDn, cniIODn, cneDn *Layer) <span class="cov0" title="0">{
+        if name == "" </span><span class="cov0" title="0">{
+                name = sense.Name
+        }</span>
+        <span class="cov0" title="0">shp := sense.Shape
         if shp.NumDims() == 2 </span><span class="cov0" title="0">{
                 ioDn = net.AddLayer2D(name+"IODn", IOLayer, shp.DimSize(0), shp.DimSize(1))
                 cniIODn = net.AddLayer2D(name+"CNiIODn", CNiIOLayer, shp.DimSize(0), shp.DimSize(1))
@@ -17857,7 +17870,11 @@ func (net *Network) AddNuclearCNDn(sense, actEff *Layer, actEnv int, space float
                 cniIODn = net.AddLayer4D(name+"CNiIODn", CNiIOLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
                 cneDn = net.AddLayer4D(name+"CNeDn", CNeDnLayer, shp.DimSize(0), shp.DimSize(1), shp.DimSize(2), shp.DimSize(3))
         }</span>
-        <span class="cov0" title="0">cniIODn.SetBuildConfig("IOLayName", ioDn.Name)
+        <span class="cov0" title="0">ioDn.DocPrepend(doc)
+        cniIODn.DocPrepend(doc)
+        cneDn.DocPrepend(doc)
+
+        cniIODn.SetBuildConfig("IOLayName", ioDn.Name)
         cneDn.SetBuildConfig("IOLayName", ioDn.Name)
         cniIODn.AddClass("CNLayer", "CNiLayer")
         cneDn.AddClass("CNLayer")
@@ -18082,7 +18099,7 @@ func NuclearReadUp(prefix string, currentDir *tensorfs.Node, net *Network, mode 
 
 // StatNuclearCycleUp records key Nuclear cerebellum state variables from
 // the network, at the cycle level (every readInterval cycles),
-// for Up upgoing (adaptive filtering) layers.
+// for Up upbound (adaptive filtering) layers.
 // for given layer pool (0 = first sub-pool, 1 = second..),
 // Must call NuclearReadUp prior to record data.
 // prefix is from the specific sensory layer driving given IO, that precedes
@@ -18168,7 +18185,7 @@ func NuclearReadDn(prefix string, currentDir *tensorfs.Node, net *Network, mode 
 
 // StatNuclearCycleDn records key Nuclear cerebellum state variables from
 // the network, at the cycle level (every readInterval cycles),
-// for Dn downgoing (forward model) layers.
+// for Dn downbound (forward model) layers.
 // for given layer pool (0 = first sub-pool, 1 = second..),
 // Must call NuclearReadDn prior to record data.
 // prefix is from the specific sensory layer driving given IO, that precedes
@@ -18217,7 +18234,7 @@ func StatNuclearCycleDn(prefix string, readInterval, pool int, statsDir, current
 
 // StatNuclearTrialUp records key Nuclear cerebellum state variables from
 // the network, at the trial level and up,
-// for Up upgoing (adaptive filtering) layers.
+// for Up upbound (adaptive filtering) layers.
 // for given layer pool (0 = first sub-pool, 1 = second..),
 // prefix is from the specific sensory layer driving given IO, that precedes
 // the IO layer name.
@@ -18228,7 +18245,7 @@ func StatNuclearTrialUp(prefix string, pool int, statsDir, currentDir *tensorfs.
         statNames := []string{"CNeUpMax", "IOErrs"}
         statDescs := map[string]string{
                 "CNeUpMax": "Maximum activity across the trial for CNeUp Adaptive Filtering layer. Should be around .5 (ActTarget) in general",
-                "IOErrs":   "Average number of IO error spikes across trials (encoded in TimePeak neuron variable) -- for upgoing",
+                "IOErrs":   "Average number of IO error spikes across trials (encoded in TimePeak neuron variable) -- for upbound",
         }
         levels := make([]enums.Enum, 10) // should be enough
         return func(mode enums.Enum, level enums.Enum, start bool) </span><span class="cov0" title="0">{
@@ -18281,7 +18298,7 @@ func StatNuclearTrialUp(prefix string, pool int, statsDir, currentDir *tensorfs.
 
 // StatNuclearTrialDn records key Nuclear cerebellum state variables from
 // the network, at the trial level and up,
-// for Dn downgoing (forward model) layers.
+// for Dn downbound (forward model) layers.
 // for given layer pool (0 = first sub-pool, 1 = second..),
 // prefix is from the specific sensory layer driving given IO, that precedes
 // the IO layer name.
@@ -18291,7 +18308,7 @@ func StatNuclearTrialDn(prefix string, pool int, statsDir, currentDir *tensorfs.
         ioLy := net.LayerByName(prefix + "IODn")
         statNames := []string{"IOErrs"}
         statDescs := map[string]string{
-                "IOErrs": "Average number of IO error spikes across trials (encoded in TimePeak neuron variable) -- for downgoing",
+                "IOErrs": "Average number of IO error spikes across trials (encoded in TimePeak neuron variable) -- for downbound",
         }
         levels := make([]enums.Enum, 10) // should be enough
         return func(mode enums.Enum, level enums.Enum, start bool) </span><span class="cov0" title="0">{
@@ -25445,7 +25462,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Neuron
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.NeuronIndexVars", IDName: "neuron-index-vars", Doc: "NeuronIndexVars are neuron-level indexes used to access layers and pools\nfrom the individual neuron level."})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.NuclearParams", IDName: "nuclear-params", Doc: "NuclearParams has parameters that apply to all cerebellum Nuclear model neurons.\nNot just cerebellar nuclei neurons: also applies to PC.", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}}, Fields: []types.Field{{Name: "ActionEnv", Doc: "ActionEnv is the total time envelope for actions to be tracked,\nin ms (cycles). Must be consistent across microzone elements."}, {Name: "SendTimeOff", Doc: "SendTimeOff is the time offset for sending activations used in learning,\nrelative to the IO-driven LearnNow time. Should be 0 for CNiUp.\nMust be an even multiple of [NeuronTraceCycles]."}, {Name: "SendTimeWindow", Doc: "SendTimeWindow is the time window to integrate sending activations\nused in learning. Must be an even multiple of [NeuronTraceCycles]."}, {Name: "ActTarget", Doc: "ActTarget is the target activity level, as measured by CaD.\nGeBase is adapted, along with excitatory MF inputs in proportion to activity,\nwhich is the source of very slow synaptic decay in these pathways."}, {Name: "Decay", Doc: "Decay is the rate of decay (prior to the learning rate multiplier)\nfor baseline non-learning trials."}, {Name: "GeBaseLRate", Doc: "GeBaseLRate is the learning rate for neuron-level [GeBase] baseline\nexcitatory conductance, to maintain target activity levels."}, {Name: "CNeDnGiThr", Doc: "CNeDnGiThr is the threshold on integrated GiSyn for triggering learning\nin CNeCn excitatory downgoing forward-model neurons, which are disinhibited\nby CNiIO -&gt; CNiDn. Lower values are more stringent (more disinhibition)."}, {Name: "IOLayIndex", Doc: "IOLayIndex of IO (inferior olive) layer for sending error signals\nto this layer. Set via SetBuildConfig(IOLayName) setting."}, {Name: "SendTimeBins", Doc: "SendTimeBins = SendTimeWindow / [NeuronTraceCycles]."}, {Name: "pad"}, {Name: "pad1"}, {Name: "pad2"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.NuclearParams", IDName: "nuclear-params", Doc: "NuclearParams has parameters that apply to all cerebellum Nuclear model neurons.\nNot just cerebellar nuclei neurons: also applies to PC.", Directives: []types.Directive{{Tool: "gosl", Directive: "start"}}, Fields: []types.Field{{Name: "ActionEnv", Doc: "ActionEnv is the total time envelope for actions to be tracked,\nin ms (cycles). Must be consistent across microzone elements."}, {Name: "SendTimeOff", Doc: "SendTimeOff is the time offset for sending activations used in learning,\nrelative to the IO-driven LearnNow time. Should be 0 for CNiUp.\nMust be an even multiple of [NeuronTraceCycles]."}, {Name: "SendTimeWindow", Doc: "SendTimeWindow is the time window to integrate sending activations\nused in learning. Must be an even multiple of [NeuronTraceCycles]."}, {Name: "ActTarget", Doc: "ActTarget is the target activity level, as measured by CaD.\nGeBase is adapted, along with excitatory MF inputs in proportion to activity,\nwhich is the source of very slow synaptic decay in these pathways."}, {Name: "Decay", Doc: "Decay is the rate of decay (prior to the learning rate multiplier)\nfor baseline non-learning trials."}, {Name: "GeBaseLRate", Doc: "GeBaseLRate is the learning rate for neuron-level [GeBase] baseline\nexcitatory conductance, to maintain target activity levels."}, {Name: "CNeDnGiThr", Doc: "CNeDnGiThr is the threshold on integrated GiSyn for triggering learning\nin CNeCn excitatory downbound forward-model neurons, which are disinhibited\nby CNiIO -&gt; CNiDn. Lower values are more stringent (more disinhibition)."}, {Name: "IOLayIndex", Doc: "IOLayIndex of IO (inferior olive) layer for sending error signals\nto this layer. Set via SetBuildConfig(IOLayName) setting."}, {Name: "SendTimeBins", Doc: "SendTimeBins = SendTimeWindow / [NeuronTraceCycles]."}, {Name: "pad"}, {Name: "pad1"}, {Name: "pad2"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.IOParams", IDName: "io-params", Doc: "IOParams has parameters for the IO inferior olive neurons,\nwhich compute a temporal offset error signal between CNiIO inhibitory\npredictions and excitatory sensory input, contingent on initial\nabove-threshold efferent copy motor trigger input (modulatory).\nNeuron [NeuronTraces] are used to store TimeOff past inhibitory inputs.", Fields: []types.Field{{Name: "TimeOff", Doc: "TimeOff is the time offset for earlier predictive inhibitory inputs to\ncompare against current excitatory inputs to trigger an error,\nin ms (cycles). Must be an even multiple of [NeuronTraceCycles]."}, {Name: "InhibGain", Doc: "InhibGain multiplies the delayed, integrated inhibition input\nthat is stored in GaD and integrated through the NeuronTrace values.\nThe integration causes this value to be lower than the driving\ninhibitory input from the CNiIO neurons."}, {Name: "ErrThr", Doc: "ErrThr is the threshold on the GeSyn - GiSyn_(t-TimeOff) difference\nto trigger an error."}, {Name: "EfferentThr", Doc: "EfferentThr is the threshold for modulatory [GModSyn] from efferent copy\ninputs to trigger an activated IO window where error comparison occurs.\nEfferent inputs can continue post-threshold, but this is the point at which\nthe envelope opens."}, {Name: "EfferentOff", Doc: "EfferentOff is the offset from the time of the efferent signal before\nmeaningful sensory comparison can occur. The inhibitory prediction values\nare assumed to be strongly activated at this time.\nin ms (cycles). Must be an even multiple of [NeuronTraceCycles]."}, {Name: "GTau", Doc: "GTau is the time constant in ms for integrating [GeSyn] and [GiSyn]\nexcitatory and inhibitory conductances for comparison.\nIntegration goes into GaM (only for IO neurons)."}, {Name: "GDt", Doc: "Dt = 1 / Tau"}, {Name: "pad"}}})
 
@@ -40897,10 +40914,10 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">vsHV, vsHVThal, vsHVThalP, vsMF := addInputPulv("VShv", "Vestibular horizontal rotation velocity, computed from the physics model over time. Population coded left to right with gaussian tuning curves for a range of degrees for each unit (X axis) and redundant units for population code in the Y axis.")
+        <span class="cov0" title="0">vsHV, vsHVThal, vsHVThalP, vsMF := addInputPulv("VShv", "Vestibular (VS) horizontal rotation velocity, computed from the physics model over time. Population coded left to right with gaussian tuning curves for a range of degrees for each unit (X axis) and redundant units for population code in the Y axis.")
         _, _ = vsHVThalP, vsMF
 
-        vmHV, vmHVThal, vmHVThalP, vmMF := addInputPulv("VMhv", "Full-field visual motion computed from the eye using retinal motion filter (see Env tab for visual environment). Population coded left to right with gaussian tuning curves for a range of velocities for each unit (X axis) and redundant units for population code in the Y axis.")
+        vmHV, vmHVThal, vmHVThalP, vmMF := addInputPulv("VMhv", "Visual motion (VM) computed from the full-field of eye using retinal motion filter (see Env tab for visual environment). Population coded left to right with gaussian tuning curves for a range of velocities for each unit (X axis) and redundant units for population code in the Y axis.")
         _ = vmMF
 
         s1, s1ct := net.AddSuperCT2D("S1", "", 10, 10, space, one2one) // one2one learn &gt; full
@@ -40928,18 +40945,22 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         }</span>
 
         //////// cerebellum:
+
         // cycles-20 is sufficient to allow time for motor to engage
         <span class="cov0" title="0">actionEnv := cycles - 20
-        vsIOUp, vsCNiIOUp, vsCNiUp, vsCNeUp := net.AddNuclearCNUp(vsHV, rotAct, actionEnv, space)
+        vsIOUp, vsCNiIOUp, vsCNiUp, vsCNeUp := net.AddNuclearCNUp(vsHV, rotAct, "", "Vestibular horizontal velocity (VShv), Upbound (adaptive filter), cancels vestib.", actionEnv, space)
         _, _ = vsIOUp, vsCNeUp
 
-        vsIODn, vsCNiIODn, vsCNeDn := net.AddNuclearCNDn(vsHV, rotAct, actionEnv, space)
+        vsIODn, vsCNiIODn, vsCNeDn := net.AddNuclearCNDn(vsHV, rotAct, "", "Vestibular horizontal velocity (VShv), Downbound (forward model), drives VOR.", actionEnv, space)
         _, _ = vsIODn, vsCNeDn
 
-        vmIODn, vmCNiIODn, vmCNeDn := net.AddNuclearCNDn(vmHV, rotAct, actionEnv, space)
-        _, _ = vmIODn, vmCNeDn
+        vmrIODn, vmrCNiIODn, vmrCNeDn := net.AddNuclearCNDn(vmHV, rotAct, "VMhvr", "Visual Motion horizontal velocity (VMhv), Downbound (forward model), VOR Reflexive case (active with VOR reflex)", actionEnv, space)
+        _, _ = vmrIODn, vmrCNeDn
 
-        // upgoing adaptive filter model
+        vmiIODn, vmiCNiIODn, vmiCNeDn := net.AddNuclearCNDn(vmHV, rotAct, "VMhvi", "Visual Motion horizontal velocity (VMhv), Downbound (forward model), VOR Inhibited case (active when VOR inhibted)", actionEnv, space)
+        _, _ = vmiIODn, vmiCNeDn
+
+        // upbound adaptive filter model
         pt = net.ConnectLayers(vsHV, vsCNeUp, p1to1, axon.ForwardPath).AddClass("SenseToCNeUp")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
@@ -40950,22 +40971,40 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         net.ConnectLayers(rotActMF, vsCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
         net.ConnectLayers(rotActMF, vsCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNeDn")
 
-        net.ConnectLayers(rotActMF, vmCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
+        net.ConnectLayers(rotActMF, vmrCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
+        net.ConnectLayers(rotActMF, vmrCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNeDn")
 
-        // cross-modality input: vm -&gt; vs and vs -&gt; vm
-        // vm-&gt;vs beneficial even if vm happens later.. not clear why
+        net.ConnectLayers(rotActMF, vmiCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
+        net.ConnectLayers(rotActMF, vmiCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNeDn")
+
+        // cross-modality input: vmr -&gt; vs and vs -&gt; vmr
+        // vmr-&gt;vs beneficial even if vmr happens later.. not clear why
         net.ConnectLayers(vmMF, vsCNiIOUp, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
         net.ConnectLayers(vmMF, vsCNiUp, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
-        net.ConnectLayers(vmMF, vsCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
-        net.ConnectLayers(vmMF, vsCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
+        // but this interferes with VOR function -- bad!!
+        // net.ConnectLayers(vmrMF, vsCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
+        // net.ConnectLayers(vmrMF, vsCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
 
-        net.ConnectLayers(vsMF, vmCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
-        net.ConnectLayers(vsMF, vmCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
+        net.ConnectLayers(vsMF, vmrCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
+        net.ConnectLayers(vsMF, vmrCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
 
-        // vor not-inhib needs to then inhibit vm prediction pathway
-        pt = net.ConnectLayers(vorCtrl, vmCNiIODn, firstPool, axon.InhibPath).AddClass("VORCtrlToCN")
+        net.ConnectLayers(vsMF, vmiCNiIODn, full, axon.CNIOPath).AddClass("MF", "MFToCNiIO")
+        net.ConnectLayers(vsMF, vmiCNeDn, full, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
+
+        // vor reflex (not-inhib) is firstPool, inhibits vmi
+        pt = net.ConnectLayers(vorCtrl, vmiCNiIODn, firstPool, axon.InhibPath).AddClass("VORCtrlToCN")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
-        <span class="cov0" title="0">pt = net.ConnectLayers(vorCtrl, vmCNeDn, firstPool, axon.InhibPath).AddClass("VORCtrlToCN")
+        <span class="cov0" title="0">pt = net.ConnectLayers(vorCtrl, vmiCNeDn, firstPool, axon.InhibPath).AddClass("VORCtrlToCN")
+        pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
+        <span class="cov0" title="0">pt = net.ConnectLayers(vorCtrl, vmiIODn, firstPool, axon.InhibPath).AddClass("VORCtrlToCN")
+        pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
+
+        // vor inhib is secondPool, inhibits vmr
+        <span class="cov0" title="0">pt = net.ConnectLayers(vorCtrl, vmrCNiIODn, secondPool, axon.InhibPath).AddClass("VORCtrlToCN")
+        pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
+        <span class="cov0" title="0">pt = net.ConnectLayers(vorCtrl, vmrCNeDn, secondPool, axon.InhibPath).AddClass("VORCtrlToCN")
+        pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
+        <span class="cov0" title="0">pt = net.ConnectLayers(vorCtrl, vmrIODn, secondPool, axon.InhibPath).AddClass("VORCtrlToCN")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
         // s1
@@ -40973,7 +41012,9 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         // net.ConnectLayers(s1ct, vsCNiUp, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiUp")
         // net.ConnectLayers(s1ct, vsCNiIODn, p1to1, axon.CNIOPath).AddClass("MF", "MFToCNiIODn")
 
-        <span class="cov0" title="0">pt = net.ConnectLayers(vmCNeDn, eyeH, p1to1, axon.ForwardPath).AddClass("Reflex")
+        // note: it is critical that this is from vs, because vm will be zeroed!
+        // and indeed, the VORCtrl inhibits this when VOR is active.
+        <span class="cov0" title="0">pt = net.ConnectLayers(vsCNeDn, eyeH, p1to1, axon.ForwardPath).AddClass("Reflex")
         pt.AddDefaultParams(func(pt *axon.PathParams) </span><span class="cov0" title="0">{ pt.SetFixedWts() }</span>)
 
         // position
@@ -40990,7 +41031,8 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         vsCNiIOUp.PlaceRightOf(s1, space*3)
         vsCNiIODn.PlaceRightOf(vsCNiIOUp, space*3)
-        vmCNiIODn.PlaceRightOf(vsCNiIODn, space*3)
+        vmrCNiIODn.PlaceRightOf(vsCNiIODn, space*3)
+        vmiCNiIODn.PlaceRightOf(vmrCNiIODn, space*3)
 
         // visHid.PlaceRightOf(s1, space)
         // if ss.Config.Params.Hid2 {
@@ -41065,6 +41107,7 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
                 func(mode enums.Enum) <span class="cov0" title="0">{ ss.TakeNextActions(mode.(Modes)) }</span>,
         )
         <span class="cov0" title="0">ls.Stacks[Train].OnInit.Add("Init", ss.Init)
+        ls.Stacks[Test].OnInit.Add("Init", ss.TestInit)
         ls.Loop(Train, Run).OnStart.Add("NewRun", ss.NewRun)
 
         for mode, st := range ls.Stacks </span><span class="cov0" title="0">{
@@ -41110,8 +41153,12 @@ func (ss *Sim) ConfigLoops() <span class="cov0" title="0">{
                 axon.LooperUpdateNetView(ls, Cycle, Trial, ss.NetViewUpdater)
 
                 ls.Stacks[Train].OnInit.Add("GUI-Init", ss.GUI.UpdateWindow)
+                ls.Stacks[Test].OnInit.Add("GUI-Init", ss.GUI.UpdateWindow)
                 ls.Loop(Train, Trial).OnEnd.Add("UpdateEnvGUI", func() </span><span class="cov0" title="0">{
                         ss.UpdateEnvGUI(Train)
+                }</span>)
+                <span class="cov0" title="0">ls.Loop(Test, Cycle).OnEnd.Add("UpdateEnvGUI", func() </span><span class="cov0" title="0">{
+                        ss.UpdateEnvGUI(Test)
                 }</span>)
         }
 
@@ -41182,10 +41229,12 @@ func (ss *Sim) ReadNetState(mode Modes) <span class="cov0" title="0">{
 
         <span class="cov0" title="0">if !axon.UseGPU || read </span><span class="cov0" title="0">{
                 axon.NuclearReadIO("VShv", "Up", ss.Current, net, mode, interval, readIdx, readMax)
-                axon.NuclearReadIO("VMhv", "Dn", ss.Current, net, mode, interval, readIdx, readMax)
+                axon.NuclearReadIO("VMhvr", "Dn", ss.Current, net, mode, interval, readIdx, readMax)
+                axon.NuclearReadIO("VMhvi", "Dn", ss.Current, net, mode, interval, readIdx, readMax)
                 axon.NuclearReadUp("VShv", ss.Current, net, mode, interval, readIdx, readMax)
                 axon.NuclearReadDn("VShv", ss.Current, net, mode, interval, readIdx, readMax)
-                axon.NuclearReadDn("VMhv", ss.Current, net, mode, interval, readIdx, readMax)
+                axon.NuclearReadDn("VMhvr", ss.Current, net, mode, interval, readIdx, readMax)
+                axon.NuclearReadDn("VMhvi", ss.Current, net, mode, interval, readIdx, readMax)
         }</span>
         <span class="cov0" title="0">if !read </span><span class="cov0" title="0">{
                 return
@@ -41245,6 +41294,13 @@ func (ss *Sim) NewRun() <span class="cov0" title="0">{
                 mpi.Printf("Starting with initial weights from: %s\n", ss.Config.Run.StartWeights)
         }</span>
 }
+
+// TestInit initializes the test process
+func (ss *Sim) TestInit() <span class="cov0" title="0">{
+        run := ss.Loops.Loop(Train, Run).Counter.Cur
+        ss.Envs.ByMode(Test).Init(run)
+        ss.Net.InitActs()
+}</span>
 
 // TestAll runs through the full set of testing items
 func (ss *Sim) TestAll() <span class="cov0" title="0">{
@@ -41340,6 +41396,8 @@ func (ss *Sim) StatsInit() <span class="cov0" title="0">{
                 tbs.PlotTensorFS(axon.StatsNode(ss.Stats, Train, Trial))
                 tbs.PlotTensorFS(axon.StatsNode(ss.Stats, Train, Cycle))
                 tbs.PlotTensorFS(axon.StatsNode(ss.Stats, Train, Run))
+                tbs.PlotTensorFS(axon.StatsNode(ss.Stats, Test, Cycle))
+                tbs.PlotTensorFS(axon.StatsNode(ss.Stats, Test, Trial))
                 tbs.SelectTabIndex(idx)
         }</span>
 }
@@ -41365,13 +41423,16 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
         pool := 0
         interval := ss.Config.Env.ReadNetInterval
         ss.AddStatStd(axon.StatNuclearCycleIO("VShv", "Up", interval, pool, ss.Stats, ss.Current, net, Cycle))
-        ss.AddStatStd(axon.StatNuclearCycleIO("VMhv", "Dn", interval, pool, ss.Stats, ss.Current, net, Cycle))
+        ss.AddStatStd(axon.StatNuclearCycleIO("VMhvr", "Dn", interval, pool, ss.Stats, ss.Current, net, Cycle))
+        ss.AddStatStd(axon.StatNuclearCycleIO("VMhvi", "Dn", interval, pool, ss.Stats, ss.Current, net, Cycle))
         ss.AddStatStd(axon.StatNuclearCycleUp("VShv", interval, pool, ss.Stats, ss.Current, net, Cycle))
         ss.AddStatStd(axon.StatNuclearCycleDn("VShv", interval, pool, ss.Stats, ss.Current, net, Cycle))
-        ss.AddStatStd(axon.StatNuclearCycleDn("VMhv", interval, pool, ss.Stats, ss.Current, net, Cycle))
+        ss.AddStatStd(axon.StatNuclearCycleDn("VMhvr", interval, pool, ss.Stats, ss.Current, net, Cycle))
+        ss.AddStatStd(axon.StatNuclearCycleDn("VMhvi", interval, pool, ss.Stats, ss.Current, net, Cycle))
 
         ss.AddStatStd(axon.StatNuclearTrialUp("VShv", pool, ss.Stats, ss.Current, net, Trial, Run))
-        ss.AddStatStd(axon.StatNuclearTrialDn("VMhv", pool, ss.Stats, ss.Current, net, Trial, Run))
+        ss.AddStatStd(axon.StatNuclearTrialDn("VMhvr", pool, ss.Stats, ss.Current, net, Trial, Run))
+        ss.AddStatStd(axon.StatNuclearTrialDn("VMhvi", pool, ss.Stats, ss.Current, net, Trial, Run))
 
         plays := net.LayersByType(axon.PulvinarLayer)
         ss.AddStatStd(axon.StatCorSim(ss.Stats, ss.Current, net, Trial, Run, plays...))
@@ -41440,10 +41501,11 @@ func (ss *Sim) ConfigStatVis() <span class="cov0" title="0">{
 }
 
 func (ss *Sim) ConfigStatVOR() <span class="cov0" title="0">{
-        statNames := []string{"VORCtrl", "VORSlip"}
+        statNames := []string{"VORCtrl", "VORSlip", "VORiSlip"}
         statDescs := map[string]string{
-                "VORCtrl": "whether VOR was inhibited (1) or not (0)",
-                "VORSlip": "Max visual slip on VOR engaged trials.",
+                "VORCtrl":  "whether VOR was inhibited (1) or not (0)",
+                "VORSlip":  "Max visual slip on VOR engaged trials.",
+                "VORiSlip": "Max visual slip on VOR inhibited trials -- for reference.",
         }
         ss.AddStat(func(mode Modes, level Levels, start bool) </span><span class="cov0" title="0">{
                 if level &lt; Trial </span><span class="cov0" title="0">{
@@ -41461,26 +41523,35 @@ func (ss *Sim) ConfigStatVOR() <span class="cov0" title="0">{
                                 tsr.SetNumRows(0)
                                 plot.SetFirstStyler(tsr, func(s *plot.Style) </span><span class="cov0" title="0">{
                                         s.Range.SetMin(0).SetMax(1)
-                                        s.On = true
-                                }</span>)
+                                        if name != "VORCtrl" </span><span class="cov0" title="0">{
+                                                s.On = true
+                                                s.RightY = true
+                                        }</span>
+                                })
                                 <span class="cov0" title="0">metadata.SetDoc(tsr, statDescs[name])
                                 continue</span>
                         }
                         <span class="cov0" title="0">switch level </span>{
                         case Trial:<span class="cov0" title="0">
                                 for di := range ndata </span><span class="cov0" title="0">{
+                                        es := ev.EmeryState(di)
                                         var stat float32
                                         switch name </span>{
                                         case "VORCtrl":<span class="cov0" title="0">
-                                                es := ev.EmeryState(di)
                                                 stat = es.CurActions[emery.VORCtrl]</span>
                                         case "VORSlip":<span class="cov0" title="0">
-                                                es := ev.EmeryState(di)
                                                 vi := es.CurActions[emery.VORCtrl]
                                                 if vi &gt; 0 </span><span class="cov0" title="0">{
                                                         stat = math32.NaN()
                                                 }</span> else<span class="cov0" title="0"> {
-                                                        stat = ev.EmeryState(di).SenseMax[emery.VMhv]
+                                                        stat = math32.Abs(es.SenseNormed[emery.VMhp] - es.SenseStart[emery.VMhp])
+                                                }</span>
+                                        case "VORiSlip":<span class="cov0" title="0">
+                                                vi := es.CurActions[emery.VORCtrl]
+                                                if vi &gt; 0 </span><span class="cov0" title="0">{
+                                                        stat = math32.Abs(es.SenseNormed[emery.VMhp] - es.SenseStart[emery.VMhp])
+                                                }</span> else<span class="cov0" title="0"> {
+                                                        stat = math32.NaN()
                                                 }</span>
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(float64(stat), di)
@@ -41640,6 +41711,7 @@ package emery
 
 import (
         "cogentcore.org/core/base/num"
+        "cogentcore.org/core/math32"
         "cogentcore.org/lab/base/randx"
 )
 
@@ -41661,6 +41733,9 @@ const (
         EyeH
 
         // VORCtrl is the meta control action to inhibit the VOR reflex or not.
+        // 0 = not inhibt (eyes move), 1 = inhibit VOR (eyes remain fixed)
+        // if the value is not 0 or 1, then it is generated probabilistically
+        // according to Params.VORInhibP.
         VORCtrl
 )
 
@@ -41677,8 +41752,10 @@ func (ev *EmeryEnv) NextAction(di int, act Actions, val float32) <span class="co
         es := ev.EmeryState(di)
         switch act </span>{
         case VORCtrl:<span class="cov0" title="0">
-                vorInhib := randx.BoolP32(ev.Params.VORInhibP, ev.Rand)
-                val = num.FromBool[float32](vorInhib)</span>
+                if val != 0 &amp;&amp; val != 1 </span><span class="cov0" title="0">{
+                        vorInhib := randx.BoolP32(ev.Params.VORInhibP, ev.Rand)
+                        val = num.FromBool[float32](vorInhib)
+                }</span>
         }
         <span class="cov0" title="0">es.NextActions[act] = val</span>
 }
@@ -41699,21 +41776,26 @@ func (ev *EmeryEnv) TakeNextActions() <span class="cov0" title="0">{
                 for act := range ActionsN </span><span class="cov0" title="0">{
                         val := es.NextActions[act]
                         es.CurActions[act] = val
+                        es.ActionIntegs[act] = 0                           // todo: do this more organically at interval
                         ev.WriteData(ev.ActionData, di, act.String(), val) // goes in current = 0
                 }</span>
+                <span class="cov0" title="0">es.SenseStarts()</span> // todo: more organic
         }
         <span class="cov0" title="0">ev.RenderCurActions()</span> // efferent copy of action. also called in Step()
 }
 
 // TakeAction specifies the value for a current action,
 // for given data parallel agent, for actions that are updated online,
-// as from network state.
+// as from network state. Gain factors can be applied here.
 func (ev *EmeryEnv) TakeAction(di int, act Actions, val float32) <span class="cov0" title="0">{
         es := ev.EmeryState(di)
         switch act </span>{
-        case VORCtrl:<span class="cov0" title="0">
-                vorInhib := randx.BoolP32(ev.Params.VORInhibP, ev.Rand)
-                val = num.FromBool[float32](vorInhib)</span>
+        case EyeH:<span class="cov0" title="0">
+                sum := es.ActionIntegs[act]
+                es.ActionIntegs[act] += math32.Abs(val)
+                dk := math32.FastExp(-sum / ev.Params.VORDecay)
+                // fmt.Println("eyeh:", val, sum, dk)
+                val *= ev.Params.VORGain * dk</span>
         }
         <span class="cov0" title="0">es.CurActions[act] = val
         ev.WriteData(ev.ActionData, di, act.String(), val)</span> // goes in current = 0
@@ -41722,10 +41804,15 @@ func (ev *EmeryEnv) TakeAction(di int, act Actions, val float32) <span class="co
 // DoActions actually performs current actions in physics.
 func (ev *EmeryEnv) DoActions() <span class="cov0" title="0">{
         for di := range ev.NData </span><span class="cov0" title="0">{
+                delay := ev.Params.ActDelay
                 for act := range ActionsN </span><span class="cov0" title="0">{
-                        val := ev.ReadData(ev.ActionData, di, act.String(), ev.Params.ActDelay) // 0 = last written
-                        ev.DoAction(di, act, val)                                               // in emery.go
-                }</span>
+                        switch act </span>{
+                        case EyeH:<span class="cov0" title="0">
+                                delay = ev.Params.ActDelay</span>
+                        }
+                        <span class="cov0" title="0">val := ev.ReadData(ev.ActionData, di, act.String(), delay) // 0 = last written
+                        ev.DoAction(di, act, val)</span>                                  // in emery.go
+                }
         }
 }
 
@@ -41925,6 +42012,9 @@ type EmeryState struct {
         // SenseMax has the max (on current action epoch) of SenseNormed.
         SenseMax [SensesN]float32
 
+        // SenseStart are starting sensory values, at start of action envelope.
+        SenseStart [SensesN]float32
+
         // current captured images
         EyeRImage, EyeLImage image.Image
 
@@ -41935,11 +42025,37 @@ type EmeryState struct {
         // CurActions are the current action values, updated by TakeNextAction,
         // and rendered depending on RenderNextAction value.
         CurActions [ActionsN]float32
+
+        // ActionIntegs are the current action integral values, integrating
+        // motor signals to drive decay.
+        ActionIntegs [ActionsN]float32
+}
+
+func (es *EmeryState) Init() <span class="cov0" title="0">{
+        for s := range SensesN </span><span class="cov0" title="0">{
+                es.SenseValues[s] = 0
+                es.SenseAverages[s] = 0
+                es.SenseNormed[s] = 0
+                es.SenseMax[s] = 0
+                es.SenseStart[s] = 0
+        }</span>
+        <span class="cov0" title="0">for a := range ActionsN </span><span class="cov0" title="0">{
+                es.NextActions[a] = 0
+                es.CurActions[a] = 0
+                es.ActionIntegs[a] = 0
+        }</span>
 }
 
 func (es *EmeryState) InitMax() <span class="cov0" title="0">{
         for s := range SensesN </span><span class="cov0" title="0">{
                 es.SenseMax[s] = 0
+        }</span>
+}
+
+// SenseStarts records current SenseNormed as SenseStart
+func (es *EmeryState) SenseStarts() <span class="cov0" title="0">{
+        for s := range SensesN </span><span class="cov0" title="0">{
+                es.SenseStart[s] = es.SenseNormed[s]
         }</span>
 }
 
@@ -42000,7 +42116,7 @@ const ActionsN Actions = 4
 
 var _ActionsValueMap = map[string]Actions{`Rotate`: 0, `Forward`: 1, `EyeH`: 2, `VORCtrl`: 3}
 
-var _ActionsDescMap = map[Actions]string{0: `Rotate is overall body rotation. Positive or negative for left vs. right.`, 1: `Forward moving forward or backward.`, 2: `EyeH horizontal eye rotation: adds to target angle.`, 3: `VORCtrl is the meta control action to inhibit the VOR reflex or not.`}
+var _ActionsDescMap = map[Actions]string{0: `Rotate is overall body rotation. Positive or negative for left vs. right.`, 1: `Forward moving forward or backward.`, 2: `EyeH horizontal eye rotation: adds to target angle.`, 3: `VORCtrl is the meta control action to inhibit the VOR reflex or not. 0 = not inhibt (eyes move), 1 = inhibit VOR (eyes remain fixed) if the value is not 0 or 1, then it is generated probabilistically according to Params.VORInhibP.`}
 
 var _ActionsMap = map[Actions]string{0: `Rotate`, 1: `Forward`, 2: `EyeH`, 3: `VORCtrl`}
 
@@ -42081,20 +42197,20 @@ func (i *EmeryBodies) UnmarshalText(text []byte) error <span class="cov0" title=
         return enums.UnmarshalText(i, text, "EmeryBodies")
 }</span>
 
-var _SensesValues = []Senses{0, 1, 2, 3, 4, 5}
+var _SensesValues = []Senses{0, 1, 2, 3, 4, 5, 6}
 
 // SensesN is the highest valid value for type Senses, plus one.
 //
 //gosl:start
-const SensesN Senses = 6
+const SensesN Senses = 7
 
 //gosl:end
 
-var _SensesValueMap = map[string]Senses{`VShv`: 0, `VMhv`: 1, `VShd`: 2, `VSha`: 3, `VShlv`: 4, `VShla`: 5}
+var _SensesValueMap = map[string]Senses{`VShv`: 0, `VMhv`: 1, `VShd`: 2, `VSha`: 3, `VShlv`: 4, `VShla`: 5, `VMhp`: 6}
 
-var _SensesDescMap = map[Senses]string{0: `VShv is vestibular rotational head velocity (horiz plane).`, 1: `VMhv is full-field visual-motion rotation (horiz plane).`, 2: `VShd is the ground-truth actual head direction (horiz plane).`, 3: `VSha is vestibular rotational head acceleration (horiz plane).`, 4: `VShlv is vestibular linear velocity. This is not actually something that can be sensed directly by the vestibular system: only linear accel.`, 5: `VShla is vestibular linear acceleration.`}
+var _SensesDescMap = map[Senses]string{0: `VShv is vestibular rotational head velocity (horiz plane).`, 1: `VMhv is full-field visual-motion rotation (horiz plane).`, 2: `VShd is the ground-truth actual head direction (horiz plane).`, 3: `VSha is vestibular rotational head acceleration (horiz plane).`, 4: `VShlv is vestibular linear velocity. This is not actually something that can be sensed directly by the vestibular system: only linear accel.`, 5: `VShla is vestibular linear acceleration.`, 6: `VMhp is full-field visual position, integrated from VMhv`}
 
-var _SensesMap = map[Senses]string{0: `VShv`, 1: `VMhv`, 2: `VShd`, 3: `VSha`, 4: `VShlv`, 5: `VShla`}
+var _SensesMap = map[Senses]string{0: `VShv`, 1: `VMhv`, 2: `VShd`, 3: `VSha`, 4: `VShlv`, 5: `VShla`, 6: `VMhp`}
 
 // String returns the string representation of this Senses value.
 func (i Senses) String() string <span class="cov0" title="0">{ return enums.String(i, _SensesMap) }</span>
@@ -42319,6 +42435,7 @@ func (ev *EmeryEnv) Init(run int) <span class="cov0" title="0">{
                 ev.Physics.InitState()
                 for di := range ev.NData </span><span class="cov0" title="0">{
                         ev.SetEmeryInitConfig(di)
+                        ev.EmeryState(di).Init()
                 }</span>
                 <span class="cov0" title="0">physics.ToGPU(physics.DynamicsVar)</span>
         }
@@ -42674,12 +42791,25 @@ type Params struct {
         // Probability of VOR inhibition.
         VORInhibP float32
 
+        // VORGain is the built-in gain factor for eye movement compensation for
+        // vestibular ocular reflex (VOR) prediction signals
+        VORGain float32 `default:"1.5"`
+
+        // VORDecay is the decay divisor factor for VOR motor commands.
+        // Divides the integral of eye muscle commands.
+        VORDecay float32 `default:"2"`
+
+        // VORActDelay is the delay in cycles (ms) from when an action is initated
+        // til when it is actually applied to the physics to perform the action,
+        // for VOR eye movements.
+        VORActDelay int `default:"1"`
+
         // ActDelay is the delay in cycles (ms) from when an action is initated
         // til when it is actually applied to the physics to perform the action.
         ActDelay int `default:"10"`
 
         // MaxRotate is maximum rotation angle magnitude per action, in degrees.
-        MaxRotate float32
+        MaxRotate float32 `default:"5"`
 
         // VisMotionInterval is interval between vis motion computation in cycles.
         // This is a very expensive computation in general so spacing it out.
@@ -42725,6 +42855,9 @@ func (pr *Params) Defaults() <span class="cov0" title="0">{
         pr.Delays.Defaults()
         pr.LeftEye = false
         pr.VORInhibP = 1
+        pr.VORGain = 1.8  // 1.8 &gt; 2
+        pr.VORDecay = 1.8 // 1.8 &gt; 2
+        pr.VORActDelay = 1
         pr.ActDelay = 10
         pr.MaxRotate = 5
         pr.VisMotionInterval = 5
@@ -42778,18 +42911,21 @@ const (
 
         // VShla is vestibular linear acceleration.
         VShla
+
+        // VMhp is full-field visual position, integrated from VMhv
+        VMhp
 )
 
 // IsVestibular returns true if given sense is vestibular, else visual
 func (s Senses) IsVestibular() bool <span class="cov0" title="0">{
-        if s == VMhv </span><span class="cov0" title="0">{
+        if s == VMhv || s == VMhp </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">return true</span>
 }
 
 // SenseMaxValues are expected max sensory value, for normalizing.
-var SenseMaxValues = [SensesN]float32{.2, .2, 180, 10, 1, 10}
+var SenseMaxValues = [SensesN]float32{.2, .2, 180, 10, 1, 10, 1}
 
 // ConfigSensoryDelays sets the sensory delays for each sense.
 func (ev *EmeryEnv) ConfigSensoryDelays() <span class="cov0" title="0">{
@@ -42818,15 +42954,21 @@ func (ev *EmeryEnv) RecordSenses() <span class="cov0" title="0">{
                 for sense := range SensesN </span><span class="cov0" title="0">{
                         snm := sense.String()
                         val := es.SenseValues[sense]
-                        if sense.IsVestibular() </span><span class="cov0" title="0">{
+                        switch </span>{
+                        case sense.IsVestibular():<span class="cov0" title="0">
                                 for t := range ev.Params.VisMotionInterval </span><span class="cov0" title="0">{
                                         val += ev.ReadData(dir, di, snm, t)
                                 }</span>
                                 <span class="cov0" title="0">val /= float32(1 + float32(ev.Params.VisMotionInterval))</span>
+                        case sense == VMhp:<span class="cov0" title="0">
+                                vv := es.SenseValues[VMhv]
+                                val += vv
+                                es.SenseValues[sense] = val</span>
                         }
                         <span class="cov0" title="0">ev.WriteData(dir, di, snm, val)</span>
                 }
         }
+        <span class="cov0" title="0">ev.AverageSenses()</span>
 }
 
 // VisMotion updates the visual motion value based on last action.
@@ -42863,9 +43005,13 @@ func (ev *EmeryEnv) AverageSenses() <span class="cov0" title="0">{
                         <span class="cov0" title="0">avg /= float64(ev.Params.AvgWindow)
                         es.SenseAverages[s] = float32(avg)
                         nrm := float32(avg) * ev.SenseNorms[s]
-                        if math32.Abs(nrm) &gt; 1 </span><span class="cov0" title="0">{
-                                nrm = math32.Sign(nrm)
-                        }</span>
+                        if s &lt; VMhp </span><span class="cov0" title="0">{
+                                if math32.Abs(nrm) &gt; 1 </span><span class="cov0" title="0">{ // cap at 1
+                                        nrm = math32.Sign(nrm)
+                                }</span>
+                                // } else {
+                                //         fmt.Println(ev.Cycle.Cur, nrm, es.SenseNormed[VMhv])
+                        }
                         <span class="cov0" title="0">es.SenseNormed[s] = nrm
                         es.SenseMax[s] = max(es.SenseMax[s], math32.Abs(nrm))
                         avgDir.Dir(diName).Float32(s.String(), avgBufSz).SetFloat1D(float64(nrm), ev.AvgWriteIndex)</span>
@@ -42879,7 +43025,6 @@ func (ev *EmeryEnv) AverageSenses() <span class="cov0" title="0">{
 
 // RenderSenses renders sensory states for current sensory values.
 func (ev *EmeryEnv) RenderSenses() <span class="cov0" title="0">{
-        ev.AverageSenses()
         for s := range VShd </span><span class="cov0" title="0">{ // only render below VShd ground truth
                 for di := range ev.NData </span><span class="cov0" title="0">{
                         es := ev.EmeryState(di)
@@ -42959,9 +43104,11 @@ type Test struct {
 // Tests are a list of test conditions to run in the testing
 // version of the environment.
 var Tests = []Test{
-        {"RotR_VOR0", Rotate, 3, VORCtrl, 0, 1, false},
-        {"RotR_VOR1", Rotate, 3, VORCtrl, 1, 1, false},
-        {"RotR_VOR0_Err10", Rotate, 0.3, VORCtrl, 0, 10, true},
+        {"RotL_VOR_On", Rotate, -3, VORCtrl, 0, 1, false}, // first one is just to prime
+        {"RotL_VOR_On", Rotate, -3, VORCtrl, 0, 1, false},
+        {"RotL_VOR_Inh", Rotate, -3, VORCtrl, 1, 1, false},
+        {"RotL_VOR_Inh", Rotate, -3, VORCtrl, 1, 1, false},
+        {"RotL_VOR0_Err10", Rotate, -0.3, VORCtrl, 0, 10, true},
 }
 
 // NextTest configures the next test condition, to be called
@@ -43036,7 +43183,7 @@ func (t *Emery) SetEyeR(v *builder.Body) *Emery <span class="cov0" title="0">{ t
 // joint for the right eye (revolute, not ball).
 func (t *Emery) SetEyeRSocket(v *builder.Joint) *Emery <span class="cov0" title="0">{ t.EyeRSocket = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.EmeryState", IDName: "emery-state", Doc: "EmeryState has all the state info for each Emery instance.", Fields: []types.Field{{Name: "SenseValues", Doc: "SenseValues has the current sensory values from physics model,\nstored here by the Sensor function for subsequent recording."}, {Name: "SenseAverages", Doc: "SenseAverages has the average delayed sensory values over\nSensoryWindow, which goes into SenseNormed for rendering."}, {Name: "SenseNormed", Doc: "SenseNormed has the normalized versions of SenseAverages,\nwhich is what is actually rendered."}, {Name: "SenseMax", Doc: "SenseMax has the max (on current action epoch) of SenseNormed."}, {Name: "EyeRImage", Doc: "current captured images"}, {Name: "EyeLImage", Doc: "current captured images"}, {Name: "NextActions", Doc: "NextActions are the next action values set by sim, and rendered\ndepending on RenderNextAction value."}, {Name: "CurActions", Doc: "CurActions are the current action values, updated by TakeNextAction,\nand rendered depending on RenderNextAction value."}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.EmeryState", IDName: "emery-state", Doc: "EmeryState has all the state info for each Emery instance.", Fields: []types.Field{{Name: "SenseValues", Doc: "SenseValues has the current sensory values from physics model,\nstored here by the Sensor function for subsequent recording."}, {Name: "SenseAverages", Doc: "SenseAverages has the average delayed sensory values over\nSensoryWindow, which goes into SenseNormed for rendering."}, {Name: "SenseNormed", Doc: "SenseNormed has the normalized versions of SenseAverages,\nwhich is what is actually rendered."}, {Name: "SenseMax", Doc: "SenseMax has the max (on current action epoch) of SenseNormed."}, {Name: "SenseStart", Doc: "SenseStart are starting sensory values, at start of action envelope."}, {Name: "EyeRImage", Doc: "current captured images"}, {Name: "EyeLImage", Doc: "current captured images"}, {Name: "NextActions", Doc: "NextActions are the next action values set by sim, and rendered\ndepending on RenderNextAction value."}, {Name: "CurActions", Doc: "CurActions are the current action values, updated by TakeNextAction,\nand rendered depending on RenderNextAction value."}, {Name: "ActionIntegs", Doc: "ActionIntegs are the current action integral values, integrating\nmotor signals to drive decay."}}})
 
 // SetSenseValues sets the [EmeryState.SenseValues]:
 // SenseValues has the current sensory values from physics model,
@@ -43057,6 +43204,10 @@ func (t *EmeryState) SetSenseNormed(v [SensesN]float32) *EmeryState <span class=
 // SenseMax has the max (on current action epoch) of SenseNormed.
 func (t *EmeryState) SetSenseMax(v [SensesN]float32) *EmeryState <span class="cov0" title="0">{ t.SenseMax = v; return t }</span>
 
+// SetSenseStart sets the [EmeryState.SenseStart]:
+// SenseStart are starting sensory values, at start of action envelope.
+func (t *EmeryState) SetSenseStart(v [SensesN]float32) *EmeryState <span class="cov0" title="0">{ t.SenseStart = v; return t }</span>
+
 // SetEyeRImage sets the [EmeryState.EyeRImage]:
 // current captured images
 func (t *EmeryState) SetEyeRImage(v image.Image) *EmeryState <span class="cov0" title="0">{ t.EyeRImage = v; return t }</span>
@@ -43074,6 +43225,11 @@ func (t *EmeryState) SetNextActions(v [ActionsN]float32) *EmeryState <span class
 // CurActions are the current action values, updated by TakeNextAction,
 // and rendered depending on RenderNextAction value.
 func (t *EmeryState) SetCurActions(v [ActionsN]float32) *EmeryState <span class="cov0" title="0">{ t.CurActions = v; return t }</span>
+
+// SetActionIntegs sets the [EmeryState.ActionIntegs]:
+// ActionIntegs are the current action integral values, integrating
+// motor signals to drive decay.
+func (t *EmeryState) SetActionIntegs(v [ActionsN]float32) *EmeryState <span class="cov0" title="0">{ t.ActionIntegs = v; return t }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.EmeryEnv", IDName: "emery-env", Doc: "EmeryEnv is the emery rat environment.", Fields: []types.Field{{Name: "Name", Doc: "name of this environment: Train or Test"}, {Name: "NData", Doc: "NData is number of data-parallel Emery's to run."}, {Name: "Params", Doc: "Params has all the parameters for the environment."}, {Name: "RenderStates", Doc: "RenderStates should be updated by sim prior to running Step.\nIt tells Step to render States input for the model.\nOtherwise, physics is updated and sensory state is recorded, but\nno rendering. Rendered states average over SensoryWindow."}, {Name: "Motion", Doc: "Visual motion processing"}, {Name: "MotionImage", Doc: "Image processing for Motion."}, {Name: "World", Doc: "World specifies the physical world parameters."}, {Name: "Emery", Doc: "Emery has the parameters for (the first) Emery."}, {Name: "Physics", Doc: "The core physics elements: Model, Builder, Scene"}, {Name: "Camera", Doc: "Camera has offscreen render camera settings"}, {Name: "CurrentTime", Doc: "CurrentTime is the current timestep in msec. Counts up every Step,\n1 per msec (cycle)."}, {Name: "SenseData", Doc: "SenseData records the sensory data for each emery agent."}, {Name: "ActionData", Doc: "ActionData records the motor action data for each emery agent."}, {Name: "WriteIndex", Doc: "WriteIndex is the current write index in tensorfs Cycle-level\nsensory and motor data. Add post-increments."}, {Name: "AvgWriteIndex", Doc: "AvgWriteIndex is the current write index for averages data,\nwhich is less frequently updated."}, {Name: "SensoryDelays", Doc: "SensoryDelays are the actual delays for each sense: from [SensoryDelays]\nparams."}, {Name: "SenseNorms", Doc: "SenseNorms are the normalization factors for each sense (1/typical max)."}, {Name: "SenseGain", Doc: "SenseGain is a global sensory gain factor."}, {Name: "Emerys", Doc: "Emerys has the state values for each NData emery."}, {Name: "States", Doc: "States is the current rendered state tensors."}, {Name: "Cycle", Doc: "Cycle tracks cycles, for interval-based updates etc."}, {Name: "TestTrial", Doc: "TestTrial tracks testing trial counter."}, {Name: "Rand", Doc: "Rand is the random number generator for the env.\nCreated in Init if not already there."}, {Name: "RunRandSeed", Doc: "RunRandSeed is the random seed multiplier for run counter.\nIt is set to 173 if 0 at start for consistent results by default."}}})
 
@@ -43216,11 +43372,27 @@ func (t *SensoryDelays) SetVestibular(v int) *SensoryDelays <span class="cov0" t
 // SetVisual sets the [SensoryDelays.Visual]
 func (t *SensoryDelays) SetVisual(v int) *SensoryDelays <span class="cov0" title="0">{ t.Visual = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.Params", IDName: "params", Doc: "Params are misc parameters the environment.", Fields: []types.Field{{Name: "VORInhibP", Doc: "Probability of VOR inhibition."}, {Name: "ActDelay", Doc: "ActDelay is the delay in cycles (ms) from when an action is initated\ntil when it is actually applied to the physics to perform the action."}, {Name: "MaxRotate", Doc: "MaxRotate is maximum rotation angle magnitude per action, in degrees."}, {Name: "VisMotionInterval", Doc: "VisMotionInterval is interval between vis motion computation in cycles.\nThis is a very expensive computation in general so spacing it out.\ntodo: revisit once mac metal timer bug is fixed in wgpu."}, {Name: "TimeBinCycles", Doc: "TimeBinCycles is the number of cycles per time bin, which also determines\nhow frequently the inputs are applied to the network, which affects performance\nand learning there."}, {Name: "TimeBins", Doc: "TimeBins is the total number of time bins per trial, for MF and Thal reps:"}, {Name: "UnitsPer", Doc: "UnitsPer is the number of units per localist value."}, {Name: "PopCodeUnits", Doc: "PopCodeUnits is the number of units to use for population code."}, {Name: "AvgWindow", Doc: "AvgWindow is the time window in Cycles (ms) over which the sensory\nstate is averaged, for the purposes of rendering state."}, {Name: "ActionStiff", Doc: "ActionStiff is the stiffness for performing actions."}, {Name: "PopCode", Doc: "population code, for linear values, -1..1, in normalized units"}, {Name: "LeftEye", Doc: "LeftEye determines whether to process left eye image or not."}, {Name: "BufferSize", Doc: "BufferSize is the number of time steps (ms) to retain in the tensorfs\nsensory and motor state buffers."}, {Name: "Delays", Doc: "Delays are sensory delays"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/sims/deepspace/emery.Params", IDName: "params", Doc: "Params are misc parameters the environment.", Fields: []types.Field{{Name: "VORInhibP", Doc: "Probability of VOR inhibition."}, {Name: "VORGain", Doc: "VORGain is the built-in gain factor for eye movement compensation for\nvestibular ocular reflex (VOR) prediction signals"}, {Name: "VORDecay", Doc: "VORDecay is the decay divisor factor for VOR motor commands.\nDivides the integral of eye muscle commands."}, {Name: "VORActDelay", Doc: "VORActDelay is the delay in cycles (ms) from when an action is initated\ntil when it is actually applied to the physics to perform the action,\nfor VOR eye movements."}, {Name: "ActDelay", Doc: "ActDelay is the delay in cycles (ms) from when an action is initated\ntil when it is actually applied to the physics to perform the action."}, {Name: "MaxRotate", Doc: "MaxRotate is maximum rotation angle magnitude per action, in degrees."}, {Name: "VisMotionInterval", Doc: "VisMotionInterval is interval between vis motion computation in cycles.\nThis is a very expensive computation in general so spacing it out.\ntodo: revisit once mac metal timer bug is fixed in wgpu."}, {Name: "TimeBinCycles", Doc: "TimeBinCycles is the number of cycles per time bin, which also determines\nhow frequently the inputs are applied to the network, which affects performance\nand learning there."}, {Name: "TimeBins", Doc: "TimeBins is the total number of time bins per trial, for MF and Thal reps:"}, {Name: "UnitsPer", Doc: "UnitsPer is the number of units per localist value."}, {Name: "PopCodeUnits", Doc: "PopCodeUnits is the number of units to use for population code."}, {Name: "AvgWindow", Doc: "AvgWindow is the time window in Cycles (ms) over which the sensory\nstate is averaged, for the purposes of rendering state."}, {Name: "ActionStiff", Doc: "ActionStiff is the stiffness for performing actions."}, {Name: "PopCode", Doc: "population code, for linear values, -1..1, in normalized units"}, {Name: "LeftEye", Doc: "LeftEye determines whether to process left eye image or not."}, {Name: "BufferSize", Doc: "BufferSize is the number of time steps (ms) to retain in the tensorfs\nsensory and motor state buffers."}, {Name: "Delays", Doc: "Delays are sensory delays"}}})
 
 // SetVORInhibP sets the [Params.VORInhibP]:
 // Probability of VOR inhibition.
 func (t *Params) SetVORInhibP(v float32) *Params <span class="cov0" title="0">{ t.VORInhibP = v; return t }</span>
+
+// SetVORGain sets the [Params.VORGain]:
+// VORGain is the built-in gain factor for eye movement compensation for
+// vestibular ocular reflex (VOR) prediction signals
+func (t *Params) SetVORGain(v float32) *Params <span class="cov0" title="0">{ t.VORGain = v; return t }</span>
+
+// SetVORDecay sets the [Params.VORDecay]:
+// VORDecay is the decay divisor factor for VOR motor commands.
+// Divides the integral of eye muscle commands.
+func (t *Params) SetVORDecay(v float32) *Params <span class="cov0" title="0">{ t.VORDecay = v; return t }</span>
+
+// SetVORActDelay sets the [Params.VORActDelay]:
+// VORActDelay is the delay in cycles (ms) from when an action is initated
+// til when it is actually applied to the physics to perform the action,
+// for VOR eye movements.
+func (t *Params) SetVORActDelay(v int) *Params <span class="cov0" title="0">{ t.VORActDelay = v; return t }</span>
 
 // SetActDelay sets the [Params.ActDelay]:
 // ActDelay is the delay in cycles (ms) from when an action is initated
@@ -43579,6 +43751,11 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.Layer.On.SetBool(false)
                                 ly.Inhib.ActAvg.Nominal = 0.2
                         }</span>},
+                {Sel: ".MotorOut", Doc: "",
+                        Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
+                                ly.Acts.Decay.LearnCa = 1
+                                ly.Acts.Decay.Glong = 1
+                        }</span>},
                 {Sel: ".CTLayer", Doc: "CT NMDA gbar factor is key",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Inhib.ActAvg.Nominal = 0.12 // CT in general more active
@@ -43612,7 +43789,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.IO.EfferentOff = 40 // 40 &gt; 30, 50
                                 ly.IO.GTau = 20
                         }</span>},
-                {Sel: "#VMhvIODn", Doc: "visual motion is a bit later?",
+                {Sel: "#VMhvrIODn", Doc: "visual motion is a bit later?",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.IO.TimeOff = 100 // 100 &gt; 90, 110
                         }</span>},
@@ -43722,11 +43899,11 @@ var PathParams = axon.PathSheets{
                         }</span>},
                 {Sel: ".MotorInhib", Doc: "inhibition",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Abs = 4
+                                pt.PathScale.Abs = 10
                         }</span>},
                 {Sel: ".VORCtrlToCN", Doc: "inhibition to CN",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Abs = 4
+                                pt.PathScale.Abs = 10
                         }</span>},
 
                 /* not used
