@@ -17146,7 +17146,6 @@ var VarCategories = []emer.VarCategory{
         {"Learn", "calcium-based learning variables and other related learning factors"},
         {"Excite", "excitatory channels including NMDA, Vgcc and other excitatory inputs"},
         {"Inhib", "inhibitory channels including GABA inhibition, after hyperpolarization (AHP) and other K channels"},
-        {"Stats", "statistics and aggregate values"},
         {"Gmisc", "more detailed conductance (G) variables for integration and other computational values"},
         {"Avg", "longer-term average variables and homeostatic regulation"},
         {"Trace", "Trace values recorded in bins over time, for asynchronous learning"},
@@ -17267,12 +17266,12 @@ var NeuronVarProps = map[string]string{
 
         //////// Stats, aggregate values
 
-        "ActM":     `cat:"Stats"`,
-        "ActP":     `cat:"Stats"`,
-        "Beta1":    `cat:"Stats"`,
-        "Beta2":    `cat:"Stats"`,
-        "CaPMax":   `cat:"Stats"`,
-        "CaPMaxCa": `cat:"Stats"`,
+        "ActM":     `cat:"Act"`,
+        "ActP":     `cat:"Act"`,
+        "Beta1":    `cat:"Act"`,
+        "Beta2":    `cat:"Act"`,
+        "CaPMax":   `cat:"Act"`,
+        "CaPMaxCa": `cat:"Act"`,
 
         //////// Noise
 
@@ -37786,6 +37785,7 @@ import (
         "github.com/emer/axon/v2/axon"
         "github.com/emer/axon/v2/sims/consat/consatenv"
         "github.com/emer/emergent/v2/egui"
+        "github.com/emer/emergent/v2/emer"
         "github.com/emer/emergent/v2/env"
         "github.com/emer/emergent/v2/looper"
         "github.com/emer/emergent/v2/paths"
@@ -37943,7 +37943,8 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         pos := net.AddLayer4D("Pos", axon.InputLayer, 1, n, nu, nu)
         inp := net.AddLayer4D("Input", axon.InputLayer, ng, ng, nu, nu)
-        hid1 := net.AddLayer2D("Hidden1", axon.SuperLayer, nhidUnits, nhidUnits)
+        hid1 := net.AddLayer4D("Hidden1", axon.SuperLayer, 3, 3, 8, 8)
+        hid1.SetSampleShape(emer.CenterPoolIndexes(hid1, 2), emer.CenterPoolShape(hid1, 2))
         hid2 := net.AddLayer2D("Hidden2", axon.SuperLayer, nhidUnits, nhidUnits)
 
         var out *axon.Layer
@@ -37957,18 +37958,23 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         hid1.PlaceAbove(pos)
 
         full := paths.NewFull()
+
+        topo := paths.NewPoolTile()
+        topo.Size.Set(6, 6)
+        topo.Skip.Set(3, 3)
+
         shortCut := paths.NewRect()
         shortCut.Size.Set(nu, nu)
         shortCut.Scale.Set(float32(nu), float32(nu))
         shortCut.Wrap = true
 
-        net.ConnectLayers(inp, hid1, full, axon.ForwardPath)
+        net.ConnectLayers(inp, hid1, topo, axon.ForwardPath)
         net.BidirConnectLayers(hid1, hid2, full)
         net.BidirConnectLayers(hid2, out, full)
         net.ConnectLayers(inp, out, shortCut, axon.ForwardPath).AddClass("Shortcut")
 
-        if seq </span><span class="cov0" title="0">{
-                net.ConnectLayers(pos, hid2, full, axon.ForwardPath)
+        if seq </span>{<span class="cov0" title="0">
+                // net.ConnectLayers(pos, hid2, full, axon.ForwardPath)
         }</span>
 
         <span class="cov0" title="0">net.Build()
@@ -38960,21 +38966,23 @@ var LayerParams = axon.LayerSheets{
                 {Sel: "#Input", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Acts.Clamp.Ge = 1.5 // 1.5 for fsffffb
-                                ly.Inhib.ActAvg.Nominal = 0.02
+                                ly.Inhib.ActAvg.Nominal = 0.025
                                 ly.Inhib.Layer.Gi = 1.0
                         }</span>},
                 {Sel: "#Hidden1", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.ActAvg.Nominal = 0.03
                                 ly.Inhib.ActAvg.Offset = 0.02
+                                ly.Inhib.ActAvg.AdaptGi.SetBool(true)
+                                ly.Inhib.Pool.On.SetBool(true)
                                 ly.Inhib.Layer.Gi = 1.0
+                                ly.Inhib.Pool.Gi = 0.9
                         }</span>},
                 {Sel: "#Hidden2", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.ActAvg.Nominal = 0.03
                                 ly.Inhib.ActAvg.Offset = 0.02
+                                ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.Layer.Gi = 1.0
                         }</span>},
                 {Sel: "#Output", Doc: "",
@@ -38983,9 +38991,9 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.ActAvg.Nominal = 0.02
                                 ly.Inhib.Layer.On.SetBool(false)
                                 ly.Inhib.Pool.On.SetBool(true)
-                                ly.Inhib.Pool.Gi = 1.1
                                 ly.Inhib.Pool.FB = 4
-                                ly.Acts.Clamp.Ge = 1.4
+                                ly.Inhib.Pool.Gi = 1.05
+                                ly.Acts.Clamp.Ge = 1.0
                         }</span>},
         },
 }
@@ -39008,7 +39016,7 @@ var PathParams = axon.PathSheets{
                         }</span>},
                 {Sel: ".Shortcut", Doc: "",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Rel = 0.1
+                                pt.PathScale.Rel = 0.05 // 0.1
                                 pt.SetFixedWts()
                         }</span>},
         },
@@ -57886,13 +57894,13 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.ActAvg.Nominal = 0.03 // 0.03 &gt; .04 &gt; 0.025
                                 ly.Inhib.ActAvg.Offset = 0     // 0.01 not good
                                 ly.Inhib.ActAvg.AdaptGi.SetBool(true)
+                                ly.Inhib.Pool.On.SetBool(true) // needs pool-level
                                 ly.Inhib.Layer.FB = 1          // 1.1 FB1 &gt;&gt; 4!
                                 ly.Inhib.Pool.FB = 4           // 4
                                 ly.Inhib.Layer.SS = 30         // 30 best
                                 ly.Inhib.Pool.SS = 30          // 0 works here..
                                 ly.Inhib.Layer.Gi = 1.0        // 1.1 &gt; 1.0 -- def 1.1, 1.0 &gt; 1.0, 1.1!
                                 ly.Inhib.Pool.Gi = 0.9         // 0.9
-                                ly.Inhib.Pool.On.SetBool(true) // needs pool-level
                         }</span>},
                 {Sel: "#IT", Doc: "initial activity",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
