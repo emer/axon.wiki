@@ -279,7 +279,7 @@
 				
 				<option value="file111">github.com/emer/axon/v2/sims/consat/consat/main.go (0.0%)</option>
 				
-				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (15.1%)</option>
+				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (80.1%)</option>
 				
 				<option value="file113">github.com/emer/axon/v2/sims/consat/enumgen.go (0.0%)</option>
 				
@@ -37907,19 +37907,19 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 // note: names must be standard here!
                 <span class="cov0" title="0">trn.Name = env.ModeDi(Train, di)
                 trn.Defaults()
-                trn.Config(73 + int64(di)*73)
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         reflectx.SetFieldsFromMap(trn, ss.Config.Env.Env)
                 }</span>
+                <span class="cov0" title="0">trn.Config(73 + int64(di)*73)
 
-                <span class="cov0" title="0">tst.Name = env.ModeDi(Test, di)
+                tst.Name = env.ModeDi(Test, di)
                 tst.Defaults()
-                tst.Config(181 + int64(di)*181)
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         reflectx.SetFieldsFromMap(tst, ss.Config.Env.Env)
                 }</span>
+                <span class="cov0" title="0">tst.Config(181 + int64(di)*181)
 
-                <span class="cov0" title="0">trn.Init(0)
+                trn.Init(0)
                 tst.Init(0)
 
                 // note: names must be in place when adding
@@ -37938,24 +37938,45 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         n := ev.NCities
         ng := ev.NGrids
         nu := ev.NUnitsPer
+        seq := ev.Sequential
+        nhidUnits := 20
 
+        pos := net.AddLayer4D("Pos", axon.InputLayer, 1, n, nu, nu)
         inp := net.AddLayer4D("Input", axon.InputLayer, ng, ng, nu, nu)
-        hid1 := net.AddLayer2D("Hidden1", axon.SuperLayer, 20, 20)
-        hid2 := net.AddLayer2D("Hidden2", axon.SuperLayer, 20, 20)
-        out := net.AddLayer4D("Output", axon.TargetLayer, 1, n, ng, ng)
+        hid1 := net.AddLayer2D("Hidden1", axon.SuperLayer, nhidUnits, nhidUnits)
+        hid2 := net.AddLayer2D("Hidden2", axon.SuperLayer, nhidUnits, nhidUnits)
+
+        var out *axon.Layer
+        if seq </span><span class="cov0" title="0">{
+                out = net.AddLayer4D("Output", axon.TargetLayer, 1, 1, ng, ng)
+        }</span> else<span class="cov0" title="0"> {
+                out = net.AddLayer4D("Output", axon.TargetLayer, 1, n, ng, ng)
+        }</span>
+
+        <span class="cov0" title="0">inp.PlaceBehind(pos, 2)
+        hid1.PlaceAbove(pos)
 
         full := paths.NewFull()
+        shortCut := paths.NewRect()
+        shortCut.Size.Set(nu, nu)
+        shortCut.Scale.Set(float32(nu), float32(nu))
+        shortCut.Wrap = true
 
         net.ConnectLayers(inp, hid1, full, axon.ForwardPath)
         net.BidirConnectLayers(hid1, hid2, full)
         net.BidirConnectLayers(hid2, out, full)
+        net.ConnectLayers(inp, out, shortCut, axon.ForwardPath).AddClass("Shortcut")
 
-        net.Build()
+        if seq </span><span class="cov0" title="0">{
+                net.ConnectLayers(pos, hid2, full, axon.ForwardPath)
+        }</span>
+
+        <span class="cov0" title="0">net.Build()
         net.Defaults()
         net.SetNThreads(ss.Config.Run.NThreads)
         ss.ApplyParams()
-        net.InitWeights()
-}</span>
+        net.InitWeights()</span>
+}
 
 func (ss *Sim) ApplyParams() <span class="cov0" title="0">{
         ss.Params.Script = ss.Config.Params.Script
@@ -38445,9 +38466,15 @@ func main() <span class="cov0" title="0">{ egui.Run[consat.Sim, consat.Config]()
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+// consatenv implements constraint satisfaction testing environments
+// e.g., the Traveling Salesman Problem (TSP).
 package consatenv
 
+//go:generate core generate -add-types -add-funcs -gosl
+
 import (
+        "sync"
+
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/math32"
         "cogentcore.org/lab/base/randx"
@@ -38457,10 +38484,25 @@ import (
         "github.com/emer/emergent/v2/env"
 )
 
+var (
+        // orders is a list of all the permuted orders of cities,
+        // for brute-force searching. Shared among all instances.
+        orders *tensor.Int32
+
+        // ordersN is the n! for the orders list -- number of permutations.
+        ordersN int
+
+        // ordersNCities is the NCities for the orders list
+        ordersNCities int
+
+        ordersLock sync.Mutex
+)
+
 // ConSatEnv implements constraint satisfaction testing environments
 // e.g., the Traveling Salesman Problem (TSP).
 // Generates an input display of cities, target is shortest order,
-// as a simultaneous map of grids, ordered relative to top-most city.
+// as a simultaneous map of grids, ordered relative to start city,
+// which is in the lower-left corner (shortest pos length).
 type ConSatEnv struct {
         // name of environment -- Train or Test -- always Test!
         Name string
@@ -38471,20 +38513,25 @@ type ConSatEnv struct {
         // grid spacing in 1x1 unit square for plotting inputs, and min dist
         GridSpacing float32
 
-        // number of grid squares: 1 / .1 = 10
+        // number of grid squares: 1 / .1 + 1 = 11
         NGrids int
 
         // number of units per localist representation, as one axis in pool in 4D space,
         // such that total is NUnitsPer^2
         NUnitsPer int
 
-        // how frequently to generate a new problem
-        NewInterval int `default:"4" min:"1"`
+        // Present order prompts one at a time
+        Sequential bool
 
+        // NPrompts is the number of Sequential prompts to provide (&lt;= NCities)
+        // only used if &gt; 0 -- otherwise NCities
+        NPrompts int
+
+        // Trial is used for tracking Sequential
         Trial env.Counter
 
-        // TopCity is the index of top-most city -- starting point for tours
-        TopCity int `edit:"-"`
+        // StartCity is the index of starting city, with shortest position Length
+        StartCity int `edit:"-"`
 
         // named states
         States map[string]*tensor.Float32
@@ -38507,7 +38554,6 @@ func (ev *ConSatEnv) Defaults() <span class="cov8" title="1">{
         ev.GridSpacing = 0.1
         ev.NCities = 4
         ev.NUnitsPer = 2
-        ev.NewInterval = 4
         ev.Update()
 }</span>
 
@@ -38520,24 +38566,36 @@ func (ev *ConSatEnv) Config(rndseed int64) <span class="cov8" title="1">{
         n := ev.NCities
         ng := ev.NGrids
         nu := ev.NUnitsPer
-        ev.Trial.Max = ev.NewInterval
         ev.RunRandSeed = rndseed
         ev.States = make(map[string]*tensor.Float32)
         ev.States["Positions"] = tensor.NewFloat32(n, 2) // X,Y coordinates
         ev.States["Distances"] = tensor.NewFloat32(n, n)
         ev.States["Result"] = tensor.NewFloat32(n) // model result order, city index
         ev.States["Input"] = tensor.NewFloat32(ng, ng, nu, nu)
-        ev.States["Output"] = tensor.NewFloat32(1, n, ng, ng)
-        ev.States["Optimal"] = tensor.NewFloat32(n)      // optimal order, city index
+        ev.States["Pos"] = tensor.NewFloat32(1, n, nu, nu)
+        if ev.Sequential </span><span class="cov0" title="0">{
+                ev.States["Output"] = tensor.NewFloat32(1, 1, ng, ng)
+                if ev.NPrompts &gt; 0 </span><span class="cov0" title="0">{
+                        ev.Trial.Max = ev.NPrompts
+                }</span> else<span class="cov0" title="0"> {
+                        ev.Trial.Max = ev.NCities
+                }</span>
+        } else<span class="cov8" title="1"> {
+                ev.States["Output"] = tensor.NewFloat32(1, n, ng, ng)
+                ev.Trial.Max = 1
+        }</span>
+        <span class="cov8" title="1">ev.States["Optimal"] = tensor.NewFloat32(n)      // optimal order, city index
         ev.States["OptimalX"] = tensor.NewFloat32(n + 1) // optimal order, x coord
         ev.States["OptimalY"] = tensor.NewFloat32(n + 1) // optimal order, y coord
-}</span>
+        ev.MakeOrders()</span>                                  // ensure
+}
 
 func (ev *ConSatEnv) Init(run int) <span class="cov8" title="1">{
         if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
                 ev.RunRandSeed = 173
         }</span>
-        <span class="cov8" title="1">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))</span>
+        <span class="cov8" title="1">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        ev.Trial.Init()</span>
 }
 
 func (ev *ConSatEnv) State(el string) tensor.Values <span class="cov0" title="0">{
@@ -38557,42 +38615,43 @@ func (ev *ConSatEnv) DistWeight(a, b int) float32 <span class="cov0" title="0">{
         return d
 }</span>
 
-func (ev *ConSatEnv) MakeCities() <span class="cov0" title="0">{
+func (ev *ConSatEnv) MakeCities() <span class="cov8" title="1">{
         ps := ev.States["Positions"]
         ds := ev.States["Distances"]
         n := ev.NCities
         tol := 2.0 * ev.GridSpacing
-        topIdx := 0
-        topY := float32(0)
-        for a := range n </span><span class="cov0" title="0">{
+        minIdx := 0
+        minLen := float32(10)
+        for a := range n </span><span class="cov8" title="1">{
                 var ap math32.Vector2
-                for </span><span class="cov0" title="0">{
+                for </span><span class="cov8" title="1">{
                         ap.Set(ev.Rand.Float32(), ev.Rand.Float32())
                         redo := false
-                        for b := 0; b &lt; a; b++ </span><span class="cov0" title="0">{
+                        for b := 0; b &lt; a; b++ </span><span class="cov8" title="1">{
                                 bp := math32.Vec2(ps.Value(b, int(math32.X)), ps.Value(b, int(math32.Y)))
                                 d := ap.DistanceTo(bp)
-                                if d &lt; tol </span><span class="cov0" title="0">{
+                                if d &lt; tol </span><span class="cov8" title="1">{
                                         redo = true
                                         break</span>
                                 }
                         }
-                        <span class="cov0" title="0">if !redo </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if !redo </span><span class="cov8" title="1">{
                                 break</span>
                         }
                 }
-                <span class="cov0" title="0">ps.Set(ap.X, a, int(math32.X))
+                <span class="cov8" title="1">ps.Set(ap.X, a, int(math32.X))
                 ps.Set(ap.Y, a, int(math32.Y))
-                if ap.Y &gt; topY </span><span class="cov0" title="0">{
-                        topY = ap.Y
-                        topIdx = a
+                d := ap.Length()
+                if d &lt; minLen </span><span class="cov8" title="1">{
+                        minLen = d
+                        minIdx = a
                 }</span>
         }
-        <span class="cov0" title="0">ev.TopCity = topIdx
-        for a := range n </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ev.StartCity = minIdx
+        for a := range n </span><span class="cov8" title="1">{
                 var ap math32.Vector2
                 ap.Set(ps.Value(a, int(math32.X)), ps.Value(a, int(math32.Y)))
-                for b := range n </span><span class="cov0" title="0">{
+                for b := range n </span><span class="cov8" title="1">{
                         var bp math32.Vector2
                         bp.Set(ps.Value(b, int(math32.X)), ps.Value(b, int(math32.Y)))
                         d := ap.DistanceTo(bp)
@@ -38601,81 +38660,94 @@ func (ev *ConSatEnv) MakeCities() <span class="cov0" title="0">{
         }
 }
 
-func (ev *ConSatEnv) BruteForce() <span class="cov0" title="0">{
-        ds := ev.States["Distances"]
+func (ev *ConSatEnv) MakeOrders() <span class="cov8" title="1">{
+        ordersLock.Lock()
+        defer ordersLock.Unlock()
+
         n := ev.NCities
+        if orders != nil &amp;&amp; ordersNCities == n </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">ordersNCities = n
         no := 1
         in := make([]int32, n)
-        for i := range n </span><span class="cov0" title="0">{
+        for i := range n </span><span class="cov8" title="1">{
                 in[i] = int32(i)
                 no *= i + 1
         }</span>
         // fmt.Println("n:", n, "no:", no)
 
-        <span class="cov0" title="0">orders := tensor.NewInt32(no, n)
+        <span class="cov8" title="1">orders = tensor.NewInt32(no, n)
+        ordersN = no
 
         idx := 0
         var permute func(xs []int32, low int)
-        permute = func(xs []int32, low int) </span><span class="cov0" title="0">{
-                if low+1 &gt;= len(xs) </span><span class="cov0" title="0">{
-                        for c := range n </span><span class="cov0" title="0">{
+        permute = func(xs []int32, low int) </span><span class="cov8" title="1">{
+                if low+1 &gt;= len(xs) </span><span class="cov8" title="1">{
+                        for c := range n </span><span class="cov8" title="1">{
                                 orders.Set(xs[c], idx, c)
                         }</span>
-                        <span class="cov0" title="0">idx++
+                        <span class="cov8" title="1">idx++
                         return</span>
                 }
-                <span class="cov0" title="0">permute(xs, low+1)
-                for i := low + 1; i &lt; len(xs); i++ </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">permute(xs, low+1)
+                for i := low + 1; i &lt; len(xs); i++ </span><span class="cov8" title="1">{
                         xs[low], xs[i] = xs[i], xs[low]
                         permute(xs, low+1)
                         xs[low], xs[i] = xs[i], xs[low]
                 }</span>
         }
-        <span class="cov0" title="0">permute(in, 0)
+        <span class="cov8" title="1">permute(in, 0)</span>
         // fmt.Println(orders)
+}
+
+func (ev *ConSatEnv) BruteForce() <span class="cov8" title="1">{
+        ds := ev.States["Distances"]
+        n := ev.NCities
+        no := ordersN
 
         mind := float32(1000000)
         mini := -1
-        for o := range no </span><span class="cov0" title="0">{
+        for o := range no </span><span class="cov8" title="1">{
                 td := float32(0)
-                for p := 1; p &lt; n+1; p++ </span><span class="cov0" title="0">{
+                for p := 1; p &lt; n+1; p++ </span><span class="cov8" title="1">{
                         pi := orders.Value(o, p-1)
                         ci := orders.Value(o, p%n)
                         d := ds.Value(int(pi), int(ci))
                         td += d
                 }</span>
-                <span class="cov0" title="0">if td &lt; mind </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if td &lt; mind </span><span class="cov8" title="1">{
                         mind = td
                         mini = o
                 }</span>
         }
         // fmt.Println("min dist:", mind, "index:", mini)
-        <span class="cov0" title="0">opt := ev.States["Optimal"]
+        <span class="cov8" title="1">opt := ev.States["Optimal"]
         pos := ev.States["Positions"]
         optx := ev.States["OptimalX"]
         opty := ev.States["OptimalY"]
         start := 0
-        for p := range n </span><span class="cov0" title="0">{
+        for p := range n </span><span class="cov8" title="1">{
                 op := int(orders.Value(mini, p))
-                if op == ev.TopCity </span><span class="cov0" title="0">{
+                if op == ev.StartCity </span><span class="cov8" title="1">{
                         start = p
                         break</span>
                 }
         }
         // find direction to go based on largest Y coord
-        <span class="cov0" title="0">dir := 1
+        <span class="cov8" title="1">dir := 1
         p1y := pos.Value((start+1)%n, int(math32.Y))
         m1y := pos.Value((start+n-1)%n, int(math32.Y))
         if p1y &lt; m1y </span><span class="cov0" title="0">{
                 dir = -1
         }</span>
-        <span class="cov0" title="0">for p := range n + 1 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for p := range n + 1 </span><span class="cov8" title="1">{
                 pi := (start + n + dir*p) % n
                 op := int(orders.Value(mini, pi))
-                if p &lt; n </span><span class="cov0" title="0">{
+                if p &lt; n </span><span class="cov8" title="1">{
                         opt.Set(float32(op), p)
                 }</span>
-                <span class="cov0" title="0">optx.Set(pos.Value(op, int(math32.X)), p)
+                <span class="cov8" title="1">optx.Set(pos.Value(op, int(math32.X)), p)
                 opty.Set(pos.Value(op, int(math32.Y)), p)</span>
         }
         // fmt.Println("optimal:", opt, optx, opty)
@@ -38707,10 +38779,11 @@ func (ev *ConSatEnv) UpdatePlot() <span class="cov0" title="0">{
         errors.Log(ev.Plot.Plotters[0].SetData(plot.Data{plot.X: optx, plot.Y: opty}))</span>
 }
 
-func (ev *ConSatEnv) RenderGrid() <span class="cov0" title="0">{
+func (ev *ConSatEnv) RenderGrid() <span class="cov8" title="1">{
         optx := ev.States["OptimalX"]
         opty := ev.States["OptimalY"]
         in := ev.States["Input"]
+        pos := ev.States["Pos"]
         out := ev.States["Output"]
         n := ev.NCities
         // ng := ev.NGrids
@@ -38720,28 +38793,46 @@ func (ev *ConSatEnv) RenderGrid() <span class="cov0" title="0">{
         in.SetZeros()
         out.SetZeros()
 
-        for p := range n </span><span class="cov0" title="0">{
+        for p := range n </span><span class="cov8" title="1">{
                 x := optx.Value(p)
                 y := opty.Value(p)
                 xi := int(math32.Round(x / gs))
                 yi := int(math32.Round(y / gs))
-                out.Set(1, 0, p, yi, xi)
+                if ev.Sequential </span><span class="cov0" title="0">{
+                        if p == ev.Trial.Cur </span><span class="cov0" title="0">{
+                                out.Set(1, 0, 0, yi, xi)
+                        }</span>
+                } else<span class="cov8" title="1"> {
+                        out.Set(1, 0, p, yi, xi)
+                }</span>
+                <span class="cov8" title="1">for uy := range nu </span><span class="cov8" title="1">{
+                        for ux := range nu </span><span class="cov8" title="1">{
+                                in.Set(1, yi, xi, uy, ux)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">if ev.Sequential </span><span class="cov0" title="0">{
                 for uy := range nu </span><span class="cov0" title="0">{
                         for ux := range nu </span><span class="cov0" title="0">{
-                                in.Set(1, yi, xi, uy, ux)
+                                pos.Set(1, 0, ev.Trial.Cur, uy, ux)
                         }</span>
                 }
         }
 }
 
-// Step does one step -- must set Trial.Cur first if doing testing
+// Step does one step.
 func (ev *ConSatEnv) Step() bool <span class="cov8" title="1">{
-        if !ev.Trial.Incr() </span><span class="cov8" title="1">{
-                return true
+        mkNew := true
+        if ev.Sequential </span><span class="cov0" title="0">{
+                if !ev.Trial.Incr() </span><span class="cov0" title="0">{
+                        mkNew = false
+                }</span>
+        }
+        <span class="cov8" title="1">if mkNew </span><span class="cov8" title="1">{
+                ev.MakeCities()
+                ev.BruteForce()
         }</span>
-        <span class="cov0" title="0">ev.MakeCities()
-        ev.BruteForce()
-        ev.RenderGrid()
+        <span class="cov8" title="1">ev.RenderGrid()
         return true</span>
 }
 </pre>
@@ -38913,7 +39004,12 @@ var PathParams = axon.PathSheets{
                         }</span>},
                 {Sel: ".BackPath", Doc: "top-down back-pathways MUST have lower relative weight scale, otherwise network hallucinates",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Rel = 0.2 // 0.3 &gt; 0.2 &gt; 0.1 &gt; 0.5
+                                pt.PathScale.Rel = 0.2 // todo
+                        }</span>},
+                {Sel: ".Shortcut", Doc: "",
+                        Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
+                                pt.PathScale.Rel = 0.1
+                                pt.SetFixedWts()
                         }</span>},
         },
 }
