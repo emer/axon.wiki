@@ -279,7 +279,7 @@
 				
 				<option value="file111">github.com/emer/axon/v2/sims/consat/consat/main.go (0.0%)</option>
 				
-				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (80.1%)</option>
+				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (80.7%)</option>
 				
 				<option value="file113">github.com/emer/axon/v2/sims/consat/enumgen.go (0.0%)</option>
 				
@@ -37949,7 +37949,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
 
         var out *axon.Layer
         if seq </span><span class="cov0" title="0">{
-                out = net.AddLayer4D("Output", axon.TargetLayer, 1, 1, ng, ng)
+                out = net.AddLayer4D("Output", axon.TargetLayer, ng, ng, nu, nu)
         }</span> else<span class="cov0" title="0"> {
                 out = net.AddLayer4D("Output", axon.TargetLayer, 1, n, ng, ng)
         }</span>
@@ -37962,19 +37962,23 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         topo := paths.NewPoolTile()
         topo.Size.Set(6, 6)
         topo.Skip.Set(3, 3)
+        _ = topo
 
-        shortCut := paths.NewRect()
-        shortCut.Size.Set(nu, nu)
-        shortCut.Scale.Set(float32(nu), float32(nu))
-        shortCut.Wrap = true
-
-        net.ConnectLayers(inp, hid1, topo, axon.ForwardPath)
+        net.ConnectLayers(inp, hid1, full, axon.ForwardPath)
         net.BidirConnectLayers(hid1, hid2, full)
         net.BidirConnectLayers(hid2, out, full)
-        net.ConnectLayers(inp, out, shortCut, axon.ForwardPath).AddClass("Shortcut")
 
-        if seq </span>{<span class="cov0" title="0">
+        if seq </span><span class="cov0" title="0">{
+                p1to1 := paths.NewPoolOneToOne()
+                net.ConnectLayers(inp, out, p1to1, axon.ForwardPath).AddClass("Shortcut")
                 // net.ConnectLayers(pos, hid2, full, axon.ForwardPath)
+        }</span> else<span class="cov0" title="0"> {
+                shortCut := paths.NewRect()
+                shortCut.Size.Set(nu, nu)
+                shortCut.Scale.Set(float32(nu), float32(nu))
+                shortCut.Wrap = true
+
+                net.ConnectLayers(inp, out, shortCut, axon.ForwardPath).AddClass("Shortcut")
         }</span>
 
         <span class="cov0" title="0">net.Build()
@@ -38580,7 +38584,7 @@ func (ev *ConSatEnv) Config(rndseed int64) <span class="cov8" title="1">{
         ev.States["Input"] = tensor.NewFloat32(ng, ng, nu, nu)
         ev.States["Pos"] = tensor.NewFloat32(1, n, nu, nu)
         if ev.Sequential </span><span class="cov0" title="0">{
-                ev.States["Output"] = tensor.NewFloat32(1, 1, ng, ng)
+                ev.States["Output"] = tensor.NewFloat32(ng, ng, nu, nu)
                 if ev.NPrompts &gt; 0 </span><span class="cov0" title="0">{
                         ev.Trial.Max = ev.NPrompts
                 }</span> else<span class="cov0" title="0"> {
@@ -38792,6 +38796,7 @@ func (ev *ConSatEnv) RenderGrid() <span class="cov8" title="1">{
         pos := ev.States["Pos"]
         out := ev.States["Output"]
         n := ev.NCities
+        n = 1
         // ng := ev.NGrids
         nu := ev.NUnitsPer
         gs := ev.GridSpacing
@@ -38804,17 +38809,16 @@ func (ev *ConSatEnv) RenderGrid() <span class="cov8" title="1">{
                 y := opty.Value(p)
                 xi := int(math32.Round(x / gs))
                 yi := int(math32.Round(y / gs))
-                if ev.Sequential </span><span class="cov0" title="0">{
-                        if p == ev.Trial.Cur </span><span class="cov0" title="0">{
-                                out.Set(1, 0, 0, yi, xi)
-                        }</span>
-                } else<span class="cov8" title="1"> {
+                if !ev.Sequential </span><span class="cov8" title="1">{
                         out.Set(1, 0, p, yi, xi)
                 }</span>
                 <span class="cov8" title="1">for uy := range nu </span><span class="cov8" title="1">{
                         for ux := range nu </span><span class="cov8" title="1">{
                                 in.Set(1, yi, xi, uy, ux)
-                        }</span>
+                                if ev.Sequential &amp;&amp; p == ev.Trial.Cur </span><span class="cov0" title="0">{
+                                        out.Set(1, yi, xi, uy, ux)
+                                }</span>
+                        }
                 }
         }
         <span class="cov8" title="1">if ev.Sequential </span><span class="cov0" title="0">{
@@ -38965,8 +38969,8 @@ var LayerParams = axon.LayerSheets{
                         }</span>},
                 {Sel: "#Input", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Acts.Clamp.Ge = 1.5 // 1.5 for fsffffb
-                                ly.Inhib.ActAvg.Nominal = 0.025
+                                ly.Acts.Clamp.Ge = 1.5         // 1.5 for fsffffb
+                                ly.Inhib.ActAvg.Nominal = 0.01 // 0.025
                                 ly.Inhib.Layer.Gi = 1.0
                         }</span>},
                 {Sel: "#Hidden1", Doc: "",
@@ -38989,11 +38993,13 @@ var LayerParams = axon.LayerSheets{
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.ActAvg.Nominal = 0.02
-                                ly.Inhib.Layer.On.SetBool(false)
-                                ly.Inhib.Pool.On.SetBool(true)
-                                ly.Inhib.Pool.FB = 4
-                                ly.Inhib.Pool.Gi = 1.05
-                                ly.Acts.Clamp.Ge = 1.0
+                                // ly.Inhib.Layer.On.SetBool(false)
+                                // ly.Inhib.Pool.On.SetBool(true)
+                                // ly.Inhib.Pool.FB = 4
+                                // ly.Inhib.Pool.Gi = 1.05
+                                ly.Inhib.Layer.FB = 4
+                                ly.Inhib.Layer.Gi = 1.05
+                                ly.Acts.Clamp.Ge = 1.2
                         }</span>},
         },
 }
@@ -39012,11 +39018,11 @@ var PathParams = axon.PathSheets{
                         }</span>},
                 {Sel: ".BackPath", Doc: "top-down back-pathways MUST have lower relative weight scale, otherwise network hallucinates",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Rel = 0.2 // todo
+                                pt.PathScale.Rel = 0.3 // todo
                         }</span>},
                 {Sel: ".Shortcut", Doc: "",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Rel = 0.05 // 0.1
+                                pt.PathScale.Rel = 0.0 // 0.1
                                 pt.SetFixedWts()
                         }</span>},
         },
