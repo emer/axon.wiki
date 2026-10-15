@@ -279,11 +279,11 @@
 				
 				<option value="file111">github.com/emer/axon/v2/sims/consat/consat/main.go (0.0%)</option>
 				
-				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (45.5%)</option>
+				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/config.go (89.2%)</option>
 				
-				<option value="file113">github.com/emer/axon/v2/sims/consat/consatenv/constraints.go (94.8%)</option>
+				<option value="file113">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (1.0%)</option>
 				
-				<option value="file114">github.com/emer/axon/v2/sims/consat/consatenv/enumgen.go (44.4%)</option>
+				<option value="file114">github.com/emer/axon/v2/sims/consat/consatenv/items.go (77.9%)</option>
 				
 				<option value="file115">github.com/emer/axon/v2/sims/consat/enumgen.go (0.0%)</option>
 				
@@ -37784,10 +37784,8 @@ import (
         "cogentcore.org/core/tree"
         "cogentcore.org/lab/base/mpi"
         "cogentcore.org/lab/base/randx"
-        "cogentcore.org/lab/patterns"
         "cogentcore.org/lab/plot"
         "cogentcore.org/lab/stats/stats"
-        "cogentcore.org/lab/table"
         "cogentcore.org/lab/tensor"
         "cogentcore.org/lab/tensorfs"
         "github.com/emer/axon/v2/axon"
@@ -37944,37 +37942,50 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         net.SetRandSeed(ss.RandSeeds[0]) // init new separate random seed, using run = 0
 
         ev := ss.Envs.ByModeDi(Train, 0).(*consatenv.ConSatEnv)
-        n := ev.NVars
-        nu := ev.NUnitsPer
-        np := ev.PopCodeUnits
-        nc := ev.NConstraints + 1
+        cfg := &amp;ev.Configs
+        nc := cfg.NChannels
+        nf := cfg.NFeatures
+        npop := cfg.PopCodeUnits
+        nEncUnits := 10
         nHidUnits := 20 // 20 == 30 &gt; 10
         // nHid1Units := 20
 
-        inp := net.AddLayer4D("Input", axon.InputLayer, n, 1, 1, np)
+        inp := net.AddLayer4D("Input", axon.InputLayer, nf, nc, 1, npop).AddClass("Input")
+        rec := net.AddLayer4D("Recon", axon.TargetLayer, nf, nc, 1, npop).AddClass("Input")
+        enc := net.AddLayer4D("Encode", axon.SuperLayer, 1, nc, nEncUnits, nEncUnits)
         // hid1 := net.AddLayer2D("Hidden1", axon.SuperLayer, nHidUnits, nHidUnits)
         hid1 := net.AddLayer2D("Hidden1", axon.SuperLayer, nHidUnits, nHidUnits)
         // hid1.SetSampleShape(emer.CenterPoolIndexes(hid1, 2), emer.CenterPoolShape(hid1, 2))
         // hid2 := net.AddLayer2D("Hidden2", axon.SuperLayer, nHidUnits, nHidUnits)
         // no hid2 better!
 
-        out := net.AddLayer4D("Output", axon.TargetLayer, 1, 1, nu, nu*nc)
+        pln := net.AddLayer4D("Plan", axon.TargetLayer, 1, cfg.NPlans, cfg.UnitsPer, 1)
 
-        // inp.PlaceBehind(pos, 2)
-        // hid1.PlaceAbove(pos)
+        rec.PlaceBehind(inp, 2)
+        pln.PlaceAbove(inp)
+        enc.PlaceBehind(pln, 2)
+        hid1.PlaceAbove(pln)
 
         full := paths.NewFull()
 
-        // topo := paths.NewPoolTile()
-        // topo.Size.Set(1, 3)
-        // topo.Skip.Set(1, 0)
-        // topo.Start.Set(0, 0)
-        // _ = topo
+        encRect := paths.NewPoolRect()
+        encRect.Size.Set(1, nf) // note: y is 2nd arg..
+        encRect.Scale.Set(1, 0)
 
-        net.ConnectLayers(inp, hid1, full, axon.ForwardPath)
-        // net.BidirConnectLayers(hid1, hid2, full)
+        encRecip := paths.NewPoolRect()
+        encRecip.Size.Set(1, 1)
+        encRecip.Scale.Set(1, 0)
+
+        net.ConnectLayers(inp, enc, encRect, axon.ForwardPath)
+        net.ConnectLayers(rec, enc, encRect, axon.BackPath)
+        net.ConnectLayers(enc, rec, encRecip, axon.ForwardPath)
+        net.BidirConnectLayers(enc, hid1, full)
         // net.BidirConnectLayers(hid2, out, full)
-        net.BidirConnectLayers(hid1, out, full) // shortcut
+        net.BidirConnectLayers(hid1, pln, full) // shortcut
+
+        // bidir weaker straight pln &lt;-&gt; rec -- def better
+        net.ConnectLayers(pln, rec, full, axon.BackPath)
+        net.ConnectLayers(rec, pln, full, axon.BackPath)
 
         net.Build()
         net.Defaults()
@@ -38134,24 +38145,6 @@ func (ss *Sim) TestAll() <span class="cov0" title="0">{
         ss.Loops.Mode = Train</span> // important because this is called from Train Run: go back.
 }
 
-////////  Inputs
-
-func (ss *Sim) ConfigInputs() <span class="cov0" title="0">{
-        dt := table.New()
-        metadata.SetName(dt, "Train")
-        metadata.SetDoc(dt, "Training inputs")
-        dt.AddStringColumn("Name")
-        dt.AddFloat32Column("Input", 5, 5)
-        dt.AddFloat32Column("Output", 5, 5)
-        dt.SetNumRows(25)
-
-        patterns.PermutedBinaryMinDiff(dt.Columns.Values[1], 6, 1, 0, 3)
-        patterns.PermutedBinaryMinDiff(dt.Columns.Values[2], 6, 1, 0, 3)
-        dt.SaveCSV("random_5x5_25_gen.tsv", tensor.Tab, table.Headers)
-
-        tensorfs.DirFromTable(ss.Root.Dir("Inputs/Train"), dt)
-}</span>
-
 //////// Stats
 
 // AddStatStd adds a standard stat compute function (defined in axon)
@@ -38268,11 +38261,13 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
 
         // up to a point, it is good to use loops over stats in one function,
         // to reduce repetition of boilerplate.
-        statNames := []string{"CorSim", "UnitErr", "Err"}
+        statNames := []string{"CorSim", "UnitErr", "Err", "ReconOnErr", "ReconOffErr"}
         statDocs := map[string]string{
-                "CorSim":  "The correlation-based similarity of the neural activity patterns between the minus and plus phase (1 = patterns are effectively identical). For target layers, this is good continuous, normalized measure of learning performance, which can be more sensitive than thresholded SSE measures.",
-                "UnitErr": "Normalized proportion of neurons with activities on the wrong side of 0.5 relative to the target values. This is a good normalized error measure.",
-                "Err":     "At the trial level this indicates the presence of an error (i.e., UnitErr &gt; 0), and at higher levels, it is the proportion of errors across the epoch. Thus, when this is zero, the network is performing perfectly (with respect to target outputs).",
+                "CorSim":      "The correlation-based similarity of the neural activity patterns between the minus and plus phase (1 = patterns are effectively identical). For target layers, this is good continuous, normalized measure of learning performance, which can be more sensitive than thresholded SSE measures.",
+                "UnitErr":     "Normalized proportion of neurons with activities on the wrong side of 0.5 relative to the target values. This is a good normalized error measure.",
+                "Err":         "At the trial level this indicates the presence of an error (i.e., UnitErr &gt; 0), and at higher levels, it is the proportion of errors across the epoch. Thus, when this is zero, the network is performing perfectly (with respect to target outputs).",
+                "ReconOnErr":  "Recon layer error for input features that are actually present, as computed by pop code value decoding and matching against current input values",
+                "ReconOffErr": "Recon layer error for input features that are NOT actually present, as computed by pop code value decoding and matching against possible input values",
         }
         ss.AddStat(func(mode Modes, level Levels, start bool) </span><span class="cov0" title="0">{
                 for _, name := range statNames </span><span class="cov0" title="0">{
@@ -38296,8 +38291,10 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                         }
                         <span class="cov0" title="0">switch level </span>{
                         case Trial:<span class="cov0" title="0">
-                                out := ss.Net.LayerByName("Output")
-                                ltsr := curModeDir.Float64(out.Name+"_ActM", out.Shape.Sizes...)
+                                out := ss.Net.LayerByName("Plan")
+                                rec := ss.Net.LayerByName("Recon")
+                                otsr := curModeDir.Float64(out.Name+"_ActM", out.Shape.Sizes...)
+                                rtsr := curModeDir.Float32(rec.Name+"_ActM", rec.Shape.Sizes...)
                                 for di := range ndata </span><span class="cov0" title="0">{
                                         var stat float64
                                         switch name </span>{
@@ -38307,8 +38304,16 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                                                 stat = out.PctUnitErr(ss.Net.Context())[di]</span>
                                         case "Err":<span class="cov0" title="0">
                                                 ev := ss.Envs.ByModeDi(mode, di).(*consatenv.ConSatEnv)
-                                                out.UnitValuesSampleTensor(ltsr, "ActM", di)
-                                                stat = ev.OutErr(ltsr)</span>
+                                                out.UnitValuesSampleTensor(otsr, "ActM", di)
+                                                stat = ev.PlanErr(otsr)</span>
+                                        case "ReconOnErr":<span class="cov0" title="0">
+                                                ev := ss.Envs.ByModeDi(mode, di).(*consatenv.ConSatEnv)
+                                                rec.UnitValuesSampleTensor(rtsr, "ActM", di)
+                                                stat = ev.ReconOnErr(rtsr)</span>
+                                        case "ReconOffErr":<span class="cov0" title="0">
+                                                ev := ss.Envs.ByModeDi(mode, di).(*consatenv.ConSatEnv)
+                                                rec.UnitValuesSampleTensor(rtsr, "ActM", di)
+                                                stat = ev.ReconOffErr(rtsr)</span>
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(stat, di)
                                         tsr.AppendRowFloat(stat)</span>
@@ -38473,15 +38478,417 @@ func main() <span class="cov0" title="0">{ egui.Run[consat.Sim, consat.Config]()
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+package consatenv
+
+import (
+        "fmt"
+        "math"
+        "slices"
+
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/iox/jsonx"
+        "cogentcore.org/core/math32/minmax"
+        "cogentcore.org/lab/base/randx"
+        "cogentcore.org/lab/tensor"
+        "github.com/emer/emergent/v2/popcode"
+)
+
+// Config has configuration parameters for the environment.
+type Config struct {
+
+        // NChannels is the number of sensory input channels, where each
+        // channel has NFeatures features with NValues values,
+        // organized into NCats categories.
+        NChannels int
+
+        // Number of different sensory input features.
+        // Each feature has 0-1 population-coded value. -1 means absent.
+        // The 0-1 range is divided into NValues disjoint ranges for
+        // each distinct Value of each Feature.
+        // The combinatorial space is NValues^NFeatures.
+        // Any given input will have an actual numerical input value
+        // that is within the value range, with a proportional buffer
+        // on either side for greater distinctiveness.
+        NFeatures int
+
+        // NValues is the number of discrete intervals of each feature
+        // dedicated to each value of an input feature.
+        NValues int
+
+        // Proportion of total value range (range = 1/NValues) that is
+        // not used for rendering input values on each side of range
+        // (e.g., 0.1 = 10% on either side).
+        ValueBuffer float32
+
+        // Proportion of total value range (range = 1/NValues) to use
+        // for the popcode sigma. 1 = full range, etc.
+        ValueSigma float32
+
+        // Number of low-level categories, where each category
+        // is associated with a pattern of values across features.
+        NCats int
+
+        // NAmbigFeatures is the number of Features that are ambiguous
+        // (i.e., have more than 1 value). Ambiguity is 2 to NValues..
+        NAmbigFeatures int
+
+        // Number of high-level plans. Each plan has a target feature and value
+        // in each Channel.
+        NPlans int
+
+        // Range of number of features to input per channel, on any given input.
+        InputFeatureRange minmax.Int
+
+        // PopCodeUnits is the number of units to use for population code for features.
+        PopCodeUnits int
+
+        // population code for variables.
+        PopCode popcode.OneD
+
+        // UnitsPer is the number of units to use for discrete features (plans)
+        UnitsPer int
+
+        // Cats holds the list of values values for each feature,
+        // to count as positive evidence for a given category.
+        // only one value is ever generated at a given time.
+        // [NCats][NFeatures][Value(s)]
+        Cats [][][]int
+
+        // Plans holds the list of values for each plan, one per channel.
+        // The per-channel data is [Feature,Value]
+        // [NPlans][NChannels][2]
+        Plans [][][]int
+}
+
+func (cfg *Config) Defaults() <span class="cov8" title="1">{
+        cfg.NChannels = 4
+        cfg.NFeatures = 8 // 6 min
+        cfg.NValues = 4   // lower = more avg overlap
+        cfg.ValueBuffer = 0.0
+        cfg.ValueSigma = 0.5
+        cfg.NCats = 6 // 6 &gt;&gt; 4
+        cfg.NAmbigFeatures = 2
+        cfg.InputFeatureRange.Set(3, 3)
+        cfg.NPlans = 24
+        cfg.PopCodeUnits = 12
+        cfg.PopCode.Defaults()
+        cfg.UnitsPer = 4
+}</span>
+
+func (cfg *Config) ValRange() float32 <span class="cov0" title="0">{
+        return 1.0 / float32(cfg.NValues)
+}</span>
+
+func (cfg *Config) PopCodeSigma() float32 <span class="cov0" title="0">{
+        return cfg.ValueSigma * cfg.ValRange()
+}</span>
+
+// ValMinMax returns the min / max value for encoding given int value.
+func (ev *ConSatEnv) ValMinMax(v int) (vmin, vmax float32) <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+        vr := cfg.ValRange()
+        vmin = (float32(v) + cfg.ValueBuffer) * vr
+        vmax = vmin + vr*(1-cfg.ValueBuffer)
+        return
+}</span>
+
+// RandVal returns a random rendering value for given discrete input value.
+func (ev *ConSatEnv) RandVal(v int) float32 <span class="cov0" title="0">{
+        vmin, vmax := ev.ValMinMax(v)
+        fv := vmin + ev.Rand.Float32()*(vmax-vmin)
+        return fv
+}</span>
+
+// MakeCats randomly generates values for the sensory input
+// categories. See [ConSatEnv.MakeBestCats] to find best.
+func (ev *ConSatEnv) MakeCats() <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        if len(cfg.Cats) != cfg.NCats </span><span class="cov8" title="1">{
+                cfg.Cats = make([][][]int, cfg.NCats)
+                for i := range cfg.NCats </span><span class="cov8" title="1">{
+                        cfg.Cats[i] = make([][]int, cfg.NFeatures)
+                }</span>
+        }
+
+        <span class="cov8" title="1">rndFs := ev.Rand.Perm(cfg.NFeatures)
+        rndVs := ev.Rand.Perm(cfg.NValues)
+
+        for c := range cfg.NCats </span><span class="cov8" title="1">{
+                randx.PermuteInts(rndFs, ev.Rand)
+                for f := range cfg.NAmbigFeatures </span><span class="cov8" title="1">{
+                        nv := 2 + ev.Rand.Intn(cfg.NValues-1)
+                        randx.PermuteInts(rndVs, ev.Rand)
+                        for k := range nv </span><span class="cov8" title="1">{
+                                if k == 0 </span><span class="cov8" title="1">{
+                                        cfg.Cats[c][rndFs[f]] = []int{rndVs[k]}
+                                }</span> else<span class="cov8" title="1"> {
+                                        cfg.Cats[c][rndFs[f]] = append(cfg.Cats[c][rndFs[f]], rndVs[k])
+                                }</span>
+                        }
+                }
+                <span class="cov8" title="1">for f := cfg.NAmbigFeatures; f &lt; cfg.NFeatures; f++ </span><span class="cov8" title="1">{
+                        v := ev.Rand.Intn(cfg.NValues)
+                        cfg.Cats[c][rndFs[f]] = []int{v}
+                }</span>
+        }
+}
+
+// CatsDist returns the distance matrix for categories.
+// and the average and max distances.
+func (ev *ConSatEnv) CatsDist(idm *tensor.Float32) (dm *tensor.Float32, avg, mx float32) <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        nc := cfg.NCats
+        nf := cfg.NFeatures
+        cf := cfg.Cats
+        dm = idm
+        if dm == nil </span><span class="cov8" title="1">{
+                dm = tensor.NewFloat32(nc, nc)
+        }</span>
+        <span class="cov8" title="1">for c := range nc </span><span class="cov8" title="1">{
+                iavg := float32(0)
+                for j := range nc </span><span class="cov8" title="1">{
+                        if j &lt; c </span><span class="cov8" title="1">{
+                                ov := dm.Value(j, c)
+                                iavg += ov
+                                dm.Set(ov, c, j)
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">ov := float32(0)
+                        for f := range nf </span><span class="cov8" title="1">{
+                                inv := len(cf[c][f])
+                                for _, iv := range cf[c][f] </span><span class="cov8" title="1">{
+                                        jnv := len(cf[j][f])
+                                        for _, jv := range cf[j][f] </span><span class="cov8" title="1">{
+                                                if iv == jv </span><span class="cov8" title="1">{
+                                                        ov += 1.0 / float32(inv*jnv)
+                                                }</span>
+                                        }
+                                }
+                        }
+                        <span class="cov8" title="1">dm.Set(ov, c, j)
+                        if c == j </span><span class="cov8" title="1">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">iavg += ov
+                        mx = max(mx, ov)</span>
+                }
+                <span class="cov8" title="1">iavg /= float32(nc - 1)
+                avg = max(avg, iavg)</span>
+        }
+        <span class="cov8" title="1">return</span>
+}
+
+func (cfg *Config) cloneCats() [][][]int <span class="cov8" title="1">{
+        cf := slices.Clone(cfg.Cats)
+        for c := range cf </span><span class="cov8" title="1">{
+                cf[c] = slices.Clone(cfg.Cats[c])
+                for j := range cf[c] </span><span class="cov8" title="1">{
+                        cf[c][j] = slices.Clone(cfg.Cats[c][j])
+                }</span>
+        }
+        <span class="cov8" title="1">return cf</span>
+}
+
+func (ev *ConSatEnv) Filename(prefix string) string <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        return fmt.Sprintf("%s_np%d_nc%d_nf%d_nv%d.json", prefix, cfg.NPlans, cfg.NChannels, cfg.NFeatures, cfg.NValues)
+}</span>
+
+// load shared global config
+func (ev *ConSatEnv) InitOpen() <span class="cov0" title="0">{
+        globalLock.Lock()
+        defer globalLock.Unlock()
+
+        if cats == nil </span><span class="cov0" title="0">{
+                errors.Log(jsonx.OpenFS(&amp;cats, embedfs, ev.Filename("cats")))
+                errors.Log(jsonx.OpenFS(&amp;plans, embedfs, ev.Filename("plans")))
+                errors.Log(jsonx.OpenFS(&amp;items, embedfs, ev.Filename("items")))
+                errors.Log(jsonx.OpenFS(&amp;order, embedfs, ev.Filename("order")))
+        }</span>
+
+        <span class="cov0" title="0">cfg := &amp;ev.Configs
+        cfg.Cats = cats
+        cfg.Plans = plans</span>
+}
+
+// PrintCats prints the categories
+func (cfg *Config) PrintCats(cf [][][]int) string <span class="cov8" title="1">{
+        s := "Cat\tFeat\tValues\n"
+        for c := range cfg.NCats </span><span class="cov8" title="1">{
+                s += "---------------------------\n"
+                for j := range cfg.NFeatures </span><span class="cov8" title="1">{
+                        s += fmt.Sprintf("%d\t%d\t%v\n", c, j, cf[c][j])
+                }</span>
+        }
+        <span class="cov8" title="1">return s</span>
+}
+
+// MakeBestCats iterates for given number of tries to find the
+// best category features in terms of max then average overlap.
+func (ev *ConSatEnv) MakeBestCats(niter int) <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        var dm, bdm *tensor.Float32
+        var bcats [][][]int
+        bmax := float32(math.MaxFloat32)
+        bavg := float32(math.MaxFloat32)
+        for itr := range niter </span><span class="cov8" title="1">{
+                ev.MakeCats()
+                dm, avg, mx := ev.CatsDist(dm)
+                if mx &lt;= bmax </span><span class="cov8" title="1">{
+                        if mx &lt; bmax </span><span class="cov8" title="1">{
+                                bavg = float32(math.MaxFloat32) // start over
+                        }</span>
+                        <span class="cov8" title="1">bmax = mx
+                        if avg &lt; bavg </span><span class="cov8" title="1">{
+                                bavg = avg
+                                bcats = cfg.cloneCats()
+                                // bdm = tensor.CloneValues(dm)
+                                bdm = tensor.Clone(dm).(*tensor.Float32)
+                                fmt.Println("\t", itr, "\tmax:", bmax, "\tavg:", bavg)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">cfg.Cats = bcats
+        bdms := tensor.Sprintf("%.3g", bdm, 0)
+        fmt.Println("Best: max:", bmax, "\tavg:", bavg, "\tdm\n", bdms, cfg.PrintCats(bcats))
+        errors.Log(jsonx.Save(bcats, ev.Filename("cats")))</span>
+}
+
+//////// Plans
+
+// MakePlans randomly generates plan features.
+func (ev *ConSatEnv) MakePlans() <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        if len(cfg.Plans) != cfg.NPlans </span><span class="cov8" title="1">{
+                cfg.Plans = make([][][]int, cfg.NPlans)
+                for p := range cfg.NPlans </span><span class="cov8" title="1">{
+                        cfg.Plans[p] = make([][]int, cfg.NChannels)
+                        for j := range cfg.NChannels </span><span class="cov8" title="1">{
+                                cfg.Plans[p][j] = make([]int, 2)
+                        }</span>
+                }
+        }
+
+        <span class="cov8" title="1">for p := range cfg.NPlans </span><span class="cov8" title="1">{
+                for j := range cfg.NChannels </span><span class="cov8" title="1">{
+                        f := ev.Rand.Intn(cfg.NFeatures)
+                        v := ev.Rand.Intn(cfg.NValues)
+                        cfg.Plans[p][j][0] = f
+                        cfg.Plans[p][j][1] = v
+                }</span>
+        }
+}
+
+// PlansDist returns the distance matrix for categories.
+// and the average and max distances.
+func (ev *ConSatEnv) PlansDist(idm *tensor.Float32) (dm *tensor.Float32, avg, mx float32) <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        np := cfg.NPlans
+        nc := cfg.NChannels
+        pf := cfg.Plans
+        dm = idm
+        if dm == nil </span><span class="cov8" title="1">{
+                dm = tensor.NewFloat32(np, np)
+        }</span>
+        <span class="cov8" title="1">for p := range np </span><span class="cov8" title="1">{
+                iavg := float32(0)
+                for j := range np </span><span class="cov8" title="1">{
+                        if j &lt; p </span><span class="cov8" title="1">{
+                                ov := dm.Value(j, p)
+                                iavg += ov
+                                dm.Set(ov, p, j)
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">ov := float32(0)
+                        for c := range nc </span><span class="cov8" title="1">{
+                                fi := pf[p][c][0]
+                                vi := pf[p][c][1]
+                                fj := pf[j][c][0]
+                                vj := pf[j][c][1]
+                                if fi == fj &amp;&amp; vi == vj </span><span class="cov8" title="1">{
+                                        ov += 1.0
+                                }</span>
+                        }
+                        <span class="cov8" title="1">dm.Set(ov, p, j)
+                        if p == j </span><span class="cov8" title="1">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">iavg += ov
+                        mx = max(mx, ov)</span>
+                }
+                <span class="cov8" title="1">iavg /= float32(np - 1)
+                avg = max(avg, iavg)</span>
+        }
+        <span class="cov8" title="1">return</span>
+}
+
+// PrintPlans prints the plans
+func (cfg *Config) PrintPlans(cf [][][]int) string <span class="cov8" title="1">{
+        s := "Plan\tChan\tFeat:Value\n"
+        for p := range cfg.NPlans </span><span class="cov8" title="1">{
+                s += "---------------------------\n"
+                for j := range cfg.NChannels </span><span class="cov8" title="1">{
+                        s += fmt.Sprintf("%d\t%d\t%d:%d\n", p, j, cf[p][j][0], cf[p][j][1])
+                }</span>
+        }
+        <span class="cov8" title="1">return s</span>
+}
+
+func (cfg *Config) clonePlans() [][][]int <span class="cov8" title="1">{
+        cf := slices.Clone(cfg.Plans)
+        for p := range cf </span><span class="cov8" title="1">{
+                cf[p] = slices.Clone(cfg.Plans[p])
+                for j := range cf[p] </span><span class="cov8" title="1">{
+                        cf[p][j] = slices.Clone(cfg.Plans[p][j])
+                }</span>
+        }
+        <span class="cov8" title="1">return cf</span>
+}
+
+// MakeBestPlans iterates for given number of tries to find the
+// best Plan features in terms of max then average overlap.
+func (ev *ConSatEnv) MakeBestPlans(niter int) <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        var dm, bdm *tensor.Float32
+        var bplans [][][]int
+        bmax := float32(math.MaxFloat32)
+        bavg := float32(math.MaxFloat32)
+        for itr := range niter </span><span class="cov8" title="1">{
+                ev.MakePlans()
+                dm, avg, mx := ev.PlansDist(dm)
+                if mx &lt;= bmax </span><span class="cov8" title="1">{
+                        bmax = mx
+                        if mx &lt; bmax </span><span class="cov0" title="0">{
+                                bavg = float32(math.MaxFloat32) // start over
+                        }</span>
+                        <span class="cov8" title="1">if avg &lt; bavg </span><span class="cov8" title="1">{
+                                bavg = avg
+                                bplans = cfg.clonePlans()
+                                // bdm = tensor.CloneValues(dm)
+                                bdm = tensor.Clone(dm).(*tensor.Float32)
+                                fmt.Println("\t", itr, "\tmax:", bmax, "\tavg:", bavg)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">cfg.Plans = bplans
+        bdms := tensor.Sprintf("%.3g", bdm, 0)
+        fmt.Println("Best: max:", bmax, "\tavg:", bavg, "\tdm\n", bdms, cfg.PrintPlans(bplans))
+        errors.Log(jsonx.Save(bplans, ev.Filename("plans")))</span>
+}
+</pre>
+		
+		<pre class="file" id="file113" style="display: none">// Copyright (c) 2026, The Emergent Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
 // consatenv implements constraint satisfaction environments.
 package consatenv
 
 //go:generate core generate -add-types -add-funcs -gosl
 
 import (
+        "embed"
         "fmt"
-        "slices"
-        "strconv"
         "sync"
 
         "cogentcore.org/lab/base/randx"
@@ -38490,66 +38897,65 @@ import (
         "github.com/emer/emergent/v2/popcode"
 )
 
-// todo: not working due to simmer issue: go:embed *.json
-// var embedfs embed.FS
-
-var defaultConstr = `[[{"R":"Greater","A":4,"B":1},{"R":"Greater","A":4,"B":2},{"R":"Equal","A":3,"B":3}],[{"R":"Less","A":4,"B":1},{"R":"Greater","A":1,"B":4},{"R":"Greater","A":1,"B":4}],[{"R":"Less","A":1,"B":2},{"R":"Less","A":4,"B":2},{"R":"Less","A":1,"B":4}],[{"R":"Greater","A":0,"B":1},{"R":"Equal","A":4,"B":1},{"R":"Greater","A":0,"B":1}]]`
+//go:embed *.json
+var embedfs embed.FS
 
 var (
-        // constraints is a shared list of constraints
-        constraints Constraints
+        Debug = false
 
-        // states is a list of all possible input states
-        states *tensor.Int
+        // cats is the current sensory input category feature values to use.
+        cats [][][]int
 
-        // total number of states (NAry^NVariables)
-        statesN int
+        // plans is the current plan feature values to use.
+        plans [][][]int
 
-        // items is a permuted list of all states, to use
+        // items is an ordered list of all input items as generated.
+        items []Item
+
+        // order is a permuted list of item indexes, to use
         // as a master list for selecting items for each Di.
-        items []int
+        order []int
 
         globalLock sync.Mutex
 )
 
-// ConSatEnv implements constraint satisfaction environment,
-// with multiple sets of constraints, each of which specifies
-// a set of required relationships among the variables.
-// Each constraint is internally consistent, and incompatible
-// with the other constraints, so they form a mutually exclusive set.
-// The task is to activate the best-fitting constraint for each input.
+// ConSatEnv implements a constraint satisfaction environment.
+// The low-level _sensory_ input is organized into channels,
+// each of which has a set of features, with specific values.
+// The per-channel features are organized into categories, that define
+// a set of values across features, some of which can be ambiguous
+// and the rest are specific. By changing the number of categories, the
+// ambiguity of any given feature value for determining a category can be
+// adjusted, requiring more constraint satisfaction among the subset of
+// values presented on any given input to determine what the category is.
+//
+// The high-level _plan_ features are designed to be orthogonal to
+// the sensory features, and to match _across_ channels.
+// Each plan looks for _one_ feature value in each channel,
+// which would be consistent with a subset of categories in that channel
+// (else if multiple, it would need to be an OR relationship).
+// As in the sensory case, values are ambiguous for plans, so
+// constraint satisfaction at the plan level is needed to resolve the category,
+// and thus all of the associated sensory-level feature values to look for.
+//
+// The key phenomenon is when a high-level feature value is activated
+// for low-level input that is not present, but is inferred from low-level
+// constraint satisfaction, where the high-level category is also ambiguous
+// and must be inferred.
+//
+// For example, plan needs: water + conspecifics; water is inferred from bank + green
+// plants, conspecifics inferred from dung smell + fresh tracks.
+// Don't actually have either water or conspecifics, but inference supports it.
+// bank or green plants alone doesn't uniquely imply water, etc.
 type ConSatEnv struct {
         // name of environment -- Train or Test.
         Name string
 
-        // number of mutually-exclusive states per element
-        NAry int `default:"5"`
+        // Configuration options.
+        Configs Config
 
-        // number of variables
-        NVars int `default:"5"`
-
-        // number of constraints,
-        NConstraints int `default:"5"`
-
-        // number of relationships per constraint
-        RelationsPer int
-
-        // NItems is number of items to select from full items list.
-        // Is enforced to be &lt; selUnsatN / NData.
+        // NItems is the number of items to use
         NItems int
-
-        // number of units per localist representation, as one axis in pool in 4D space,
-        // such that total is NUnitsPer^2
-        NUnitsPer int
-
-        // PopCodeUnits is the number of units to use for population code.
-        PopCodeUnits int
-
-        // PopCodeSigma is the variance of the popcode rep -- broader for low nary
-        PopCodeSigma float32
-
-        // population code for variables.
-        PopCode popcode.OneD
 
         // data-parallel n
         NData int
@@ -38563,18 +38969,18 @@ type ConSatEnv struct {
         // named states
         States map[string]*tensor.Float32
 
-        // Items is the index list into allcnfs, for items specific to this env.
-        // uses global selPermList to coordinate non-overlapping items across envs.
+        // Items is the index list into global items, for items specific to this env.
+        // uses global order to coordinate non-overlapping items across envs.
         Items []int
 
         // Copy of Items that is permuted after every pass through list.
         Order []int
 
-        // Current input variables
-        Vars []int
+        // Item is the current input item index.
+        Item int
 
-        // Current output value: 0 = no match, 1..nvars
-        Value int
+        // Current output plan number.
+        Plan int
 
         // Rand is the random number generator for the env.
         // Created in Init if not already there.
@@ -38588,562 +38994,379 @@ type ConSatEnv struct {
 func (ev *ConSatEnv) Label() string <span class="cov0" title="0">{ return ev.Name }</span>
 
 func (ev *ConSatEnv) Defaults() <span class="cov8" title="1">{
-        ev.NAry = 5
-        ev.NVars = 5
-        ev.NConstraints = 4
-        ev.RelationsPer = 3
-        ev.NUnitsPer = 2
-        ev.NItems = 1500
-        ev.PopCodeUnits = 12
-        ev.PopCodeSigma = 0.3
-        ev.PopCode.Defaults()
+        ev.Configs.Defaults()
 }</span>
 
 // Config configures the world
-func (ev *ConSatEnv) Config(ndata, di int, rndseed int64) <span class="cov8" title="1">{
-        n := ev.NVars
-        nu := ev.NUnitsPer
-        np := ev.PopCodeUnits
-        nc := ev.NConstraints + 1
+func (ev *ConSatEnv) Config(ndata, di int, rndseed int64) <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+        nc := cfg.NChannels
+        nf := cfg.NFeatures
+        npop := cfg.PopCodeUnits
         ev.NData = ndata
         ev.Di = di
         ev.RunRandSeed = rndseed
         ev.States = make(map[string]*tensor.Float32)
-        ev.States["Input"] = tensor.NewFloat32(n, 1, 1, np)
-        ev.States["Output"] = tensor.NewFloat32(1, 1, nu, nu*nc)
-        ev.Vars = make([]int, n)
-        ev.PopCode.SetRange(-0.2, 1.2, ev.PopCodeSigma)
+        ev.States["Input"] = tensor.NewFloat32(nf, nc, 1, npop)
+        ev.States["Plan"] = tensor.NewFloat32(1, cfg.NPlans, cfg.UnitsPer, 1)
+        cfg.PopCode.SetRange(-0.1, 1.1, cfg.PopCodeSigma())
 }</span>
 
-func (ev *ConSatEnv) Init(run int) <span class="cov8" title="1">{
+func (ev *ConSatEnv) Init(run int) <span class="cov0" title="0">{
         if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
                 ev.RunRandSeed = 173
         }</span>
-        <span class="cov8" title="1">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
+        <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
         ev.InitOpen()
-        np := len(items)
+        np := len(order)
         neven := np / (2 * ev.NData) // testing and training
-        ev.NItems = min(ev.NItems, neven)
-        ni := ev.NItems
+        if ev.NItems &gt; 0 </span><span class="cov0" title="0">{
+                ev.NItems = min(ev.NItems, neven)
+        }</span> else<span class="cov0" title="0"> {
+                ev.NItems = neven
+        }</span>
+        <span class="cov0" title="0">ni := ev.NItems
         ev.Trial.Max = ni
         ev.Trial.Init()
         st := ni * ev.Di
-        ev.Items = make([]int, ni)
-        copy(ev.Items, items[st:st+ni])
-        ev.Order = slices.Clone(ev.Items)
-        randx.PermuteInts(ev.Order, ev.Rand)</span>
+        ev.Items = order[st : st+ni]
+        ev.Order = ev.Rand.Perm(len(ev.Items))</span>
 }
 
 func (ev *ConSatEnv) State(el string) tensor.Values <span class="cov0" title="0">{
-        return ev.States[el]
-}</span>
+        if el == "Recon" </span><span class="cov0" title="0">{
+                el = "Input"
+        }</span>
+        <span class="cov0" title="0">return ev.States[el]</span>
+}
 
 func (ev *ConSatEnv) String() string <span class="cov0" title="0">{
-        vals := ""
-        for _, v := range ev.Vars </span><span class="cov0" title="0">{
-                vals += strconv.Itoa(v) + " "
-        }</span>
-        <span class="cov0" title="0">return fmt.Sprintf("%d %d: %s", ev.Trial.Cur, ev.Value, vals)</span>
-}
-
-func (ev *ConSatEnv) Render(item int) <span class="cov0" title="0">{
-        in := ev.States["Input"]
-        out := ev.States["Output"]
-        nvars := ev.NVars
-        nu := ev.NUnitsPer
-        in.SetZeros()
-        out.SetZeros()
-
-        ev.StateVars(item, ev.Vars)
-        ev.Value, _ = constraints.Eval(ev.Vars)
-        ev.Value++ // 0 = no value
-
-        for k := range nvars </span><span class="cov0" title="0">{
-                val := float32(ev.Vars[k]) / float32(nvars-1)
-                sv := in.SubSpace(k, 0, 0).(*tensor.Float32)
-                ev.PopCode.Encode(&amp;sv.Values, val, ev.PopCodeUnits, popcode.Set)
-        }</span>
-        <span class="cov0" title="0">for uy := range nu </span><span class="cov0" title="0">{
-                for ux := range nu </span><span class="cov0" title="0">{
-                        out.Set(1, 0, 0, uy, ev.Value*nu+ux)
-                }</span>
-        }
-}
-
-func (ev *ConSatEnv) OutErr(tsr *tensor.Float64) float64 <span class="cov0" title="0">{
-        nary := ev.NAry
-        nu := ev.NUnitsPer
-        maxi := 0
-        maxv := 0.0
-        for o := range nary </span><span class="cov0" title="0">{
-                sum := float64(0)
-                for uy := range nu </span><span class="cov0" title="0">{
-                        for ux := range nu </span><span class="cov0" title="0">{
-                                sum += tsr.Value(0, 0, uy, o*nu+ux)
-                        }</span>
-                }
-                <span class="cov0" title="0">if sum &gt; maxv </span><span class="cov0" title="0">{
-                        maxv = sum
-                        maxi = o
-                }</span>
-        }
-        <span class="cov0" title="0">if maxi == ev.Value </span><span class="cov0" title="0">{
-                return 0.0
-        }</span>
-        <span class="cov0" title="0">return 1.0</span>
-}
+        return fmt.Sprintf("%d %d", ev.Trial.Cur, ev.Plan)
+}</span>
 
 // Step does one step.
 func (ev *ConSatEnv) Step() bool <span class="cov0" title="0">{
         if ev.Trial.Incr() </span><span class="cov0" title="0">{
                 randx.PermuteInts(ev.Order, ev.Rand)
         }</span>
-        <span class="cov0" title="0">ev.Render(ev.Order[ev.Trial.Cur])
+        <span class="cov0" title="0">ev.Item = ev.Items[ev.Order[ev.Trial.Cur]]
+        ev.Render(ev.Item)
         return true</span>
+}
+
+func (ev *ConSatEnv) Render(item int) <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+        in := ev.States["Input"]
+        in.SetZeros()
+        pln := ev.States["Plan"]
+        pln.SetZeros()
+        npu := cfg.UnitsPer
+
+        it := &amp;items[item]
+        for ch := range it.Values </span><span class="cov0" title="0">{
+                for ft, v := range it.Values[ch] </span><span class="cov0" title="0">{
+                        if v &lt; 0 </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov0" title="0">sv := in.SubSpace(ft, ch).(*tensor.Float32)
+                        fv := ev.RandVal(v)
+                        cfg.PopCode.Encode(&amp;sv.Values, fv, cfg.PopCodeUnits, popcode.Set)</span>
+                }
+        }
+        <span class="cov0" title="0">ev.Plan = it.Plan
+        for ui := range npu </span><span class="cov0" title="0">{
+                pln.Set(1.0, 0, ev.Plan, ui, 0)
+        }</span>
+}
+
+// PlanErr computes the error for Plan, across UnitsPer per plan.
+func (ev *ConSatEnv) PlanErr(tsr *tensor.Float64) float64 <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+        nu := cfg.UnitsPer
+        maxi := 0
+        maxv := 0.0
+        for p := range cfg.NPlans </span><span class="cov0" title="0">{
+                sum := float64(0)
+                for ui := range nu </span><span class="cov0" title="0">{
+                        sum += tsr.Value(0, p, ui, 0)
+                }</span>
+                <span class="cov0" title="0">if sum &gt; maxv </span><span class="cov0" title="0">{
+                        maxv = sum
+                        maxi = p
+                }</span>
+        }
+        <span class="cov0" title="0">if maxi == ev.Plan </span><span class="cov0" title="0">{
+                return 0.0
+        }</span>
+        <span class="cov0" title="0">return 1.0</span>
+}
+
+// ReconOnErr computes the error for the Recon reconstruction of input,
+// for all values that are actually presented in the input.
+// return is a proportion of all active inputs that are in error.
+func (ev *ConSatEnv) ReconOnErr(tsr *tensor.Float32) float64 <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+
+        er := 0
+        nin := 0
+
+        it := &amp;items[ev.Item]
+        for ch := range it.Values </span><span class="cov0" title="0">{
+                for ft, v := range it.Values[ch] </span><span class="cov0" title="0">{
+                        if v &lt; 0 </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov0" title="0">nin++
+                        vmin, vmax := ev.ValMinMax(v)
+                        sv := tsr.SubSpace(ft, ch).(*tensor.Float32)
+                        dv := cfg.PopCode.Decode(sv.Values)
+                        if dv &lt; vmin || dv &gt; vmax </span><span class="cov0" title="0">{
+                                er++
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return float64(er) / float64(nin)</span>
+}
+
+// ReconOffErr computes the error for the Recon reconstruction of input,
+// for all values that are NOT actually presented in the input.
+// return is a proportion of all NON active inputs that are in error.
+func (ev *ConSatEnv) ReconOffErr(tsr *tensor.Float32) float64 <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+        er := 0
+        nin := 0
+        it := &amp;items[ev.Item]
+        for ch := range it.Values </span><span class="cov0" title="0">{
+                for ft, v := range it.Values[ch] </span><span class="cov0" title="0">{
+                        if v &gt;= 0 </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov0" title="0">nin++
+                        sv := tsr.SubSpace(ft, ch).(*tensor.Float32)
+                        dv := cfg.PopCode.Decode(sv.Values)
+                        c := it.Cats[ch]
+                        tvs := cats[c][ft]
+                        ok := false
+                        for _, v := range tvs </span><span class="cov0" title="0">{
+                                vmin, vmax := ev.ValMinMax(v)
+                                if dv &gt;= vmin &amp;&amp; dv &lt;= vmax </span><span class="cov0" title="0">{
+                                        ok = true
+                                        break</span>
+                                }
+                        }
+                        <span class="cov0" title="0">if !ok </span><span class="cov0" title="0">{
+                                er++
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return float64(er) / float64(nin)</span>
 }
 </pre>
 		
-		<pre class="file" id="file113" style="display: none">// Copyright (c) 2026, The Emergent Authors. All rights reserved.
+		<pre class="file" id="file114" style="display: none">// Copyright (c) 2026, The Emergent Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
 package consatenv
 
 import (
-        "bytes"
         "fmt"
+        "math"
 
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/lab/base/randx"
-        "cogentcore.org/lab/tensor"
 )
 
-func pow(v, n int) int <span class="cov8" title="1">{
-        r := 1
-        for range n </span><span class="cov8" title="1">{
-                r *= v
-        }</span>
-        <span class="cov8" title="1">return r</span>
+// Item represents one input item.
+type Item struct {
+        // Cats is the stimulus category for each channel.
+        // [NChannels]
+        Cats []int
+
+        // Values is the input value for each feature in each channel (-1 = none).
+        // [NChannels][NFeatures]
+        Values [][]int
+
+        // Plan is the plan number, which best matches the current input values.
+        Plan int
+
+        // PlanMatch are the Plan values that match the current input.
+        // [NChannels][2], per-channel: [Feature,Value] or -1,-1 for none.
+        PlanMatch [][]int
+
+        // PlanNoMatch are the Plan values that don't match the current input.
+        // [NChannels][2], per-channel: [Feature,Value] or -1,-1 for none.
+        PlanNoMatch [][]int
 }
 
-// MakeStates makes the global shared states list -- call under global lock.
-func (ev *ConSatEnv) MakeStates() <span class="cov8" title="1">{
-        if states != nil </span><span class="cov8" title="1">{
-                return
-        }</span>
-        <span class="cov8" title="1">nv := ev.NVars
-        nary := ev.NAry
-        ns := pow(nary, nv)
-        statesN = ns
-
-        // note: if this gets very big, could just generate like this on the fly!
-        states = tensor.NewInt(ns, nv)
-        for i := range ns </span><span class="cov8" title="1">{
-                pp := i
-                for k := range nv </span><span class="cov8" title="1">{
-                        j := pp % nary
-                        pp /= nary
-                        states.Set(j, i, nary-1-k)
-                }</span>
-        }
-        // fmt.Println(states)
-}
-
-// Relations are the possible relationships among variables
-type Relations int32 //enums:enum
-const (
-        Equal Relations = iota
-        Greater
-        Less
-)
-
-func (r Relations) ShortString() string <span class="cov8" title="1">{
-        switch r </span>{
-        case Equal:<span class="cov8" title="1">
-                return "="</span>
-        case Greater:<span class="cov8" title="1">
-                return "&gt;"</span>
-        case Less:<span class="cov8" title="1">
-                return "&lt;"</span>
-        }
-        <span class="cov0" title="0">return "?"</span>
-}
-
-func RandRelation(rnd randx.Rand) Relations <span class="cov8" title="1">{
-        return Relations(rnd.Intn(int(RelationsN)))
-}</span>
-
-// Relation specifies one relationship between two variables
-type Relation struct {
-        R Relations
-        A int
-        B int
-}
-
-func (r *Relation) String() string <span class="cov8" title="1">{
-        return fmt.Sprintf("%d %s %d", r.A, r.R.ShortString(), r.B)
-}</span>
-
-// Eval evaluates the relationship on list of variable values
-func (r *Relation) Eval(vars []int) bool <span class="cov8" title="1">{
-        switch r.R </span>{
-        case Equal:<span class="cov8" title="1">
-                return vars[r.A] == vars[r.B]</span>
-        case Greater:<span class="cov8" title="1">
-                return vars[r.A] &gt; vars[r.B]</span>
-        case Less:<span class="cov8" title="1">
-                return vars[r.A] &lt; vars[r.B]</span>
-        }
-        <span class="cov0" title="0">return false</span>
-}
-
-func (r *Relation) Clone() *Relation <span class="cov8" title="1">{
-        nr := &amp;Relation{}
-        *nr = *r
-        return nr
-}</span>
-
-func (r *Relation) RandomTweak(nvar int, rnd randx.Rand) <span class="cov8" title="1">{
-        pi := rnd.Intn(3)
-        switch pi </span>{
-        case 0:<span class="cov8" title="1">
-                for </span><span class="cov8" title="1">{
-                        nr := RandRelation(rnd)
-                        if nr != r.R </span><span class="cov8" title="1">{
-                                r.R = nr
-                                break</span>
-                        }
-                }
-        case 1:<span class="cov8" title="1">
-                for </span><span class="cov8" title="1">{
-                        na := rnd.Intn(nvar)
-                        if na != r.A </span><span class="cov8" title="1">{
-                                r.A = na
-                                break</span>
-                        }
-                }
-        case 2:<span class="cov8" title="1">
-                for </span><span class="cov8" title="1">{
-                        nb := rnd.Intn(nvar)
-                        if nb != r.B </span><span class="cov8" title="1">{
-                                r.B = nb
-                                break</span>
-                        }
-                }
-        }
-}
-
-// Constraint is one set of relations
-type Constraint []*Relation
-
-func (c Constraint) String() string <span class="cov8" title="1">{
-        s := ""
-        for _, r := range c </span><span class="cov8" title="1">{
-                s += r.String() + "\n"
-        }</span>
-        <span class="cov8" title="1">return s</span>
-}
-
-// Evaluate given constraint relations on given variable values.
-func (c Constraint) Eval(vars []int) bool <span class="cov8" title="1">{
-        all := true
-        for _, r := range c </span><span class="cov8" title="1">{
-                if !r.Eval(vars) </span><span class="cov8" title="1">{
-                        all = false
-                        break</span>
-                }
-        }
-        <span class="cov8" title="1">return all</span>
-}
-
-func (c Constraint) Clone() Constraint <span class="cov8" title="1">{
-        cc := make(Constraint, len(c))
-        for i := range c </span><span class="cov8" title="1">{
-                cc[i] = c[i].Clone()
-        }</span>
-        <span class="cov8" title="1">return cc</span>
-}
-
-func (c Constraint) RandomTweak(nvar int, rnd randx.Rand) <span class="cov8" title="1">{
-        ri := rnd.Intn(len(c))
-        r := c[ri]
-        r.RandomTweak(nvar, rnd)
-}</span>
-
-// Constraints is a set Constraints
-type Constraints []Constraint
-
-func (cs Constraints) Clone() Constraints <span class="cov8" title="1">{
-        cc := make(Constraints, len(cs))
-        for i := range cc </span><span class="cov8" title="1">{
-                cc[i] = cs[i].Clone()
-        }</span>
-        <span class="cov8" title="1">return cc</span>
-}
-
-func (cs Constraints) RandomTweak(nvar int, rnd randx.Rand) <span class="cov8" title="1">{
-        ri := rnd.Intn(len(cs))
-        c := cs[ri]
-        c.RandomTweak(nvar, rnd)
-}</span>
-
-// Evaluate given constraints on given variable values.
-// val is the index+1 of the last one that matches, 0 if none.
-// nmatch is number of matching: if &gt; 1 then there are conflicts.
-func (cs Constraints) Eval(vars []int) (val, nmatch int) <span class="cov8" title="1">{
-        val = -1
-        for i, c := range cs </span><span class="cov8" title="1">{
-                ev := c.Eval(vars)
-                if ev </span><span class="cov8" title="1">{
-                        val = i
-                        nmatch++
-                }</span>
-        }
-        <span class="cov8" title="1">return</span>
-}
-
-// StateVars gets given state variables for given index, as []int
-func (ev *ConSatEnv) StateVars(idx int, v []int) <span class="cov8" title="1">{
-        for i := range v </span><span class="cov8" title="1">{
-                v[i] = states.Value(idx, i)
-        }</span>
-}
-
-// RandomVars generates one list of variable values at random.
-func (ev *ConSatEnv) RandomVars(v []int) <span class="cov0" title="0">{
-        nary := ev.NAry
-        for i := range v </span><span class="cov0" title="0">{
-                v[i] = ev.Rand.Intn(nary)
-        }</span>
-}
-
-// MakeConstraints returns a set of Constraints, where each
-// constraint specifies a set of relationships among variables.
-// Constrainted to only one relationship per each pair of variables.
-func (ev *ConSatEnv) MakeConstraints() Constraints <span class="cov8" title="1">{
-        ev.MakeStates()
-
-        nvar := ev.NVars
-        nc := ev.NConstraints
-        cons := make(Constraints, nc)
-        for c := range nc </span><span class="cov8" title="1">{
-                cons[c] = ev.MakeConstraint()
-        }</span>
-
-        <span class="cov8" title="1">fmt.Println("\n#### Optimize Across")
-
-        // evaluate overlap on random test items, tweak accordingly
-        niter := 1000 // 100 seems sufficient
-        maxpure := 0
-        maxany := 0
-        var maxPureC, maxAnyC Constraints
-        _ = maxPureC
-        _ = maxAnyC
-        maxPureC = cons.Clone()
-        neval := statesN
-        vars := make([]int, nvar)
-        for i := range niter </span><span class="cov8" title="1">{
-                if i &gt; 0 </span><span class="cov8" title="1">{
-                        cons = maxPureC.Clone() // start from current best
-                        cons.RandomTweak(nvar, ev.Rand)
-                }</span>
-                <span class="cov8" title="1">npure := 0
-                nany := 0
-                for e := range neval </span><span class="cov8" title="1">{
-                        ev.StateVars(e, vars)
-                        _, nmatch := cons.Eval(vars)
-                        if nmatch == 1 </span><span class="cov8" title="1">{
-                                npure++
+func (itm *Item) String() string <span class="cov0" title="0">{
+        s := fmt.Sprintf("C: %v ", itm.Cats)
+        nc := len(itm.Values)
+        nf := len(itm.Values[0])
+        for ch := range nc </span><span class="cov0" title="0">{
+                s += fmt.Sprintf("\n\t%d:%d[", ch, itm.Cats[ch])
+                for ft := range nf </span><span class="cov0" title="0">{
+                        v := itm.Values[ch][ft]
+                        vs := "."
+                        if v &gt;= 0 </span><span class="cov0" title="0">{
+                                vs = fmt.Sprintf("%d", v)
                         }</span>
-                        <span class="cov8" title="1">if nmatch &gt; 0 </span><span class="cov8" title="1">{
-                                nany++
+                        <span class="cov0" title="0">m := "  "
+                        if itm.PlanMatch[ch][0] == ft </span><span class="cov0" title="0">{
+                                if itm.PlanMatch[ch][1] == v </span><span class="cov0" title="0">{
+                                        m = "* "
+                                }</span> else<span class="cov0" title="0"> {
+                                        m = fmt.Sprintf("-%d", itm.PlanMatch[ch][1])
+                                }</span>
+                        } else<span class="cov0" title="0"> if itm.PlanNoMatch[ch][0] == ft </span><span class="cov0" title="0">{
+                                m = fmt.Sprintf("*%d", itm.PlanNoMatch[ch][1])
+                        }</span>
+                        <span class="cov0" title="0">s += fmt.Sprintf("%s%s, ", vs, m)</span>
+                }
+                <span class="cov0" title="0">s += "]"</span>
+        }
+        <span class="cov0" title="0">return s</span>
+}
+
+func (cfg *Config) NewItem() Item <span class="cov8" title="1">{
+        itm := Item{}
+        itm.Cats = make([]int, cfg.NChannels)
+        itm.Values = make([][]int, cfg.NChannels)
+        itm.PlanMatch = make([][]int, cfg.NChannels)
+        itm.PlanNoMatch = make([][]int, cfg.NChannels)
+        for ch := range cfg.NChannels </span><span class="cov8" title="1">{
+                itm.Values[ch] = make([]int, cfg.NFeatures)
+                itm.PlanMatch[ch] = make([]int, 2)
+                itm.PlanNoMatch[ch] = make([]int, 2)
+                for j := range 2 </span><span class="cov8" title="1">{
+                        itm.PlanMatch[ch][j] = -1
+                        itm.PlanNoMatch[ch][j] = -1
+                }</span>
+        }
+        <span class="cov8" title="1">return itm</span>
+}
+
+// MakeItems makes lists of training and testing items.
+// testing items have values that are not present in input.
+func (ev *ConSatEnv) MakeItems() (train, test []Item) <span class="cov8" title="1">{
+        cfg := &amp;ev.Configs
+        nch := cfg.NChannels
+        nc := cfg.NCats
+        nf := cfg.NFeatures
+        np := cfg.NPlans
+        nccs := int(math.Pow(float64(nc), float64(nch)))
+        fmt.Printf("cat combinations across channels: %d^%d = %d\n", nc, nch, nccs)
+
+        rndFs := ev.Rand.Perm(nf)
+
+        nIn := func() int </span><span class="cov8" title="1">{
+                return cfg.InputFeatureRange.Min + ev.Rand.Intn(cfg.InputFeatureRange.Range()+1)
+        }</span>
+
+        <span class="cov8" title="1">fVal := func(c, f int) int </span><span class="cov8" title="1">{
+                vls := cfg.Cats[c][f]
+                n := len(vls)
+                if n == 0 </span><span class="cov0" title="0">{
+                        return -1
+                }</span>
+                <span class="cov8" title="1">i := ev.Rand.Intn(n)
+                return vls[i]</span>
+        }
+
+        <span class="cov8" title="1">items = make([]Item, 0, nccs)
+
+        pfreq := make([]float32, np)
+
+        for cc := range nccs </span><span class="cov8" title="1">{
+                rem := cc
+                itm := cfg.NewItem()
+                for ch := range nch </span><span class="cov8" title="1">{
+                        c := rem % nc
+                        rem = rem / nc
+                        randx.PermuteInts(rndFs, ev.Rand)
+                        nin := nIn()
+                        itm.Cats[ch] = c
+                        for f := range nin </span><span class="cov8" title="1">{
+                                ft := rndFs[f]
+                                v := fVal(c, ft)
+                                itm.Values[ch][ft] = v
+                        }</span>
+                        <span class="cov8" title="1">for f := nin; f &lt; nf; f++ </span><span class="cov8" title="1">{
+                                itm.Values[ch][rndFs[f]] = -1
                         }</span>
                 }
-                <span class="cov8" title="1">if npure &gt; maxpure </span><span class="cov8" title="1">{
-                        maxpure = npure
-                        maxPureC = cons.Clone()
-                        fmt.Println(i, "npure:", npure, "pct:", float32(npure)/float32(neval), "nany:", nany, "pct:", float32(nany)/float32(neval))
-                }</span>
-                <span class="cov8" title="1">if nany &gt; maxany </span><span class="cov8" title="1">{
-                        maxany = nany
-                        maxAnyC = cons.Clone()
-                        fmt.Println(i, "nany:", nany, "pct:", float32(nany)/float32(neval))
-                }</span>
-        }
-
-        <span class="cov8" title="1">ev.TestConstraints(maxPureC)
-
-        errors.Log(jsonx.Save(maxPureC, ev.Filename()))
-
-        return maxPureC</span>
-}
-
-func (ev *ConSatEnv) TestConstraints(cons Constraints) <span class="cov8" title="1">{
-        neval := statesN
-        nc := ev.NConstraints
-        vars := make([]int, ev.NVars)
-        stats := make([]int, nc+1)
-        for e := range neval </span><span class="cov8" title="1">{
-                ev.StateVars(e, vars)
-                val, nmatch := cons.Eval(vars)
-                if nmatch == 0 </span><span class="cov8" title="1">{
-                        stats[0]++
-                }</span> else<span class="cov8" title="1"> {
-                        stats[1+val]++
-                }</span>
-        }
-        <span class="cov8" title="1">sts := ""
-        for i := range stats </span><span class="cov8" title="1">{
-                sts += fmt.Sprintf("%g\t", float32(stats[i])/float32(neval))
-        }</span>
-        <span class="cov8" title="1">fmt.Println(sts)</span>
-}
-
-func (ev *ConSatEnv) Filename() string <span class="cov8" title="1">{
-        return fmt.Sprintf("cons_nc%d_nv%d_nr%d_nary%d.json", ev.NConstraints, ev.NVars, ev.RelationsPer, ev.NAry)
-}</span>
-
-func (ev *ConSatEnv) OpenConstraints() Constraints <span class="cov0" title="0">{
-        var cons Constraints
-        errors.Log(jsonx.Open(&amp;cons, ev.Filename()))
-        ev.TestConstraints(cons)
-        return cons
-}</span>
-
-// load shared global constraints
-func (ev *ConSatEnv) InitOpen() <span class="cov8" title="1">{
-        globalLock.Lock()
-        defer globalLock.Unlock()
-        if constraints != nil </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov8" title="1">ev.MakeStates()
-        b := bytes.NewBuffer([]byte(defaultConstr))
-        errors.Log(jsonx.Read(&amp;constraints, b))
-        ev.TestConstraints(constraints)
-        items = ev.Rand.Perm(statesN)</span>
-}
-
-// MakeConstraint makes one set of relations as a constraint,
-// Enforcing that it is not mutually contradictory, via
-// random sampling.
-func (ev *ConSatEnv) MakeConstraint() Constraint <span class="cov8" title="1">{
-        nvar := ev.NVars
-        nr := ev.RelationsPer
-
-        vlist := ev.Rand.Perm(nvar)
-
-        c := make(Constraint, nr)
-        for r := range nr </span><span class="cov8" title="1">{
-                rel := Relations(ev.Rand.Intn(int(RelationsN)))
-                var a, b int
-                for </span><span class="cov8" title="1">{
-                        randx.PermuteInts(vlist, ev.Rand)
-                        a = vlist[0]
-                        b = vlist[1]
-                        good := true
-                        for rc := 0; rc &lt; r; rc++ </span><span class="cov8" title="1">{
-                                or := c[rc]
-                                if or.A == a &amp;&amp; or.B == b || or.A == b &amp;&amp; or.B == a </span><span class="cov8" title="1">{
-                                        // either contradictory or redundant
-                                        good = false
-                                        break</span>
+                // find best-fitting plan
+                <span class="cov8" title="1">bplan := 0
+                bfit := float32(0)
+                for p := range np </span><span class="cov8" title="1">{
+                        fit := float32(0)
+                        for ch := range nch </span><span class="cov8" title="1">{
+                                ft := cfg.Plans[p][ch][0]
+                                pv := cfg.Plans[p][ch][1]
+                                v := itm.Values[ch][ft]
+                                if v &gt;= 0 </span><span class="cov8" title="1">{
+                                        if pv == v </span><span class="cov8" title="1">{
+                                                fit += 1.0
+                                        }</span>
+                                } else<span class="cov8" title="1"> {
+                                        vls := cfg.Cats[itm.Cats[ch]][ft]
+                                        nv := len(vls)
+                                        for _, v := range vls </span><span class="cov8" title="1">{
+                                                if v == pv </span><span class="cov8" title="1">{
+                                                        fit += 1.0 / float32(nv)
+                                                }</span>
+                                        }
+                                }
+                                <span class="cov8" title="1">if fit &gt; bfit </span><span class="cov8" title="1">{
+                                        bfit = fit
+                                        bplan = p
+                                }</span>
+                        }
+                }
+                <span class="cov8" title="1">itm.Plan = bplan
+                p := bplan
+                for ch := range nch </span><span class="cov8" title="1">{
+                        ft := cfg.Plans[p][ch][0]
+                        pv := cfg.Plans[p][ch][1]
+                        v := itm.Values[ch][ft]
+                        // fmt.Println("ch:", ch, "ft:", ft, "pv:", pv, "v:", v)
+                        if v &gt;= 0 </span><span class="cov8" title="1">{
+                                if pv == v </span><span class="cov8" title="1">{
+                                        itm.PlanMatch[ch][0] = ft
+                                        itm.PlanMatch[ch][1] = v
+                                }</span>
+                        } else<span class="cov8" title="1"> {
+                                vls := cfg.Cats[itm.Cats[ch]][ft]
+                                for _, v := range vls </span><span class="cov8" title="1">{
+                                        if v == pv </span><span class="cov8" title="1">{
+                                                itm.PlanNoMatch[ch][0] = ft
+                                                itm.PlanNoMatch[ch][1] = v
+                                        }</span>
                                 }
                         }
-                        <span class="cov8" title="1">if good </span><span class="cov8" title="1">{
+                }
+                <span class="cov8" title="1">if Debug </span><span class="cov0" title="0">{
+                        fmt.Println("best Plan:", bplan, "fit:", bfit) // , "match:", itm.PlanMatch, "no:", itm.PlanNoMatch)
+                        fmt.Println(itm.String())
+                        if cc &gt; 100 </span><span class="cov0" title="0">{
                                 break</span>
                         }
                 }
-                <span class="cov8" title="1">c[r] = &amp;Relation{R: rel, A: a, B: b}</span>
+                <span class="cov8" title="1">items = append(items, itm)
+                pfreq[bplan] += 1.0</span>
         }
 
-        <span class="cov8" title="1">fmt.Println(c)
+        <span class="cov8" title="1">order = ev.Rand.Perm(nccs)
+        errors.Log(jsonx.Save(items, ev.Filename("items")))
+        errors.Log(jsonx.Save(order, ev.Filename("order")))
 
-        // now optimize
-        niter := 100 // 100 seems sufficient
-        maxtrue := 0
-        maxc := c.Clone()
-        neval := statesN
-        vars := make([]int, nvar)
-        for i := range niter </span><span class="cov8" title="1">{
-                if i &gt; 0 </span><span class="cov8" title="1">{
-                        c = maxc.Clone() // start from current best
-                        c.RandomTweak(nvar, ev.Rand)
-                }</span>
-                <span class="cov8" title="1">ntrue := 0
-                for e := range neval </span><span class="cov8" title="1">{
-                        ev.StateVars(e, vars)
-                        tv := c.Eval(vars)
-                        if tv </span><span class="cov8" title="1">{
-                                ntrue++
-                        }</span>
-                }
-                <span class="cov8" title="1">if ntrue &gt; maxtrue </span><span class="cov8" title="1">{
-                        maxtrue = ntrue
-                        maxc = c.Clone()
-                        fmt.Println(i, "ntrue:", ntrue, "pct:", float32(ntrue)/float32(neval))
-                }</span>
-        }
+        // if Debug {
+        fmt.Println("pfreq:", pfreq)
+        // }
 
-        <span class="cov8" title="1">return maxc</span>
+        return nil, nil</span>
 }
-</pre>
-		
-		<pre class="file" id="file114" style="display: none">// Code generated by "core generate -add-types -add-funcs -gosl"; DO NOT EDIT.
-
-package consatenv
-
-import (
-        "cogentcore.org/core/enums"
-)
-
-var _RelationsValues = []Relations{0, 1, 2}
-
-// RelationsN is the highest valid value for type Relations, plus one.
-//
-//gosl:start
-const RelationsN Relations = 3
-
-//gosl:end
-
-var _RelationsValueMap = map[string]Relations{`Equal`: 0, `Greater`: 1, `Less`: 2}
-
-var _RelationsDescMap = map[Relations]string{0: ``, 1: ``, 2: ``}
-
-var _RelationsMap = map[Relations]string{0: `Equal`, 1: `Greater`, 2: `Less`}
-
-// String returns the string representation of this Relations value.
-func (i Relations) String() string <span class="cov8" title="1">{ return enums.String(i, _RelationsMap) }</span>
-
-// SetString sets the Relations value from its string representation,
-// and returns an error if the string is invalid.
-func (i *Relations) SetString(s string) error <span class="cov8" title="1">{
-        return enums.SetString(i, s, _RelationsValueMap, "Relations")
-}</span>
-
-// Int64 returns the Relations value as an int64.
-func (i Relations) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
-
-// SetInt64 sets the Relations value from an int64.
-func (i *Relations) SetInt64(in int64) <span class="cov0" title="0">{ *i = Relations(in) }</span>
-
-// Desc returns the description of the Relations value.
-func (i Relations) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _RelationsDescMap) }</span>
-
-// RelationsValues returns all possible values for the type Relations.
-func RelationsValues() []Relations <span class="cov0" title="0">{ return _RelationsValues }</span>
-
-// Values returns all possible values for the type Relations.
-func (i Relations) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_RelationsValues) }</span>
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Relations) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Relations) UnmarshalText(text []byte) error <span class="cov8" title="1">{
-        return enums.UnmarshalText(i, text, "Relations")
-}</span>
 </pre>
 		
 		<pre class="file" id="file115" style="display: none">// Code generated by "core generate -add-types -add-funcs -gosl"; DO NOT EDIT.
@@ -39266,10 +39489,23 @@ var LayerParams = axon.LayerSheets{
                                 // ly.Acts.Noise.GiHz = 200
                                 // ly.Acts.Noise.Gi = 0.01 // 0.001 min
                         }</span>},
-                {Sel: "#Input", Doc: "",
+                {Sel: ".Input", Doc: "note: class for Input and Recon",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Acts.Clamp.Ge = 1.5         // 1.5 for fsffffb
-                                ly.Inhib.ActAvg.Nominal = 0.15 //
+                                ly.Inhib.ActAvg.Nominal = 0.01 // low
+                                ly.Inhib.Layer.On.SetBool(false)
+                                ly.Inhib.Pool.On.SetBool(true)
+                                ly.Inhib.Pool.Gi = 0.9
+                                // ly.Inhib.Layer.Gi = 1
+                        }</span>},
+                {Sel: "#Recon", Doc: "",
+                        Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
+                                ly.Acts.Clamp.Add.SetBool(true)
+                                ly.Acts.Clamp.Ge = 0.5
+                        }</span>},
+                {Sel: "Encode", Doc: "",
+                        Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
+                                ly.Inhib.ActAvg.Nominal = 0.05 // low
                                 ly.Inhib.Layer.On.SetBool(false)
                                 ly.Inhib.Pool.On.SetBool(true)
                                 ly.Inhib.Pool.Gi = 0.9
@@ -39285,19 +39521,19 @@ var LayerParams = axon.LayerSheets{
                                 // ly.Inhib.Pool.Gi = 1.0
                                 ly.Inhib.Layer.Gi = 1.0
                         }</span>},
-                {Sel: "#Hidden2", Doc: "",
-                        Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Inhib.ActAvg.Nominal = 0.03
-                                ly.Inhib.ActAvg.Offset = 0.02
-                                ly.Inhib.ActAvg.AdaptGi.SetBool(true)
-                                ly.Inhib.Layer.Gi = 1.0
-                        }</span>},
-                {Sel: "#Output", Doc: "",
+                // {Sel: "#Hidden2", Doc: "",
+                //         Set: func(ly *axon.LayerParams) {
+                //                 ly.Inhib.ActAvg.Nominal = 0.03
+                //                 ly.Inhib.ActAvg.Offset = 0.02
+                //                 ly.Inhib.ActAvg.AdaptGi.SetBool(true)
+                //                 ly.Inhib.Layer.Gi = 1.0
+                //         }},
+                {Sel: "#Plan", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Inhib.ActAvg.AdaptGi.SetBool(false)
-                                ly.Inhib.ActAvg.Nominal = 0.2
-                                // ly.Inhib.Layer.On.SetBool(false)
-                                // ly.Inhib.Pool.On.SetBool(true)
+                                ly.Inhib.ActAvg.Nominal = 0.05
+                                ly.Inhib.Layer.On.SetBool(true)
+                                ly.Inhib.Pool.On.SetBool(false)
                                 // ly.Inhib.Pool.FB = 4
                                 // ly.Inhib.Pool.Gi = 1.05
                                 // ly.Inhib.Layer.FB = 4
