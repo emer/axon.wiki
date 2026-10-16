@@ -281,9 +281,9 @@
 				
 				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/config.go (89.2%)</option>
 				
-				<option value="file113">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (1.0%)</option>
+				<option value="file113">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (0.9%)</option>
 				
-				<option value="file114">github.com/emer/axon/v2/sims/consat/consatenv/items.go (77.9%)</option>
+				<option value="file114">github.com/emer/axon/v2/sims/consat/consatenv/items.go (78.6%)</option>
 				
 				<option value="file115">github.com/emer/axon/v2/sims/consat/enumgen.go (0.0%)</option>
 				
@@ -37915,14 +37915,14 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 <span class="cov0" title="0">trn.Name = env.ModeDi(Train, di)
                 trn.Defaults()
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
-                        reflectx.SetFieldsFromMap(trn, ss.Config.Env.Env)
+                        reflectx.SetFieldsFromMap(&amp;trn.Configs, ss.Config.Env.Env)
                 }</span>
                 <span class="cov0" title="0">trn.Config(ndata, di, 73+int64(di)*73)
 
                 tst.Name = env.ModeDi(Test, di)
                 tst.Defaults()
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
-                        reflectx.SetFieldsFromMap(tst, ss.Config.Env.Env)
+                        reflectx.SetFieldsFromMap(&amp;tst.Configs, ss.Config.Env.Env)
                 }</span>
                 <span class="cov0" title="0">tst.Config(ndata, ndata+di, 181+int64(di)*181) // unique items
 
@@ -37983,9 +37983,9 @@ func (ss *Sim) ConfigNet(net *axon.Network) <span class="cov0" title="0">{
         // net.BidirConnectLayers(hid2, out, full)
         net.BidirConnectLayers(hid1, pln, full) // shortcut
 
-        // bidir weaker straight pln &lt;-&gt; rec -- def better
-        net.ConnectLayers(pln, rec, full, axon.BackPath)
+        // bidir weaker straight pln &lt;-&gt; rec -- both are key
         net.ConnectLayers(rec, pln, full, axon.BackPath)
+        net.ConnectLayers(pln, rec, full, axon.BackPath)
 
         net.Build()
         net.Defaults()
@@ -38261,13 +38261,15 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
 
         // up to a point, it is good to use loops over stats in one function,
         // to reduce repetition of boilerplate.
-        statNames := []string{"CorSim", "UnitErr", "Err", "ReconOnErr", "ReconOffErr"}
+        statNames := []string{"CorSim", "UnitErr", "ErrGood", "ErrBad", "ReconOnErr", "ReconOffErrGood", "ReconOffErrBad"}
         statDocs := map[string]string{
-                "CorSim":      "The correlation-based similarity of the neural activity patterns between the minus and plus phase (1 = patterns are effectively identical). For target layers, this is good continuous, normalized measure of learning performance, which can be more sensitive than thresholded SSE measures.",
-                "UnitErr":     "Normalized proportion of neurons with activities on the wrong side of 0.5 relative to the target values. This is a good normalized error measure.",
-                "Err":         "At the trial level this indicates the presence of an error (i.e., UnitErr &gt; 0), and at higher levels, it is the proportion of errors across the epoch. Thus, when this is zero, the network is performing perfectly (with respect to target outputs).",
-                "ReconOnErr":  "Recon layer error for input features that are actually present, as computed by pop code value decoding and matching against current input values",
-                "ReconOffErr": "Recon layer error for input features that are NOT actually present, as computed by pop code value decoding and matching against possible input values",
+                "CorSim":          "The correlation-based similarity of the neural activity patterns between the minus and plus phase (1 = patterns are effectively identical). For target layers, this is good continuous, normalized measure of learning performance, which can be more sensitive than thresholded SSE measures.",
+                "UnitErr":         "Normalized proportion of neurons with activities on the wrong side of 0.5 relative to the target values. This is a good normalized error measure.",
+                "ErrGood":         "For good-fit plans: At the trial level this indicates the presence of an error (i.e., UnitErr &gt; 0), and at higher levels, it is the proportion of errors across the epoch. Thus, when this is zero, the network is performing perfectly (with respect to target outputs).",
+                "ErrBad":          "For bad-fit plans: At the trial level this indicates the presence of an error (i.e., UnitErr &gt; 0), and at higher levels, it is the proportion of errors across the epoch. Thus, when this is zero, the network is performing perfectly (with respect to target outputs).",
+                "ReconOnErr":      "Recon layer error for input features that are actually present, as computed by pop code value decoding and matching against current input values",
+                "ReconOffErrGood": "For good-fit plans: Recon layer error for input features that are NOT actually present, as computed by pop code value decoding and matching against possible input values",
+                "ReconOffErrBad":  "For bad-fit plans: Recon layer error for input features that are NOT actually present, as computed by pop code value decoding and matching against possible input values",
         }
         ss.AddStat(func(mode Modes, level Levels, start bool) </span><span class="cov0" title="0">{
                 for _, name := range statNames </span><span class="cov0" title="0">{
@@ -38282,7 +38284,7 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                                 tsr.SetNumRows(0)
                                 plot.SetFirstStyler(tsr, func(s *plot.Style) </span><span class="cov0" title="0">{
                                         s.Range.SetMin(0).SetMax(1)
-                                        if name != "UnitErr" </span><span class="cov0" title="0">{
+                                        if name != "UnitErr" &amp;&amp; name != "CorSim" </span><span class="cov0" title="0">{
                                                 s.On = true
                                         }</span>
                                 })
@@ -38302,18 +38304,20 @@ func (ss *Sim) ConfigStats() <span class="cov0" title="0">{
                                                 stat = 1.0 - float64(axon.LayerStates.Value(int(out.Index), int(di), int(axon.LayerPhaseDiff)))</span>
                                         case "UnitErr":<span class="cov0" title="0">
                                                 stat = out.PctUnitErr(ss.Net.Context())[di]</span>
-                                        case "Err":<span class="cov0" title="0">
+                                        case "ErrGood", "ErrBad":<span class="cov0" title="0">
+                                                good := name == "ErrGood"
                                                 ev := ss.Envs.ByModeDi(mode, di).(*consatenv.ConSatEnv)
                                                 out.UnitValuesSampleTensor(otsr, "ActM", di)
-                                                stat = ev.PlanErr(otsr)</span>
+                                                stat = ev.PlanErr(otsr, good)</span>
                                         case "ReconOnErr":<span class="cov0" title="0">
                                                 ev := ss.Envs.ByModeDi(mode, di).(*consatenv.ConSatEnv)
                                                 rec.UnitValuesSampleTensor(rtsr, "ActM", di)
                                                 stat = ev.ReconOnErr(rtsr)</span>
-                                        case "ReconOffErr":<span class="cov0" title="0">
+                                        case "ReconOffErrGood", "ReconOffErrBad":<span class="cov0" title="0">
+                                                good := name == "ReconOffErrGood"
                                                 ev := ss.Envs.ByModeDi(mode, di).(*consatenv.ConSatEnv)
                                                 rec.UnitValuesSampleTensor(rtsr, "ActM", di)
-                                                stat = ev.ReconOffErr(rtsr)</span>
+                                                stat = ev.ReconOffErr(rtsr, good)</span>
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(stat, di)
                                         tsr.AppendRowFloat(stat)</span>
@@ -38368,7 +38372,7 @@ func (ss *Sim) StatCounters(mode, level enums.Enum) string <span class="cov0" ti
                 return counters
         }</span>
         <span class="cov0" title="0">counters += fmt.Sprintf(" TrialName: %s", curModeDir.StringValue("TrialName").String1D(di))
-        statNames := []string{"CorSim", "UnitErr", "Err"}
+        statNames := []string{"ErrGood", "ErrBad"}
         if level == Cycle || curModeDir.Node(statNames[0]) == nil </span><span class="cov0" title="0">{
                 return counters
         }</span>
@@ -38493,6 +38497,9 @@ import (
         "github.com/emer/emergent/v2/popcode"
 )
 
+// todo: NPlans = 12 instead of 24 -- and add stats to track *plan* values vs. category
+// and also stats on average plan fit with *active* inputs in the input corpus..
+
 // Config has configuration parameters for the environment.
 type Config struct {
 
@@ -38536,6 +38543,10 @@ type Config struct {
         // in each Channel.
         NPlans int
 
+        // Threshold on PlanFit with current input values, to count as a good fit.
+        // Good fit cases are scored differently.
+        PlanFitGood float32
+
         // Range of number of features to input per channel, on any given input.
         InputFeatureRange minmax.Int
 
@@ -38564,12 +38575,13 @@ func (cfg *Config) Defaults() <span class="cov8" title="1">{
         cfg.NChannels = 4
         cfg.NFeatures = 8 // 6 min
         cfg.NValues = 4   // lower = more avg overlap
-        cfg.ValueBuffer = 0.0
+        cfg.ValueBuffer = 0.2
         cfg.ValueSigma = 0.5
         cfg.NCats = 6 // 6 &gt;&gt; 4
         cfg.NAmbigFeatures = 2
         cfg.InputFeatureRange.Set(3, 3)
-        cfg.NPlans = 24
+        cfg.NPlans = 12
+        cfg.PlanFitGood = 3
         cfg.PopCodeUnits = 12
         cfg.PopCode.Defaults()
         cfg.UnitsPer = 4
@@ -38889,6 +38901,7 @@ package consatenv
 import (
         "embed"
         "fmt"
+        "math"
         "sync"
 
         "cogentcore.org/lab/base/randx"
@@ -39080,9 +39093,16 @@ func (ev *ConSatEnv) Render(item int) <span class="cov0" title="0">{
 }
 
 // PlanErr computes the error for Plan, across UnitsPer per plan.
-func (ev *ConSatEnv) PlanErr(tsr *tensor.Float64) float64 <span class="cov0" title="0">{
+func (ev *ConSatEnv) PlanErr(tsr *tensor.Float64, good bool) float64 <span class="cov0" title="0">{
         cfg := &amp;ev.Configs
-        nu := cfg.UnitsPer
+        it := &amp;items[ev.Item]
+        if good &amp;&amp; it.PlanFit &lt; cfg.PlanFitGood </span><span class="cov0" title="0">{
+                return math.NaN()
+        }</span>
+        <span class="cov0" title="0">if !good &amp;&amp; it.PlanFit &gt;= cfg.PlanFitGood </span><span class="cov0" title="0">{
+                return math.NaN()
+        }</span>
+        <span class="cov0" title="0">nu := cfg.UnitsPer
         maxi := 0
         maxv := 0.0
         for p := range cfg.NPlans </span><span class="cov0" title="0">{
@@ -39131,11 +39151,17 @@ func (ev *ConSatEnv) ReconOnErr(tsr *tensor.Float32) float64 <span class="cov0" 
 // ReconOffErr computes the error for the Recon reconstruction of input,
 // for all values that are NOT actually presented in the input.
 // return is a proportion of all NON active inputs that are in error.
-func (ev *ConSatEnv) ReconOffErr(tsr *tensor.Float32) float64 <span class="cov0" title="0">{
+func (ev *ConSatEnv) ReconOffErr(tsr *tensor.Float32, good bool) float64 <span class="cov0" title="0">{
         cfg := &amp;ev.Configs
-        er := 0
-        nin := 0
         it := &amp;items[ev.Item]
+        if good &amp;&amp; it.PlanFit &lt; cfg.PlanFitGood </span><span class="cov0" title="0">{
+                return math.NaN()
+        }</span>
+        <span class="cov0" title="0">if !good &amp;&amp; it.PlanFit &gt;= cfg.PlanFitGood </span><span class="cov0" title="0">{
+                return math.NaN()
+        }</span>
+        <span class="cov0" title="0">er := 0
+        nin := 0
         for ch := range it.Values </span><span class="cov0" title="0">{
                 for ft, v := range it.Values[ch] </span><span class="cov0" title="0">{
                         if v &gt;= 0 </span><span class="cov0" title="0">{
@@ -39190,6 +39216,9 @@ type Item struct {
 
         // Plan is the plan number, which best matches the current input values.
         Plan int
+
+        // PlanFit is the match of the plan with the input values. Max is NChannels.
+        PlanFit float32
 
         // PlanMatch are the Plan values that match the current input.
         // [NChannels][2], per-channel: [Feature,Value] or -1,-1 for none.
@@ -39277,6 +39306,7 @@ func (ev *ConSatEnv) MakeItems() (train, test []Item) <span class="cov8" title="
         <span class="cov8" title="1">items = make([]Item, 0, nccs)
 
         pfreq := make([]float32, np)
+        pgood := 0
 
         for cc := range nccs </span><span class="cov8" title="1">{
                 rem := cc
@@ -39325,7 +39355,11 @@ func (ev *ConSatEnv) MakeItems() (train, test []Item) <span class="cov8" title="
                         }
                 }
                 <span class="cov8" title="1">itm.Plan = bplan
-                p := bplan
+                itm.PlanFit = bfit
+                if bfit &gt;= cfg.PlanFitGood </span><span class="cov8" title="1">{
+                        pgood++
+                }</span>
+                <span class="cov8" title="1">p := bplan
                 for ch := range nch </span><span class="cov8" title="1">{
                         ft := cfg.Plans[p][ch][0]
                         pv := cfg.Plans[p][ch][1]
@@ -39347,7 +39381,7 @@ func (ev *ConSatEnv) MakeItems() (train, test []Item) <span class="cov8" title="
                         }
                 }
                 <span class="cov8" title="1">if Debug </span><span class="cov0" title="0">{
-                        fmt.Println("best Plan:", bplan, "fit:", bfit) // , "match:", itm.PlanMatch, "no:", itm.PlanNoMatch)
+                        fmt.Println("best Plan:", bplan, "fit:", bfit) // , "match:", itm.PlanMatch, "no:",         itm.PlanNoMatch)
                         fmt.Println(itm.String())
                         if cc &gt; 100 </span><span class="cov0" title="0">{
                                 break</span>
@@ -39362,7 +39396,7 @@ func (ev *ConSatEnv) MakeItems() (train, test []Item) <span class="cov8" title="
         errors.Log(jsonx.Save(order, ev.Filename("order")))
 
         // if Debug {
-        fmt.Println("pfreq:", pfreq)
+        fmt.Println("pgood:", pgood, "pfreq:", pfreq)
         // }
 
         return nil, nil</span>
@@ -39492,7 +39526,7 @@ var LayerParams = axon.LayerSheets{
                 {Sel: ".Input", Doc: "note: class for Input and Recon",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
                                 ly.Acts.Clamp.Ge = 1.5         // 1.5 for fsffffb
-                                ly.Inhib.ActAvg.Nominal = 0.01 // low
+                                ly.Inhib.ActAvg.Nominal = 0.01 // 0.01 &gt; 0.02
                                 ly.Inhib.Layer.On.SetBool(false)
                                 ly.Inhib.Pool.On.SetBool(true)
                                 ly.Inhib.Pool.Gi = 0.9
@@ -39500,12 +39534,13 @@ var LayerParams = axon.LayerSheets{
                         }</span>},
                 {Sel: "#Recon", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Acts.Clamp.Add.SetBool(true)
+                                ly.Inhib.ActAvg.Nominal = 0.2   // 0.2 &gt; lower
+                                ly.Acts.Clamp.Add.SetBool(true) // allows off act
                                 ly.Acts.Clamp.Ge = 0.5
                         }</span>},
-                {Sel: "Encode", Doc: "",
+                {Sel: "#Encode", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Inhib.ActAvg.Nominal = 0.05 // low
+                                ly.Inhib.ActAvg.Nominal = 0.1 // 0.05 actual .1
                                 ly.Inhib.Layer.On.SetBool(false)
                                 ly.Inhib.Pool.On.SetBool(true)
                                 ly.Inhib.Pool.Gi = 0.9
@@ -39513,7 +39548,7 @@ var LayerParams = axon.LayerSheets{
                         }</span>},
                 {Sel: "#Hidden1", Doc: "",
                         Set: func(ly *axon.LayerParams) <span class="cov0" title="0">{
-                                ly.Inhib.ActAvg.Nominal = 0.05
+                                ly.Inhib.ActAvg.Nominal = 0.05 // 0.05 &gt;= 0.02 retry
                                 ly.Inhib.ActAvg.Offset = 0.0
                                 ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.Layer.On.SetBool(true)
@@ -39557,7 +39592,15 @@ var PathParams = axon.PathSheets{
                         }</span>},
                 {Sel: ".BackPath", Doc: "top-down back-pathways MUST have lower relative weight scale, otherwise network hallucinates",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Rel = 0.2 // 0.2 &gt; 0.3
+                                pt.PathScale.Rel = 0.3 // 0.3 &gt; 0.4 with recon cons
+                        }</span>},
+                {Sel: "#PlanToRecon", Doc: "direct top-down biasing",
+                        Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
+                                pt.PathScale.Rel = 0.4 // 0.2 &gt; 0.3
+                        }</span>},
+                {Sel: "#ReconToPlan", Doc: "short-cut input",
+                        Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
+                                pt.PathScale.Rel = 0.4 // 0.2 &gt; 0.3
                         }</span>},
         },
 }
