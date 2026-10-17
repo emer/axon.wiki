@@ -279,11 +279,11 @@
 				
 				<option value="file111">github.com/emer/axon/v2/sims/consat/consat/main.go (0.0%)</option>
 				
-				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/config.go (89.2%)</option>
+				<option value="file112">github.com/emer/axon/v2/sims/consat/consatenv/config.go (84.7%)</option>
 				
 				<option value="file113">github.com/emer/axon/v2/sims/consat/consatenv/consatenv.go (0.9%)</option>
 				
-				<option value="file114">github.com/emer/axon/v2/sims/consat/consatenv/items.go (78.6%)</option>
+				<option value="file114">github.com/emer/axon/v2/sims/consat/consatenv/items.go (78.3%)</option>
 				
 				<option value="file115">github.com/emer/axon/v2/sims/consat/enumgen.go (0.0%)</option>
 				
@@ -37917,14 +37917,14 @@ func (ss *Sim) ConfigEnv() <span class="cov0" title="0">{
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         reflectx.SetFieldsFromMap(&amp;trn.Configs, ss.Config.Env.Env)
                 }</span>
-                <span class="cov0" title="0">trn.Config(ndata, di, 73+int64(di)*73)
+                <span class="cov0" title="0">trn.Config(ss.Config.Run.Trials, ndata, di, 73+int64(di)*73)
 
                 tst.Name = env.ModeDi(Test, di)
                 tst.Defaults()
                 if ss.Config.Env.Env != nil </span><span class="cov0" title="0">{
                         reflectx.SetFieldsFromMap(&amp;tst.Configs, ss.Config.Env.Env)
                 }</span>
-                <span class="cov0" title="0">tst.Config(ndata, ndata+di, 181+int64(di)*181) // unique items
+                <span class="cov0" title="0">tst.Config(ss.Config.Run.Trials, ndata, ndata+di, 181+int64(di)*181) // unique items
 
                 trn.Init(0)
                 tst.Init(0)
@@ -38489,8 +38489,6 @@ import (
         "math"
         "slices"
 
-        "cogentcore.org/core/base/errors"
-        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/math32/minmax"
         "cogentcore.org/lab/base/randx"
         "cogentcore.org/lab/tensor"
@@ -38572,7 +38570,7 @@ type Config struct {
 }
 
 func (cfg *Config) Defaults() <span class="cov8" title="1">{
-        cfg.NChannels = 4
+        cfg.NChannels = 4 // 6 = more
         cfg.NFeatures = 8 // 6 min
         cfg.NValues = 4   // lower = more avg overlap
         cfg.ValueBuffer = 0.2
@@ -38580,7 +38578,7 @@ func (cfg *Config) Defaults() <span class="cov8" title="1">{
         cfg.NCats = 6 // 6 &gt;&gt; 4
         cfg.NAmbigFeatures = 2
         cfg.InputFeatureRange.Set(3, 3)
-        cfg.NPlans = 12
+        cfg.NPlans = 12 // 12 &gt; 24 for selecting good plans
         cfg.PlanFitGood = 3
         cfg.PopCodeUnits = 12
         cfg.PopCode.Defaults()
@@ -38593,6 +38591,16 @@ func (cfg *Config) ValRange() float32 <span class="cov0" title="0">{
 
 func (cfg *Config) PopCodeSigma() float32 <span class="cov0" title="0">{
         return cfg.ValueSigma * cfg.ValRange()
+}</span>
+
+// ValMinMaxFull returns the full min / max value range for encoding given int value.
+// excludes the ValueBuffer
+func (ev *ConSatEnv) ValMinMaxFull(v int) (vmin, vmax float32) <span class="cov0" title="0">{
+        cfg := &amp;ev.Configs
+        vr := cfg.ValRange()
+        vmin = (float32(v)) * vr
+        vmax = vmin + vr
+        return
 }</span>
 
 // ValMinMax returns the min / max value for encoding given int value.
@@ -38701,7 +38709,7 @@ func (cfg *Config) cloneCats() [][][]int <span class="cov8" title="1">{
         <span class="cov8" title="1">return cf</span>
 }
 
-func (ev *ConSatEnv) Filename(prefix string) string <span class="cov8" title="1">{
+func (ev *ConSatEnv) Filename(prefix string) string <span class="cov0" title="0">{
         cfg := &amp;ev.Configs
         return fmt.Sprintf("%s_np%d_nc%d_nf%d_nv%d.json", prefix, cfg.NPlans, cfg.NChannels, cfg.NFeatures, cfg.NValues)
 }</span>
@@ -38712,10 +38720,19 @@ func (ev *ConSatEnv) InitOpen() <span class="cov0" title="0">{
         defer globalLock.Unlock()
 
         if cats == nil </span><span class="cov0" title="0">{
-                errors.Log(jsonx.OpenFS(&amp;cats, embedfs, ev.Filename("cats")))
-                errors.Log(jsonx.OpenFS(&amp;plans, embedfs, ev.Filename("plans")))
-                errors.Log(jsonx.OpenFS(&amp;items, embedfs, ev.Filename("items")))
-                errors.Log(jsonx.OpenFS(&amp;order, embedfs, ev.Filename("order")))
+                rs := ev.RunRandSeed
+                ev.RunRandSeed = 137
+                randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(0)+1))
+                // Debug = true
+
+                ev.MakeBestCats(100000)
+                ev.MakeBestPlans(10000)
+                ev.MakeItems()
+                // errors.Log(jsonx.OpenFS(&amp;cats, embedfs, ev.Filename("cats")))
+                // errors.Log(jsonx.OpenFS(&amp;plans, embedfs, ev.Filename("plans")))
+                // errors.Log(jsonx.OpenFS(&amp;items, embedfs, ev.Filename("items")))
+                // errors.Log(jsonx.OpenFS(&amp;order, embedfs, ev.Filename("order")))
+                ev.RunRandSeed = rs
         }</span>
 
         <span class="cov0" title="0">cfg := &amp;ev.Configs
@@ -38761,9 +38778,10 @@ func (ev *ConSatEnv) MakeBestCats(niter int) <span class="cov8" title="1">{
                 }
         }
         <span class="cov8" title="1">cfg.Cats = bcats
+        cats = cfg.Cats
         bdms := tensor.Sprintf("%.3g", bdm, 0)
-        fmt.Println("Best: max:", bmax, "\tavg:", bavg, "\tdm\n", bdms, cfg.PrintCats(bcats))
-        errors.Log(jsonx.Save(bcats, ev.Filename("cats")))</span>
+        fmt.Println("Best: max:", bmax, "\tavg:", bavg, "\tdm\n", bdms, cfg.PrintCats(bcats))</span>
+        // errors.Log(jsonx.Save(bcats, ev.Filename("cats")))
 }
 
 //////// Plans
@@ -38883,9 +38901,10 @@ func (ev *ConSatEnv) MakeBestPlans(niter int) <span class="cov8" title="1">{
                 }
         }
         <span class="cov8" title="1">cfg.Plans = bplans
+        plans = cfg.Plans
         bdms := tensor.Sprintf("%.3g", bdm, 0)
-        fmt.Println("Best: max:", bmax, "\tavg:", bavg, "\tdm\n", bdms, cfg.PrintPlans(bplans))
-        errors.Log(jsonx.Save(bplans, ev.Filename("plans")))</span>
+        fmt.Println("Best: max:", bmax, "\tavg:", bavg, "\tdm\n", bdms, cfg.PrintPlans(bplans))</span>
+        // errors.Log(jsonx.Save(bplans, ev.Filename("plans")))
 }
 </pre>
 		
@@ -38899,7 +38918,6 @@ package consatenv
 //go:generate core generate -add-types -add-funcs -gosl
 
 import (
-        "embed"
         "fmt"
         "math"
         "sync"
@@ -38910,8 +38928,8 @@ import (
         "github.com/emer/emergent/v2/popcode"
 )
 
-//go:embed *.json
-var embedfs embed.FS
+// //go:embed *.json
+// var embedfs embed.FS
 
 var (
         Debug = false
@@ -38967,17 +38985,17 @@ type ConSatEnv struct {
         // Configuration options.
         Configs Config
 
-        // NItems is the number of items to use
-        NItems int
-
         // data-parallel n
         NData int
 
         // data-parallel index
         Di int
 
-        // Trial counts up NItems for indexing
+        // Trial counts for one epoch
         Trial env.Counter
+
+        // ItemCtr counts over items to present
+        ItemCtr env.Counter
 
         // named states
         States map[string]*tensor.Float32
@@ -39011,11 +39029,12 @@ func (ev *ConSatEnv) Defaults() <span class="cov8" title="1">{
 }</span>
 
 // Config configures the world
-func (ev *ConSatEnv) Config(ndata, di int, rndseed int64) <span class="cov0" title="0">{
+func (ev *ConSatEnv) Config(trials, ndata, di int, rndseed int64) <span class="cov0" title="0">{
         cfg := &amp;ev.Configs
         nc := cfg.NChannels
         nf := cfg.NFeatures
         npop := cfg.PopCodeUnits
+        ev.Trial.Max = trials
         ev.NData = ndata
         ev.Di = di
         ev.RunRandSeed = rndseed
@@ -39026,23 +39045,18 @@ func (ev *ConSatEnv) Config(ndata, di int, rndseed int64) <span class="cov0" tit
 }</span>
 
 func (ev *ConSatEnv) Init(run int) <span class="cov0" title="0">{
+        ev.InitOpen()
         if ev.RunRandSeed == 0 </span><span class="cov0" title="0">{
                 ev.RunRandSeed = 173
         }</span>
         <span class="cov0" title="0">randx.InitSysRand(&amp;ev.Rand, ev.RunRandSeed*(int64(run)+1))
-        ev.InitOpen()
         np := len(order)
         neven := np / (2 * ev.NData) // testing and training
-        if ev.NItems &gt; 0 </span><span class="cov0" title="0">{
-                ev.NItems = min(ev.NItems, neven)
-        }</span> else<span class="cov0" title="0"> {
-                ev.NItems = neven
-        }</span>
-        <span class="cov0" title="0">ni := ev.NItems
-        ev.Trial.Max = ni
         ev.Trial.Init()
-        st := ni * ev.Di
-        ev.Items = order[st : st+ni]
+        ev.ItemCtr.Max = neven
+        ev.ItemCtr.Init()
+        st := neven * ev.Di
+        ev.Items = order[st : st+neven]
         ev.Order = ev.Rand.Perm(len(ev.Items))</span>
 }
 
@@ -39059,10 +39073,11 @@ func (ev *ConSatEnv) String() string <span class="cov0" title="0">{
 
 // Step does one step.
 func (ev *ConSatEnv) Step() bool <span class="cov0" title="0">{
-        if ev.Trial.Incr() </span><span class="cov0" title="0">{
+        ev.Trial.Incr()
+        if ev.ItemCtr.Incr() </span><span class="cov0" title="0">{
                 randx.PermuteInts(ev.Order, ev.Rand)
         }</span>
-        <span class="cov0" title="0">ev.Item = ev.Items[ev.Order[ev.Trial.Cur]]
+        <span class="cov0" title="0">ev.Item = ev.Items[ev.Order[ev.ItemCtr.Cur]]
         ev.Render(ev.Item)
         return true</span>
 }
@@ -39137,7 +39152,7 @@ func (ev *ConSatEnv) ReconOnErr(tsr *tensor.Float32) float64 <span class="cov0" 
                                 continue</span>
                         }
                         <span class="cov0" title="0">nin++
-                        vmin, vmax := ev.ValMinMax(v)
+                        vmin, vmax := ev.ValMinMaxFull(v)
                         sv := tsr.SubSpace(ft, ch).(*tensor.Float32)
                         dv := cfg.PopCode.Decode(sv.Values)
                         if dv &lt; vmin || dv &gt; vmax </span><span class="cov0" title="0">{
@@ -39174,7 +39189,7 @@ func (ev *ConSatEnv) ReconOffErr(tsr *tensor.Float32, good bool) float64 <span c
                         tvs := cats[c][ft]
                         ok := false
                         for _, v := range tvs </span><span class="cov0" title="0">{
-                                vmin, vmax := ev.ValMinMax(v)
+                                vmin, vmax := ev.ValMinMaxFull(v)
                                 if dv &gt;= vmin &amp;&amp; dv &lt;= vmax </span><span class="cov0" title="0">{
                                         ok = true
                                         break</span>
@@ -39199,8 +39214,6 @@ import (
         "fmt"
         "math"
 
-        "cogentcore.org/core/base/errors"
-        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/lab/base/randx"
 )
 
@@ -39392,8 +39405,8 @@ func (ev *ConSatEnv) MakeItems() (train, test []Item) <span class="cov8" title="
         }
 
         <span class="cov8" title="1">order = ev.Rand.Perm(nccs)
-        errors.Log(jsonx.Save(items, ev.Filename("items")))
-        errors.Log(jsonx.Save(order, ev.Filename("order")))
+        // errors.Log(jsonx.Save(items, ev.Filename("items")))
+        // errors.Log(jsonx.Save(order, ev.Filename("order")))
 
         // if Debug {
         fmt.Println("pgood:", pgood, "pfreq:", pfreq)
@@ -39596,7 +39609,7 @@ var PathParams = axon.PathSheets{
                         }</span>},
                 {Sel: "#PlanToRecon", Doc: "direct top-down biasing",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
-                                pt.PathScale.Rel = 0.4 // 0.2 &gt; 0.3
+                                pt.PathScale.Rel = 0.1 // 0.2 &gt; 0.3
                         }</span>},
                 {Sel: "#ReconToPlan", Doc: "short-cut input",
                         Set: func(pt *axon.PathParams) <span class="cov0" title="0">{
