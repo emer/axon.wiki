@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/emer/axon/v2/axon/enumgen.go (8.3%)</option>
 				
-				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.3%)</option>
+				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.6%)</option>
 				
 				<option value="file11">github.com/emer/axon/v2/axon/helpers.go (0.0%)</option>
 				
@@ -219,7 +219,7 @@
 				
 				<option value="file81">github.com/emer/axon/v2/mvmaxon/gen_github_com_emer_axon_v2_kinase.go (100.0%)</option>
 				
-				<option value="file82">github.com/emer/axon/v2/mvmaxon/mvmaxon.go (75.0%)</option>
+				<option value="file82">github.com/emer/axon/v2/mvmaxon/mvmaxon.go (76.9%)</option>
 				
 				<option value="file83">github.com/emer/axon/v2/mvmaxon/symbols.go (100.0%)</option>
 				
@@ -7214,7 +7214,8 @@ func GPUInit() {
 }
 
 // GPURelease releases the GPU compute system resources.
-// Call this at program exit.
+// Call this at program exit, or when done with the GPU:
+// it turns off UseGPU, and GPUInit then initializes it again.
 func GPURelease() {
         <span class="cov8" title="1">if GPUSystem != nil </span>{
                 <span class="cov0" title="0">GPUSystem.Release()
@@ -7223,9 +7224,11 @@ func GPURelease() {
 
         <span class="cov8" title="1">if !BorrowedGPU &amp;&amp; ComputeGPU != nil </span>{
                 <span class="cov0" title="0">ComputeGPU.Release()
-</span>        
-        }
-        <span class="cov8" title="1">ComputeGPU = nil</span>
+</span>        }
+        <span class="cov8" title="1">ComputeGPU = nil
+        BorrowedGPU = false
+        GPUInitialized = false
+        UseGPU = false</span>
 }
 
 // RunAdaptGiLayer runs the AdaptGiLayer kernel with given number of elements,
@@ -14655,9 +14658,14 @@ func LooperCycleGetNeurons(ls *looper.Stacks, net *Network, viewFunc func(mode e
 }
 
 // LooperCycleStartFunc returns a standard looper OnStart function at Cycle level,
-// which runs every cycle and updates the view.
+// which runs every cycle and updates the view. It makes the network the
+// current one first, in case another sim has made its own network current
+// since this one last ran.
 func LooperCycleStartFunc(ls *looper.Stacks, net *Network, viewFunc func(mode enums.Enum) *NetViewUpdate, cycle, mode enums.Enum) func() {
         <span class="cov0" title="0">return func() </span>{
+                <span class="cov0" title="0">if CurrentNetwork != net </span>{
+                        <span class="cov0" title="0">net.SetAsCurrent()
+</span>                }
                 <span class="cov0" title="0">getNeurons := LooperCycleGetNeurons(ls, net, viewFunc, cycle, mode)
                 net.Cycle(getNeurons)
                 if UseGPU &amp;&amp; !getNeurons </span>{
@@ -25512,7 +25520,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.PathSe
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.PathSearches", IDName: "path-searches", Doc: "PathSearches is a list of parameter Search elements."})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Params", IDName: "params", Doc: "Params contains the [LayerParams] and [PathParams] parameter setting functions\nprovided by the [emergent] [params] package.", Fields: []types.Field{{Name: "Layer", Doc: "Layer has the parameters to apply to the [LayerParams] for layers."}, {Name: "Path", Doc: "Path has the parameters to apply to the [PathParams] for paths."}, {Name: "ExtraSheets", Doc: "ExtraSheets has optional additional sheets of parameters to apply\nafter the default Base sheet. Use \"Script\" for default Script sheet.\nMultiple names separated by spaces can be used (don't put spaces in Sheet names!)"}, {Name: "Tag", Doc: "Tag is an optional additional tag to add to log file names to identify\na specific run of the model (typically set by a config file or args)."}, {Name: "Script", Doc: "Script is a parameter setting script, which adds to the Layer and Path sheets\ntypically using the \"Script\" set name."}, {Name: "Interp", Doc: "Interp is the yaegi interpreter for running the script."}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Params", IDName: "params", Doc: "Params contains the [LayerParams] and [PathParams] parameter setting functions\nprovided by the [emergent] [params] package.", Fields: []types.Field{{Name: "Layer", Doc: "Layer has the parameters to apply to the [LayerParams] for layers."}, {Name: "Path", Doc: "Path has the parameters to apply to the [PathParams] for paths."}, {Name: "ExtraSheets", Doc: "ExtraSheets has optional additional sheets of parameters to apply\nafter the default Base sheet. Use \"Script\" for default Script sheet.\nMultiple names separated by spaces can be used (don't put spaces in Sheet names!)"}, {Name: "Tag", Doc: "Tag is an optional additional tag to add to log file names to identify\na specific run of the model (typically set by a config file or args)."}, {Name: "Script", Doc: "Script is a parameter setting script, which adds to the Layer and Path sheets\ntypically using the \"Script\" set name."}, {Name: "Interp", Doc: "Interp is the mvm interpreter for running the script."}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Path", IDName: "path", Doc: "Path implements axon spiking communication and learning.", Embeds: []types.Field{{Name: "PathBase"}}, Fields: []types.Field{{Name: "Params", Doc: "path parameters."}, {Name: "Send", Doc: "sending layer for this pathway."}, {Name: "Recv", Doc: "receiving layer for this pathway."}, {Name: "Type", Doc: "type of pathway."}, {Name: "DefaultParams", Doc: "DefaultParams are functions to apply parameters prior to user-set\nparameters. These are useful for specific functionality in specialized\nbrain areas (e.g., Rubicon, BG etc) not associated with a path type,\nwhich otherwise is used to hard-code initial default parameters."}, {Name: "RecvConNAvgMax", Doc: "average and maximum number of recv connections in the receiving layer"}, {Name: "SendConNAvgMax", Doc: "average and maximum number of sending connections in the sending layer"}, {Name: "SynStIndex", Doc: "start index into global Synapse array:"}, {Name: "NSyns", Doc: "number of synapses in this pathway"}, {Name: "RecvCon", Doc: "starting offset and N cons for each recv neuron, for indexing into the RecvSynIndex array of indexes into the Syns synapses, which are organized sender-based.  This is locally managed during build process, but also copied to network global PathRecvCons slice for GPU usage."}, {Name: "RecvSynIndex", Doc: "index into Syns synaptic state for each sending unit and connection within that, for the sending pathway which does not own the synapses, and instead indexes into recv-ordered list"}, {Name: "RecvConIndex", Doc: "for each recv synapse, this is index of *sending* neuron  It is generally preferable to use the Synapse SendIndex where needed, instead of this slice, because then the memory access will be close by other values on the synapse."}, {Name: "SendCon", Doc: "starting offset and N cons for each sending neuron, for indexing into the Syns synapses, which are organized sender-based.  This is locally managed during build process, but also copied to network global PathSendCons slice for GPU usage."}, {Name: "SendConIndex", Doc: "index of other neuron that receives the sender's synaptic input, ordered by the sending layer's order of units as the outer loop, and SendCon.N receiving units within that.  It is generally preferable to use the Synapse RecvIndex where needed, instead of this slice, because then the memory access will be close by other values on the synapse."}}})
 
@@ -30394,6 +30402,7 @@ import (
         "cogentcore.org/core/text/textcore"
         "cogentcore.org/lab/goal/interpreter"
         "cogentcore.org/lab/mvmlab"
+        "github.com/emer/emergent/v2/mvmemergent"
 )
 
 func init() {
@@ -30430,13 +30439,14 @@ type Interpreter struct {
 }
 
 // NewInterpreter returns a new [Interpreter] writing its output to out, with
-// the symbols of the axon packages imported, in addition to those of
+// the symbols of the axon and emergent packages imported, in addition to those of
 // [mvmlab.UseGUI], and the names of [mvmcore.DotPackage], such as b, the
 // parent widget of the code.
 func NewInterpreter(out io.Writer) (*Interpreter, error) {
         <span class="cov8" title="1">in := &amp;Interpreter{interpreter.NewInterpreter(interpreter.Options{Stdout: out})}
         Load()
-        mvmlab.UseGUI(in.Interpreter, Values, map[string]map[string]reflect.Value{mvmcore.DotPackage: mvmcore.DotValues()})
+        mvmemergent.Load()
+        mvmlab.UseGUI(in.Interpreter, Values, mvmemergent.Values, map[string]map[string]reflect.Value{mvmcore.DotPackage: mvmcore.DotValues()})
         in.Config()
         if _, err := in.Interp.Eval("goal", fmt.Sprintf("import . %q\n", mvmcore.DotPackage)); err != nil </span>{
                 <span class="cov0" title="0">return nil, err
@@ -31307,6 +31317,11 @@ type Sim struct {
 func Embed(b tree.Node, configFun func(ss *Sim, cfg *Config)) { <span class="cov0" title="0">egui.Embed[Sim, Config](b, configFun) }</span>
 func (ss *Sim) SetConfig(cfg *Config)                         { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body                              { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -34300,6 +34315,11 @@ type Sim struct {
 func Embed(b tree.Node, configFun func(ss *Sim, cfg *Config)) { <span class="cov0" title="0">egui.Embed[Sim, Config](b, configFun) }</span>
 func (ss *Sim) SetConfig(cfg *Config)                         { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body                              { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -37372,6 +37392,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -38952,6 +38977,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -40428,6 +40458,11 @@ func Embed(b tree.Node, configFun func(ss *Sim, cfg *Config)) { <span class="cov
 func (ss *Sim) SetConfig(cfg *Config)                         { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body                              { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -41781,6 +41816,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -43348,6 +43388,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -46828,6 +46873,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -50112,6 +50162,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -51193,6 +51248,11 @@ type Sim struct {
 func Embed(b tree.Node, configFun func(ss *Sim, cfg *Config)) { <span class="cov0" title="0">egui.Embed[Sim, Config](b, configFun) }</span>
 func (ss *Sim) SetConfig(cfg *Config)                         { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body                              { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ShouldDisplay(field string) bool {
         <span class="cov0" title="0">switch field </span>{
@@ -54240,6 +54300,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -56090,6 +56155,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -57104,6 +57174,11 @@ func Embed(b tree.Node, configFun func(ss *Sim, cfg *Config)) { <span class="cov
 func (ss *Sim) SetConfig(cfg *Config)                         { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body                              { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) Defaults() {
         <span class="cov0" title="0">ss.Config.Defaults()
         ss.Ge = 0.15
@@ -57227,6 +57302,9 @@ func (ss *Sim) RunCycles() {
 
 // NeuronUpdate updates the neuron.
 func (ss *Sim) NeuronUpdate(nt *axon.Network, inputOn bool) {
+        <span class="cov0" title="0">if axon.CurrentNetwork != nt </span>{ // another sim can have made its network current
+                <span class="cov0" title="0">nt.SetAsCurrent()
+</span>        }
         <span class="cov0" title="0">ly := nt.LayerByName("Neuron")
         ni := int(ly.NeurStIndex)
         di := 0
@@ -58307,6 +58385,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -59786,6 +59869,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -61828,6 +61916,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -62893,6 +62986,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -64014,6 +64112,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
@@ -65287,6 +65390,11 @@ type Sim struct {
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
 
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
+
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
         tensorfs.CurRoot = ss.Root
@@ -66187,6 +66295,11 @@ type Sim struct {
 
 func (ss *Sim) SetConfig(cfg *Config) { <span class="cov0" title="0">ss.Config = cfg }</span>
 func (ss *Sim) Body() *core.Body      { <span class="cov0" title="0">return ss.GUI.Body }</span>
+
+// Destroy releases the GPU resources of the sim when its GUI is destroyed,
+// as when its page in a content app is left (see egui.Embed), so that the
+// next sim initializes the GPU for itself.
+func (ss *Sim) Destroy() { <span class="cov0" title="0">axon.GPURelease() }</span>
 
 func (ss *Sim) ConfigSim() {
         <span class="cov0" title="0">ss.Root, _ = tensorfs.NewDir("Root")
