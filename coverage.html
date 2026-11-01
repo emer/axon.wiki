@@ -55,13 +55,13 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (43.9%)</option>
+				<option value="file0">github.com/emer/axon/v2/axon/act-layer.go (44.1%)</option>
 				
-				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (62.6%)</option>
+				<option value="file1">github.com/emer/axon/v2/axon/act-net.go (63.1%)</option>
 				
 				<option value="file2">github.com/emer/axon/v2/axon/act-path.go (83.0%)</option>
 				
-				<option value="file3">github.com/emer/axon/v2/axon/act.go (72.2%)</option>
+				<option value="file3">github.com/emer/axon/v2/axon/act.go (71.3%)</option>
 				
 				<option value="file4">github.com/emer/axon/v2/axon/blanovelprjn.go (0.0%)</option>
 				
@@ -73,9 +73,9 @@
 				
 				<option value="file8">github.com/emer/axon/v2/axon/deep-path.go (0.0%)</option>
 				
-				<option value="file9">github.com/emer/axon/v2/axon/enumgen.go (8.3%)</option>
+				<option value="file9">github.com/emer/axon/v2/axon/enumgen.go (8.0%)</option>
 				
-				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.6%)</option>
+				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.7%)</option>
 				
 				<option value="file11">github.com/emer/axon/v2/axon/helpers.go (0.0%)</option>
 				
@@ -555,6 +555,7 @@ package axon
 
 import (
         // "fmt"
+
         "cogentcore.org/core/gpu"
         "cogentcore.org/core/math32"
         "cogentcore.org/lab/tensor"
@@ -1495,8 +1496,8 @@ func (ly *LayerParams) DecayStateNeuronsAll(ctx *Context, decay, glong, ahp floa
         }
 }
 
-// NewStateLayer does NewState at the layer level, called
-func (ly *LayerParams) NewStateLayer(ctx *Context) {
+// MinusPhaseStartLayer does MinusPhaseStart at the layer level, called
+func (ly *LayerParams) MinusPhaseStartLayer(ctx *Context) {
         <span class="cov8" title="1">actMinusAvg := float32(0)
         actPlusAvg := float32(0)
         np := uint32(ly.Indexes.NPools)
@@ -1512,7 +1513,7 @@ func (ly *LayerParams) NewStateLayer(ctx *Context) {
 </span>
                 <span class="cov8" title="1">for spi := uint32(0); spi &lt; np; spi++ </span>{
                         <span class="cov8" title="1">pi := ly.PoolIndex(spi)
-                        ly.NewStatePool(ctx, pi, di) // also calls DecayState on pool
+                        ly.MinusPhaseStartPool(ctx, pi, di) // also calls DecayState on pool
 </span>                }
         }
 
@@ -1522,7 +1523,7 @@ func (ly *LayerParams) NewStateLayer(ctx *Context) {
         actMinusAvg *= davg
         actPlusAvg *= davg
         for di := uint32(0); di &lt; ctx.NData; di++ </span>{
-                <span class="cov8" title="1">ly.NewStateLayerActAvg(ctx, di, actMinusAvg, actPlusAvg)
+                <span class="cov8" title="1">ly.MinusPhaseStartLayerActAvg(ctx, di, actMinusAvg, actPlusAvg)
 </span>        }
 
         <span class="cov8" title="1">if ly.Acts.Decay.GBuffs.IsTrue() </span>{
@@ -1534,9 +1535,9 @@ func (ly *LayerParams) NewStateLayer(ctx *Context) {
         }
 }
 
-// NewStateLayerActAvg updates ActAvg.ActMAvg and ActPAvg based on current values
+// MinusPhaseStartLayerActAvg updates ActAvg.ActMAvg and ActPAvg based on current values
 // that have been averaged across NData already.
-func (ly *LayerParams) NewStateLayerActAvg(ctx *Context, di uint32, actMinusAvg, actPlusAvg float32) {
+func (ly *LayerParams) MinusPhaseStartLayerActAvg(ctx *Context, di uint32, actMinusAvg, actPlusAvg float32) {
         <span class="cov8" title="1">mavg := LayerStates.Value3D(int(ly.Index), int(di), int(LayerActMAvg))
         pavg := LayerStates.Value3D(int(ly.Index), int(di), int(LayerActPAvg))
         ly.Inhib.ActAvg.AvgFromAct(&amp;mavg, actMinusAvg, ly.Acts.Dt.LongAvgDt)
@@ -1545,7 +1546,7 @@ func (ly *LayerParams) NewStateLayerActAvg(ctx *Context, di uint32, actMinusAvg,
         LayerStates.Set3D(pavg, int(ly.Index), int(di), int(LayerActPAvg))
 </span>}
 
-func (ly *LayerParams) NewStatePool(ctx *Context, pi, di uint32) {
+func (ly *LayerParams) MinusPhaseStartPool(ctx *Context, pi, di uint32) {
         <span class="cov8" title="1">PoolsInt.Set3D(0, int(pi), int(di), int(Clamped))
         if ly.Acts.Clamp.Add.IsFalse() &amp;&amp; ly.IsInput() </span>{
                 <span class="cov8" title="1">PoolsInt.Set3D(1, int(pi), int(di), int(Clamped))
@@ -1554,9 +1555,9 @@ func (ly *LayerParams) NewStatePool(ctx *Context, pi, di uint32) {
         PoolsInt.Set3D(0, int(pi), int(di), int(PoolGated))</span>
 }
 
-// NewStateNeuron handles all initialization at start of new input pattern.
+// MinusPhaseStartNeuron handles all initialization at start of new input pattern.
 // Should already have presented the external input to the network at this point.
-func (ly *LayerParams) NewStateNeuron(ctx *Context, ni, di uint32) {
+func (ly *LayerParams) MinusPhaseStartNeuron(ctx *Context, ni, di uint32) {
         <span class="cov8" title="1">Neurons.Set3D(Neurons.Value3D(int(ni), int(di), int(Burst)), int(ni), int(di), int(BurstPrv))
         Neurons.Set3D(Neurons.Value3D(int(ni), int(di), int(CaD)), int(ni), int(di), int(CaDPrev))
         Neurons.Set3D(0.0, int(ni), int(di), int(CaPMax))
@@ -1581,13 +1582,10 @@ func (ly *LayerParams) Beta2Neuron(ctx *Context, ni, di uint32) {
 
 ////////  Minus Phase
 
-func (ly *LayerParams) MinusPhasePool(ctx *Context, pi uint32) {
+func (ly *LayerParams) MinusPhaseEndPool(ctx *Context, pi uint32) {
         <span class="cov8" title="1">for di := uint32(0); di &lt; ctx.NData; di++ </span>{
                 <span class="cov8" title="1">PoolCycleToMinus(pi, di)
-                if ly.Acts.Clamp.Add.IsFalse() &amp;&amp; ly.IsTarget() </span>{
-                        <span class="cov8" title="1">PoolsInt.Set3D(1, int(pi), int(di), int(Clamped))
-</span>                }
-        }
+</span>        }
         <span class="cov8" title="1">if PoolIxs.Value2D(int(pi), int(PoolIsLayer)) == 0 </span>{
                 <span class="cov0" title="0">return
 </span>        }
@@ -1614,8 +1612,8 @@ func (ly *LayerParams) AvgGeM(ctx *Context, di uint32, geIntMinusMax, giIntMinus
         LayerStates.Set3D(gim, int(ly.Index), int(di), int(LayerAvgMaxGiM))
 </span>}
 
-// MinusPhaseNeuron does neuron level minus-phase updating
-func (ly *LayerParams) MinusPhaseNeuron(ctx *Context, ni, di uint32) {
+// MinusPhaseEndNeuron does neuron level minus-phase updating
+func (ly *LayerParams) MinusPhaseEndNeuron(ctx *Context, ni, di uint32) {
         <span class="cov8" title="1">Neurons.Set3D(Neurons.Value3D(int(ni), int(di), int(ActInt)), int(ni), int(di), int(ActM))
 </span>}
 
@@ -1628,6 +1626,18 @@ func (ly *LayerParams) MinusPhasePost(ctx *Context) {
                 <span class="cov0" title="0">ly.DecayStateNeuronsAll(ctx, 1, 1, 0)</span>
         default:<span class="cov8" title="1"></span>
         }
+}
+
+// PlusPhaseStartPool does pool level plus-phase start:
+// sets clamping for Clamp.Add = true, ClampPlus = Clamp layers.
+func (ly *LayerParams) PlusPhaseStartPool(ctx *Context, pi uint32) {
+        <span class="cov8" title="1">if !ly.IsInputOrTarget() || (ly.Acts.Clamp.Add.IsTrue() &amp;&amp; ly.Acts.Clamp.ClampPlus != ClampPlusClamp) </span>{
+                <span class="cov8" title="1">return
+</span>        }
+
+        <span class="cov8" title="1">for di := uint32(0); di &lt; ctx.NData; di++ </span>{
+                <span class="cov8" title="1">PoolsInt.Set3D(1, int(pi), int(di), int(Clamped))
+</span>        }
 }
 
 // PlusPhaseStartNeuron does neuron level plus-phase start:
@@ -2017,8 +2027,8 @@ func (nt *Network) MinusPhaseStart() {
         nd := int(nix.NNeurons * ctx.NData)
         ctx.MinusPhaseStart()
         ToGPUCtxGlobal()
-        RunNewStateLayer(int(nix.NLayers))
-        RunNewStateNeuron(nd)
+        RunMinusPhaseStartLayer(int(nix.NLayers))
+        RunMinusPhaseStartNeuron(nd)
 </span>}
 
 // InitExt initializes external input state.
@@ -2077,8 +2087,8 @@ func (nt *Network) MinusPhaseEnd() {
         <span class="cov8" title="1">nix := nt.NetIxs()
         ctx := nt.Context()
         nd := int(nix.NNeurons * ctx.NData)
-        RunMinusPhasePool(int(nix.NPools))
-        RunMinusPhaseNeuron(nd)
+        RunMinusPhaseEndPool(int(nix.NPools))
+        RunMinusPhaseEndNeuron(nd)
         RunMinusPhasePost(int(nix.NLayers))
         RunDoneLayersNeurons() // this is critical for action-taking models to have the minus phase state
 </span>}
@@ -2091,6 +2101,7 @@ func (nt *Network) PlusPhaseStart() {
         nd := int(nix.NNeurons * ctx.NData)
 </span>
         <span class="cov8" title="1">RunPlusPhaseStartContext(1)
+        RunPlusPhaseStartPool(int(nix.NPools))
         RunPlusPhaseStartNeuron(nd)
 </span>}
 
@@ -2253,19 +2264,19 @@ func ApplyExtsNeuron(i uint32) { //gosl:kernel
         Layers[li].ApplyExtsNeuron(ni, di)</span>
 }
 
-// NewStateLayer is the kernel over Layers (not Data)
+// MinusPhaseStartLayer is the kernel over Layers (not Data)
 // which does new state on pools as well.
-func NewStateLayer(li uint32) { //gosl:kernel
+func MinusPhaseStartLayer(li uint32) { //gosl:kernel
         <span class="cov8" title="1">ctx := GetCtx(0)
         if li &gt;= NetworkIxs[0].NLayers </span>{
                 <span class="cov0" title="0">return
 </span>        }
-        <span class="cov8" title="1">Layers[li].NewStateLayer(ctx)</span>
+        <span class="cov8" title="1">Layers[li].MinusPhaseStartLayer(ctx)</span>
 }
 
-// NewStateNeuron is the kernel over Neurons * Data to
+// MinusPhaseStartNeuron is the kernel over Neurons * Data to
 // do new state on neurons (decay).
-func NewStateNeuron(i uint32) { //gosl:kernel
+func MinusPhaseStartNeuron(i uint32) { //gosl:kernel
         <span class="cov8" title="1">ctx := GetCtx(0)
         ni := ctx.ItemIndex(i)
         if ni &gt;= NetworkIxs[0].NNeurons </span>{
@@ -2273,7 +2284,7 @@ func NewStateNeuron(i uint32) { //gosl:kernel
 </span>        }
         <span class="cov8" title="1">di := ctx.DataIndex(i)
         li := NeuronIxs.Value2D(int(ni), int(NrnLayIndex))
-        Layers[li].NewStateNeuron(ctx, ni, di)</span>
+        Layers[li].MinusPhaseStartNeuron(ctx, ni, di)</span>
 }
 
 // InitGBuffsPath is the kernel over Paths to
@@ -2314,20 +2325,20 @@ func Beta2Neuron(i uint32) { //gosl:kernel
 
 ////////  Minus Phase
 
-// MinusPhasePool is the kernel over Pools to
+// MinusPhaseEndPool is the kernel over Pools to
 // do pool-level updating after end of minus phase.
-func MinusPhasePool(pi uint32) { //gosl:kernel
+func MinusPhaseEndPool(pi uint32) { //gosl:kernel
         <span class="cov8" title="1">ctx := GetCtx(0)
         if pi &gt;= NetworkIxs[0].NPools </span>{
                 <span class="cov0" title="0">return
 </span>        }
         <span class="cov8" title="1">li := PoolIxs.Value2D(int(pi), int(PoolLayerIdx))
-        Layers[li].MinusPhasePool(ctx, pi)</span>
+        Layers[li].MinusPhaseEndPool(ctx, pi)</span>
 }
 
-// MinusPhaseNeuron is the kernel over Neurons * Data to
+// MinusPhaseEndNeuron is the kernel over Neurons * Data to
 // do neuron-level updating after end of minus phase.
-func MinusPhaseNeuron(i uint32) { //gosl:kernel
+func MinusPhaseEndNeuron(i uint32) { //gosl:kernel
         <span class="cov8" title="1">ctx := GetCtx(0)
         ni := ctx.ItemIndex(i)
         if ni &gt;= NetworkIxs[0].NNeurons </span>{
@@ -2335,7 +2346,7 @@ func MinusPhaseNeuron(i uint32) { //gosl:kernel
 </span>        }
         <span class="cov8" title="1">di := ctx.DataIndex(i)
         li := NeuronIxs.Value2D(int(ni), int(NrnLayIndex))
-        Layers[li].MinusPhaseNeuron(ctx, ni, di)</span>
+        Layers[li].MinusPhaseEndNeuron(ctx, ni, di)</span>
 }
 
 // MinusPhasePost does special algorithm post processing.
@@ -2354,6 +2365,17 @@ func PlusPhaseStartContext(i uint32) { //gosl:kernel read-write:Ctx
 </span>        }
         <span class="cov8" title="1">ctx := GetCtx(0)
         ctx.PlusPhaseStart()</span>
+}
+
+// PlusPhaseStartPool is the kernel over Pools to
+// do pool-level updating at start of plus phase.
+func PlusPhaseStartPool(pi uint32) { //gosl:kernel
+        <span class="cov8" title="1">ctx := GetCtx(0)
+        if pi &gt;= NetworkIxs[0].NPools </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov8" title="1">li := PoolIxs.Value2D(int(pi), int(PoolLayerIdx))
+        Layers[li].PlusPhaseStartPool(ctx, pi)</span>
 }
 
 // PlusPhaseStartNeuron is the kernel over Neurons * Data to
@@ -2749,7 +2771,7 @@ func (pt *PathParams) InitGBuffs(ctx *Context) {
 </pre>
 		
 		<pre class="file" id="file3" style="display: none">// Code generated by "goal build"; DO NOT EDIT.
-//line act.goal:1
+//line /Users/oreilly/go/src/github.com/emer/axon/v2/axon/act.goal:1
 // Copyright (c) 2019, The Emergent Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
@@ -3350,6 +3372,25 @@ func (an *SpikeNoiseParams) PGi(ctx *Context, p *float32, ni, di uint32) float32
 
 ////////  ClampParams
 
+// ClampPlus are options for clamping in the plus phase, only applicable
+// for the Add option in [ClampParams].
+type ClampPlus int32 //enums:enum -trimprefix=ClampPlus
+
+const (
+        // Add adds the external input EXT to the Ge, as it works
+        // in the minus phase, when the Add option is activated.
+        ClampPlusAdd ClampPlus = iota
+
+        // Mod makes the total net Ge modulated by the Ext external
+        // input value: i.e., if there is a zero in Ext, then the corresponding
+        // Ge is 0
+        ClampPlusMod
+
+        // Clamp does hard-clamping of external input in the plus phase,
+        // as if the Add option was not selected.
+        ClampPlusClamp
+)
+
 // ClampParams specify how external inputs drive excitatory conductances
 // (like a current clamp) -- either adds or overwrites existing conductances.
 // Noise is added in either case.
@@ -3366,11 +3407,13 @@ type ClampParams struct {
         // but may be ok for input layers.
         Add slbool.Bool `default:"false"`
 
+        // ClampPlus are options for clamping in the plus phase, only applicable
+        // for the Add option in [ClampParams].
+        ClampPlus ClampPlus
+
         // ErrThr is the threshold on neuron Act activity to count as active for
         // computing the error relative to target in PctErr method.
         ErrThr float32 `default:"0.5"`
-
-        pad float32
 }
 
 func (cp *ClampParams) Update() {<span class="cov8" title="1"></span>
@@ -3380,6 +3423,25 @@ func (cp *ClampParams) Defaults() {
         <span class="cov8" title="1">cp.Ge = 0.8
         cp.ErrThr = 0.5
 </span>}
+
+func (cp *ClampParams) ShouldDisplay(field string) bool {
+        <span class="cov0" title="0">switch field </span>{
+        case "ClampPlus":
+                <span class="cov0" title="0">return cp.Add.IsTrue()</span>
+        default:
+                <span class="cov0" title="0">return true</span>
+        }
+}
+
+func (cp *ClampParams) IsAdd(plusPhase bool) bool {
+        <span class="cov8" title="1">if cp.Add.IsFalse() </span>{
+                <span class="cov8" title="1">return false
+</span>        }
+        <span class="cov0" title="0">if !plusPhase </span>{
+                <span class="cov0" title="0">return true
+</span>        }
+        <span class="cov0" title="0">return cp.ClampPlus != ClampPlusClamp</span>
+}
 
 ////////  SMaintParams
 
@@ -4084,22 +4146,32 @@ func (ac *ActParams) GeFromSyn(ctx *Context, ni, di uint32, geSyn, geExt float32
         <span class="cov8" title="1">Neurons.Set3D(0.0, int(ni), int(di), int(GeExt))
         geS := geSyn
         geE := geExt
-        if ac.Clamp.Add.IsTrue() &amp;&amp; NeuronHasFlag(NeuronHasExt, ni, di) </span>{
-                <span class="cov0" title="0">Neurons.Set3D(Neurons.Value3D(int(ni), int(di), int(Ext))*ac.Clamp.Ge, int(ni), int(di), int(GeExt))
-                geS += Neurons.Value3D(int(ni), int(di), int(GeExt))
-</span>        }
+        geNew := geS + geE
+</span>
+        <span class="cov8" title="1">if NeuronHasFlag(NeuronHasExt, ni, di) </span>{
+                <span class="cov8" title="1">ext := Neurons.Value3D(int(ni), int(di), int(Ext))
+                pp := ctx.PlusPhase.IsTrue()
+                if ac.Clamp.IsAdd(pp) </span>{
+                        <span class="cov0" title="0">geExt := ext * ac.Clamp.Ge
+                        Neurons.Set3D(geExt, int(ni), int(di), int(GeExt))
+                        geS += geExt
+                        geNew = geS + geE
+                        if pp &amp;&amp; ac.Clamp.ClampPlus == ClampPlusMod </span>{
+                                <span class="cov0" title="0">geNew *= ext
+</span>                        }
+                } else {
+                        <span class="cov8" title="1">geS = ext * ac.Clamp.Ge
+                        Neurons.Set3D(geS, int(ni), int(di), int(GeExt))
+                        geE = 0 // no extra in this case
+                        geNew = geS + geE
+</span>                }
+        }
 
-        <span class="cov8" title="1">if ac.Clamp.Add.IsFalse() &amp;&amp; NeuronHasFlag(NeuronHasExt, ni, di) </span>{
-                <span class="cov8" title="1">geS = Neurons.Value3D(int(ni), int(di), int(Ext)) * ac.Clamp.Ge
-                Neurons.Set3D(geS, int(ni), int(di), int(GeExt))
-                geE = 0 // no extra in this case
+        <span class="cov8" title="1">if geNew &lt; 0.0 </span>{
+                <span class="cov0" title="0">geNew = 0.0
 </span>        }
-
-        <span class="cov8" title="1">Neurons.Set3D(geS+geE, int(ni), int(di), int(Ge))
-        if Neurons.Value3D(int(ni), int(di), int(Ge)) &lt; 0.0 </span>{
-                <span class="cov0" title="0">Neurons.Set3D(0.0, int(ni), int(di), int(Ge))
-</span>        }
-        <span class="cov8" title="1">ac.AddGeNoise(ctx, ni, di)</span>
+        <span class="cov8" title="1">Neurons.Set3D(geNew, int(ni), int(di), int(Ge))
+        ac.AddGeNoise(ctx, ni, di)</span>
 }
 
 // AddGeNoise updates nrn.GeNoise if active
@@ -4451,7 +4523,7 @@ type Context struct { //types:add -setters
         PhaseCycle int32
 
         // Cycle within Trial: number of iterations of activation updating (settling)
-        // on the current state. This is reset at NewState.
+        // on the current state. This is reset at MinusPhaseStart.
         Cycle int32
 
         // ThetaCycles is the length of the theta cycle (i.e., Trial),
@@ -4484,7 +4556,7 @@ type Context struct { //types:add -setters
         // in simulation-time (not real world time), in seconds.
         Time float32
 
-        // TrialsTotal is the total trial count, which increments continuously in NewState
+        // TrialsTotal is the total trial count, which increments continuously in MinusPhaseStart
         // _only in Train mode_ from whenever it was last reset. Can be used for synchronizing
         // weight updates across nodes.
         TrialsTotal int32
@@ -5694,6 +5766,53 @@ func (i PathGTypes) MarshalText() ([]byte, error) { <span class="cov0" title="0"
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *PathGTypes) UnmarshalText(text []byte) error {
         <span class="cov0" title="0">return enums.UnmarshalText(i, text, "PathGTypes")
+</span>}
+
+var _ClampPlusValues = []ClampPlus{0, 1, 2}
+
+// ClampPlusN is the highest valid value for type ClampPlus, plus one.
+//
+//gosl:start
+const ClampPlusN ClampPlus = 3
+
+//gosl:end
+
+var _ClampPlusValueMap = map[string]ClampPlus{`Add`: 0, `Mod`: 1, `Clamp`: 2}
+
+var _ClampPlusDescMap = map[ClampPlus]string{0: `Add adds the external input EXT to the Ge, as it works in the minus phase, when the Add option is activated.`, 1: `Mod makes the total net Ge modulated by the Ext external input value: i.e., if there is a zero in Ext, then the corresponding Ge is 0`, 2: `Clamp does hard-clamping of external input in the plus phase, as if the Add option was not selected.`}
+
+var _ClampPlusMap = map[ClampPlus]string{0: `Add`, 1: `Mod`, 2: `Clamp`}
+
+// String returns the string representation of this ClampPlus value.
+func (i ClampPlus) String() string { <span class="cov0" title="0">return enums.String(i, _ClampPlusMap) }</span>
+
+// SetString sets the ClampPlus value from its string representation,
+// and returns an error if the string is invalid.
+func (i *ClampPlus) SetString(s string) error {
+        <span class="cov0" title="0">return enums.SetString(i, s, _ClampPlusValueMap, "ClampPlus")
+</span>}
+
+// Int64 returns the ClampPlus value as an int64.
+func (i ClampPlus) Int64() int64 { <span class="cov0" title="0">return int64(i) }</span>
+
+// SetInt64 sets the ClampPlus value from an int64.
+func (i *ClampPlus) SetInt64(in int64) { <span class="cov0" title="0">*i = ClampPlus(in) }</span>
+
+// Desc returns the description of the ClampPlus value.
+func (i ClampPlus) Desc() string { <span class="cov0" title="0">return enums.Desc(i, _ClampPlusDescMap) }</span>
+
+// ClampPlusValues returns all possible values for the type ClampPlus.
+func ClampPlusValues() []ClampPlus { <span class="cov0" title="0">return _ClampPlusValues }</span>
+
+// Values returns all possible values for the type ClampPlus.
+func (i ClampPlus) Values() []enums.Enum { <span class="cov0" title="0">return enums.Values(_ClampPlusValues) }</span>
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i ClampPlus) MarshalText() ([]byte, error) { <span class="cov0" title="0">return []byte(i.String()), nil }</span>
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *ClampPlus) UnmarshalText(text []byte) error {
+        <span class="cov0" title="0">return enums.UnmarshalText(i, text, "ClampPlus")
 </span>}
 
 var _GlobalScalarVarsValues = []GlobalScalarVars{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57}
@@ -7064,14 +7183,14 @@ func GPUInit() {
                 pl.AddVarUsed(1, "PoolIxs")
                 pl.AddVarUsed(2, "Pools")
                 pl.AddVarUsed(2, "PoolsInt")
-                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhaseNeuron.wgsl", sy)
+                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhaseEndNeuron.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
                 pl.AddVarUsed(0, "Layers")
                 pl.AddVarUsed(1, "NetworkIxs")
                 pl.AddVarUsed(1, "NeuronIxs")
                 pl.AddVarUsed(2, "Neurons")
-                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhasePool.wgsl", sy)
+                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhaseEndPool.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
                 pl.AddVarUsed(2, "LayerStates")
@@ -7079,7 +7198,6 @@ func GPUInit() {
                 pl.AddVarUsed(1, "NetworkIxs")
                 pl.AddVarUsed(1, "PoolIxs")
                 pl.AddVarUsed(2, "Pools")
-                pl.AddVarUsed(2, "PoolsInt")
                 pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhasePost.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
@@ -7090,7 +7208,7 @@ func GPUInit() {
                 pl.AddVarUsed(2, "NeuronAvgs")
                 pl.AddVarUsed(2, "Neurons")
                 pl.AddVarUsed(2, "PoolsInt")
-                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/NewStateLayer.wgsl", sy)
+                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhaseStartLayer.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
                 pl.AddVarUsed(2, "LayerStates")
@@ -7102,7 +7220,7 @@ func GPUInit() {
                 pl.AddVarUsed(2, "Pools")
                 pl.AddVarUsed(2, "PoolsInt")
                 pl.AddVarUsed(1, "RecvPathIxs")
-                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/NewStateNeuron.wgsl", sy)
+                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/MinusPhaseStartNeuron.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
                 pl.AddVarUsed(0, "Layers")
@@ -7146,6 +7264,13 @@ func GPUInit() {
                 pl.AddVarUsed(1, "NetworkIxs")
                 pl.AddVarUsed(1, "NeuronIxs")
                 pl.AddVarUsed(2, "Neurons")
+                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/PlusPhaseStartPool.wgsl", sy)
+                pl.AddVarUsed(0, "TensorStrides")
+                pl.AddVarUsed(2, "Ctx")
+                pl.AddVarUsed(0, "Layers")
+                pl.AddVarUsed(1, "NetworkIxs")
+                pl.AddVarUsed(1, "PoolIxs")
+                pl.AddVarUsed(2, "PoolsInt")
                 pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/PoolGi.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
@@ -7861,88 +7986,88 @@ func RunOneLayerGi(n int, syncVars ...GPUVars) {
                 <span class="cov0" title="0">RunLayerGiCPU(n)
 </span>        }
 }
-// RunMinusPhaseNeuron runs the MinusPhaseNeuron kernel with given number of elements,
+// RunMinusPhaseEndNeuron runs the MinusPhaseEndNeuron kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // Can call multiple Run* kernels in a row, which are then all launched
 // in the same command submission on the GPU, which is by far the most efficient.
 // MUST call RunDone (with optional vars to sync) after all Run calls.
-// Alternatively, a single-shot RunOneMinusPhaseNeuron call does Run and Done for a
+// Alternatively, a single-shot RunOneMinusPhaseEndNeuron call does Run and Done for a
 // single run-and-sync case.
-func RunMinusPhaseNeuron(n int) {
+func RunMinusPhaseEndNeuron(n int) {
         <span class="cov8" title="1">if UseGPU </span>{
-                <span class="cov0" title="0">RunMinusPhaseNeuronGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseEndNeuronGPU(n)
 </span>        } else {
-                <span class="cov8" title="1">RunMinusPhaseNeuronCPU(n)
+                <span class="cov8" title="1">RunMinusPhaseEndNeuronCPU(n)
 </span>        }
 }
 
-// RunMinusPhaseNeuronGPU runs the MinusPhaseNeuron kernel on the GPU. See [RunMinusPhaseNeuron] for more info.
-func RunMinusPhaseNeuronGPU(n int) {
+// RunMinusPhaseEndNeuronGPU runs the MinusPhaseEndNeuron kernel on the GPU. See [RunMinusPhaseEndNeuron] for more info.
+func RunMinusPhaseEndNeuronGPU(n int) {
         <span class="cov0" title="0">sy := GPUSystem
-        pl := sy.ComputePipelines["MinusPhaseNeuron"]
+        pl := sy.ComputePipelines["MinusPhaseEndNeuron"]
         ce, _ := sy.BeginComputePass()
         pl.Dispatch1D(ce, n, 64)
 </span>}
 
-// RunMinusPhaseNeuronCPU runs the MinusPhaseNeuron kernel on the CPU.
-func RunMinusPhaseNeuronCPU(n int) {
-        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, MinusPhaseNeuron)
+// RunMinusPhaseEndNeuronCPU runs the MinusPhaseEndNeuron kernel on the CPU.
+func RunMinusPhaseEndNeuronCPU(n int) {
+        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, MinusPhaseEndNeuron)
 </span>}
 
-// RunOneMinusPhaseNeuron runs the MinusPhaseNeuron kernel with given number of elements,
+// RunOneMinusPhaseEndNeuron runs the MinusPhaseEndNeuron kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // This version then calls RunDone with the given variables to sync
 // after the Run, for a single-shot Run-and-Done call. If multiple kernels
 // can be run in sequence, it is much more efficient to do multiple Run*
 // calls followed by a RunDone call.
-func RunOneMinusPhaseNeuron(n int, syncVars ...GPUVars) {
+func RunOneMinusPhaseEndNeuron(n int, syncVars ...GPUVars) {
         <span class="cov0" title="0">if UseGPU </span>{
-                <span class="cov0" title="0">RunMinusPhaseNeuronGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseEndNeuronGPU(n)
                 RunDone(syncVars...)
 </span>        } else {
-                <span class="cov0" title="0">RunMinusPhaseNeuronCPU(n)
+                <span class="cov0" title="0">RunMinusPhaseEndNeuronCPU(n)
 </span>        }
 }
-// RunMinusPhasePool runs the MinusPhasePool kernel with given number of elements,
+// RunMinusPhaseEndPool runs the MinusPhaseEndPool kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // Can call multiple Run* kernels in a row, which are then all launched
 // in the same command submission on the GPU, which is by far the most efficient.
 // MUST call RunDone (with optional vars to sync) after all Run calls.
-// Alternatively, a single-shot RunOneMinusPhasePool call does Run and Done for a
+// Alternatively, a single-shot RunOneMinusPhaseEndPool call does Run and Done for a
 // single run-and-sync case.
-func RunMinusPhasePool(n int) {
+func RunMinusPhaseEndPool(n int) {
         <span class="cov8" title="1">if UseGPU </span>{
-                <span class="cov0" title="0">RunMinusPhasePoolGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseEndPoolGPU(n)
 </span>        } else {
-                <span class="cov8" title="1">RunMinusPhasePoolCPU(n)
+                <span class="cov8" title="1">RunMinusPhaseEndPoolCPU(n)
 </span>        }
 }
 
-// RunMinusPhasePoolGPU runs the MinusPhasePool kernel on the GPU. See [RunMinusPhasePool] for more info.
-func RunMinusPhasePoolGPU(n int) {
+// RunMinusPhaseEndPoolGPU runs the MinusPhaseEndPool kernel on the GPU. See [RunMinusPhaseEndPool] for more info.
+func RunMinusPhaseEndPoolGPU(n int) {
         <span class="cov0" title="0">sy := GPUSystem
-        pl := sy.ComputePipelines["MinusPhasePool"]
+        pl := sy.ComputePipelines["MinusPhaseEndPool"]
         ce, _ := sy.BeginComputePass()
         pl.Dispatch1D(ce, n, 64)
 </span>}
 
-// RunMinusPhasePoolCPU runs the MinusPhasePool kernel on the CPU.
-func RunMinusPhasePoolCPU(n int) {
-        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, MinusPhasePool)
+// RunMinusPhaseEndPoolCPU runs the MinusPhaseEndPool kernel on the CPU.
+func RunMinusPhaseEndPoolCPU(n int) {
+        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, MinusPhaseEndPool)
 </span>}
 
-// RunOneMinusPhasePool runs the MinusPhasePool kernel with given number of elements,
+// RunOneMinusPhaseEndPool runs the MinusPhaseEndPool kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // This version then calls RunDone with the given variables to sync
 // after the Run, for a single-shot Run-and-Done call. If multiple kernels
 // can be run in sequence, it is much more efficient to do multiple Run*
 // calls followed by a RunDone call.
-func RunOneMinusPhasePool(n int, syncVars ...GPUVars) {
+func RunOneMinusPhaseEndPool(n int, syncVars ...GPUVars) {
         <span class="cov0" title="0">if UseGPU </span>{
-                <span class="cov0" title="0">RunMinusPhasePoolGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseEndPoolGPU(n)
                 RunDone(syncVars...)
 </span>        } else {
-                <span class="cov0" title="0">RunMinusPhasePoolCPU(n)
+                <span class="cov0" title="0">RunMinusPhaseEndPoolCPU(n)
 </span>        }
 }
 // RunMinusPhasePost runs the MinusPhasePost kernel with given number of elements,
@@ -7987,88 +8112,88 @@ func RunOneMinusPhasePost(n int, syncVars ...GPUVars) {
                 <span class="cov0" title="0">RunMinusPhasePostCPU(n)
 </span>        }
 }
-// RunNewStateLayer runs the NewStateLayer kernel with given number of elements,
+// RunMinusPhaseStartLayer runs the MinusPhaseStartLayer kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // Can call multiple Run* kernels in a row, which are then all launched
 // in the same command submission on the GPU, which is by far the most efficient.
 // MUST call RunDone (with optional vars to sync) after all Run calls.
-// Alternatively, a single-shot RunOneNewStateLayer call does Run and Done for a
+// Alternatively, a single-shot RunOneMinusPhaseStartLayer call does Run and Done for a
 // single run-and-sync case.
-func RunNewStateLayer(n int) {
+func RunMinusPhaseStartLayer(n int) {
         <span class="cov8" title="1">if UseGPU </span>{
-                <span class="cov0" title="0">RunNewStateLayerGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseStartLayerGPU(n)
 </span>        } else {
-                <span class="cov8" title="1">RunNewStateLayerCPU(n)
+                <span class="cov8" title="1">RunMinusPhaseStartLayerCPU(n)
 </span>        }
 }
 
-// RunNewStateLayerGPU runs the NewStateLayer kernel on the GPU. See [RunNewStateLayer] for more info.
-func RunNewStateLayerGPU(n int) {
+// RunMinusPhaseStartLayerGPU runs the MinusPhaseStartLayer kernel on the GPU. See [RunMinusPhaseStartLayer] for more info.
+func RunMinusPhaseStartLayerGPU(n int) {
         <span class="cov0" title="0">sy := GPUSystem
-        pl := sy.ComputePipelines["NewStateLayer"]
+        pl := sy.ComputePipelines["MinusPhaseStartLayer"]
         ce, _ := sy.BeginComputePass()
         pl.Dispatch1D(ce, n, 64)
 </span>}
 
-// RunNewStateLayerCPU runs the NewStateLayer kernel on the CPU.
-func RunNewStateLayerCPU(n int) {
-        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, NewStateLayer)
+// RunMinusPhaseStartLayerCPU runs the MinusPhaseStartLayer kernel on the CPU.
+func RunMinusPhaseStartLayerCPU(n int) {
+        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, MinusPhaseStartLayer)
 </span>}
 
-// RunOneNewStateLayer runs the NewStateLayer kernel with given number of elements,
+// RunOneMinusPhaseStartLayer runs the MinusPhaseStartLayer kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // This version then calls RunDone with the given variables to sync
 // after the Run, for a single-shot Run-and-Done call. If multiple kernels
 // can be run in sequence, it is much more efficient to do multiple Run*
 // calls followed by a RunDone call.
-func RunOneNewStateLayer(n int, syncVars ...GPUVars) {
+func RunOneMinusPhaseStartLayer(n int, syncVars ...GPUVars) {
         <span class="cov0" title="0">if UseGPU </span>{
-                <span class="cov0" title="0">RunNewStateLayerGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseStartLayerGPU(n)
                 RunDone(syncVars...)
 </span>        } else {
-                <span class="cov0" title="0">RunNewStateLayerCPU(n)
+                <span class="cov0" title="0">RunMinusPhaseStartLayerCPU(n)
 </span>        }
 }
-// RunNewStateNeuron runs the NewStateNeuron kernel with given number of elements,
+// RunMinusPhaseStartNeuron runs the MinusPhaseStartNeuron kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // Can call multiple Run* kernels in a row, which are then all launched
 // in the same command submission on the GPU, which is by far the most efficient.
 // MUST call RunDone (with optional vars to sync) after all Run calls.
-// Alternatively, a single-shot RunOneNewStateNeuron call does Run and Done for a
+// Alternatively, a single-shot RunOneMinusPhaseStartNeuron call does Run and Done for a
 // single run-and-sync case.
-func RunNewStateNeuron(n int) {
+func RunMinusPhaseStartNeuron(n int) {
         <span class="cov8" title="1">if UseGPU </span>{
-                <span class="cov0" title="0">RunNewStateNeuronGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseStartNeuronGPU(n)
 </span>        } else {
-                <span class="cov8" title="1">RunNewStateNeuronCPU(n)
+                <span class="cov8" title="1">RunMinusPhaseStartNeuronCPU(n)
 </span>        }
 }
 
-// RunNewStateNeuronGPU runs the NewStateNeuron kernel on the GPU. See [RunNewStateNeuron] for more info.
-func RunNewStateNeuronGPU(n int) {
+// RunMinusPhaseStartNeuronGPU runs the MinusPhaseStartNeuron kernel on the GPU. See [RunMinusPhaseStartNeuron] for more info.
+func RunMinusPhaseStartNeuronGPU(n int) {
         <span class="cov0" title="0">sy := GPUSystem
-        pl := sy.ComputePipelines["NewStateNeuron"]
+        pl := sy.ComputePipelines["MinusPhaseStartNeuron"]
         ce, _ := sy.BeginComputePass()
         pl.Dispatch1D(ce, n, 64)
 </span>}
 
-// RunNewStateNeuronCPU runs the NewStateNeuron kernel on the CPU.
-func RunNewStateNeuronCPU(n int) {
-        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, NewStateNeuron)
+// RunMinusPhaseStartNeuronCPU runs the MinusPhaseStartNeuron kernel on the CPU.
+func RunMinusPhaseStartNeuronCPU(n int) {
+        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, MinusPhaseStartNeuron)
 </span>}
 
-// RunOneNewStateNeuron runs the NewStateNeuron kernel with given number of elements,
+// RunOneMinusPhaseStartNeuron runs the MinusPhaseStartNeuron kernel with given number of elements,
 // on either the CPU or GPU depending on the UseGPU variable.
 // This version then calls RunDone with the given variables to sync
 // after the Run, for a single-shot Run-and-Done call. If multiple kernels
 // can be run in sequence, it is much more efficient to do multiple Run*
 // calls followed by a RunDone call.
-func RunOneNewStateNeuron(n int, syncVars ...GPUVars) {
+func RunOneMinusPhaseStartNeuron(n int, syncVars ...GPUVars) {
         <span class="cov0" title="0">if UseGPU </span>{
-                <span class="cov0" title="0">RunNewStateNeuronGPU(n)
+                <span class="cov0" title="0">RunMinusPhaseStartNeuronGPU(n)
                 RunDone(syncVars...)
 </span>        } else {
-                <span class="cov0" title="0">RunNewStateNeuronCPU(n)
+                <span class="cov0" title="0">RunMinusPhaseStartNeuronCPU(n)
 </span>        }
 }
 // RunPlusPhaseEndNeuron runs the PlusPhaseEndNeuron kernel with given number of elements,
@@ -8279,6 +8404,48 @@ func RunOnePlusPhaseStartNeuron(n int, syncVars ...GPUVars) {
                 RunDone(syncVars...)
 </span>        } else {
                 <span class="cov0" title="0">RunPlusPhaseStartNeuronCPU(n)
+</span>        }
+}
+// RunPlusPhaseStartPool runs the PlusPhaseStartPool kernel with given number of elements,
+// on either the CPU or GPU depending on the UseGPU variable.
+// Can call multiple Run* kernels in a row, which are then all launched
+// in the same command submission on the GPU, which is by far the most efficient.
+// MUST call RunDone (with optional vars to sync) after all Run calls.
+// Alternatively, a single-shot RunOnePlusPhaseStartPool call does Run and Done for a
+// single run-and-sync case.
+func RunPlusPhaseStartPool(n int) {
+        <span class="cov8" title="1">if UseGPU </span>{
+                <span class="cov0" title="0">RunPlusPhaseStartPoolGPU(n)
+</span>        } else {
+                <span class="cov8" title="1">RunPlusPhaseStartPoolCPU(n)
+</span>        }
+}
+
+// RunPlusPhaseStartPoolGPU runs the PlusPhaseStartPool kernel on the GPU. See [RunPlusPhaseStartPool] for more info.
+func RunPlusPhaseStartPoolGPU(n int) {
+        <span class="cov0" title="0">sy := GPUSystem
+        pl := sy.ComputePipelines["PlusPhaseStartPool"]
+        ce, _ := sy.BeginComputePass()
+        pl.Dispatch1D(ce, n, 64)
+</span>}
+
+// RunPlusPhaseStartPoolCPU runs the PlusPhaseStartPool kernel on the CPU.
+func RunPlusPhaseStartPoolCPU(n int) {
+        <span class="cov8" title="1">gpu.VectorizeFunc(0, n, PlusPhaseStartPool)
+</span>}
+
+// RunOnePlusPhaseStartPool runs the PlusPhaseStartPool kernel with given number of elements,
+// on either the CPU or GPU depending on the UseGPU variable.
+// This version then calls RunDone with the given variables to sync
+// after the Run, for a single-shot Run-and-Done call. If multiple kernels
+// can be run in sequence, it is much more efficient to do multiple Run*
+// calls followed by a RunDone call.
+func RunOnePlusPhaseStartPool(n int, syncVars ...GPUVars) {
+        <span class="cov0" title="0">if UseGPU </span>{
+                <span class="cov0" title="0">RunPlusPhaseStartPoolGPU(n)
+                RunDone(syncVars...)
+</span>        } else {
+                <span class="cov0" title="0">RunPlusPhaseStartPoolCPU(n)
 </span>        }
 }
 // RunPoolGi runs the PoolGi kernel with given number of elements,
@@ -20605,11 +20772,12 @@ func (pj *PathParams) MatrixDefaults() {
 package axon
 
 import (
+        "log/slog"
+        "sync/atomic"
+
         "cogentcore.org/core/math32"
         "cogentcore.org/lab/base/atomicx"
         "github.com/emer/axon/v2/fsfffb"
-        "log/slog"
-        "sync/atomic"
 )
 
 //gosl:start
@@ -23323,7 +23491,7 @@ func (gp *GiveUpParams) Sums(di uint32) (cnSum, guSum float32) {
 // are computed in equations using inputs from specialized network layers
 // (LDTLayer driven by BLA, CeM layers, VSPatchLayer).
 // The Drives, Effort, US and resulting LHb PV dopamine computation all happens at the
-// at the start of each trial (NewState, Step).  The LV / CS dopamine is computed
+// at the start of each trial (MinusPhaseStart, Step).  The LV / CS dopamine is computed
 // cycle-by-cycle by the VTA layer using parameters set by the VTA layer.
 // Renders USLayer, PVLayer, DrivesLayer representations based on state updated here.
 type Rubicon struct {
@@ -24843,7 +25011,7 @@ func WalkFields(parent reflect.Value, should func(parent reflect.Value, field re
 </pre>
 		
 		<pre class="file" id="file48" style="display: none">// Code generated by "goal build"; DO NOT EDIT.
-//line stats.goal:1
+//line /Users/oreilly/go/src/github.com/emer/axon/v2/axon/stats.goal:1
 // Copyright (c) 2019, The Emergent Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
@@ -25294,7 +25462,9 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.DtPara
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.SpikeNoiseParams", IDName: "spike-noise-params", Doc: "SpikeNoiseParams parameterizes background spiking activity impinging on the neuron,\nsimulated using a poisson spiking process.", Fields: []types.Field{{Name: "On", Doc: "On switch to add noise simulating background spiking levels."}, {Name: "GeHz", Doc: "GeHz is the mean frequency of excitatory spikes. Typically 50Hz but multiple\ninputs increase rate. This is a poisson lambda parameter, also the variance."}, {Name: "Ge", Doc: "Ge is the excitatory conductance per spike. 0.001 has minimal impact,\n0.01 can be strong, and .15 is needed to influence timing of clamped inputs."}, {Name: "GiHz", Doc: "GiHz is the mean frequency of inhibitory spikes. Typically 100Hz fast spiking\nbut multiple inputs increase rate. This is a poisson lambda parameter,\nalso the variance."}, {Name: "Gi", Doc: "Gi is the excitatory conductance per spike. 0.001 has minimal impact,\n0.01 can be strong, and .15 is needed to influence timing of clamped inputs."}, {Name: "MaintGe", Doc: "MaintGe adds Ge noise to GeMaintRaw instead of standard Ge.\nused for PTMaintLayer for example."}, {Name: "GeExpInt", Doc: "GeExpInt = Exp(-Interval) which is the threshold for GeNoiseP as it is updated."}, {Name: "GiExpInt", Doc: "GiExpInt = Exp(-Interval) which is the threshold for GiNoiseP as it is updated."}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.ClampParams", IDName: "clamp-params", Doc: "ClampParams specify how external inputs drive excitatory conductances\n(like a current clamp) -- either adds or overwrites existing conductances.\nNoise is added in either case.", Fields: []types.Field{{Name: "Ge", Doc: "Ge is the contribution to Ge(t) for clamped external input.\nGenerally use .8 for Target layers, 1.50 for Input layers.\nThis is later multiplied by overall gbar_e which converts to nS units."}, {Name: "Add", Doc: "Add external conductance on top of any existing.\nGenerally this is not a good idea for target layers\n(creates a main effect that learning can never match),\nbut may be ok for input layers."}, {Name: "ErrThr", Doc: "ErrThr is the threshold on neuron Act activity to count as active for\ncomputing the error relative to target in PctErr method."}, {Name: "pad"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.ClampPlus", IDName: "clamp-plus", Doc: "ClampPlus are options for clamping in the plus phase, only applicable\nfor the Add option in [ClampParams]."})
+
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.ClampParams", IDName: "clamp-params", Doc: "ClampParams specify how external inputs drive excitatory conductances\n(like a current clamp) -- either adds or overwrites existing conductances.\nNoise is added in either case.", Fields: []types.Field{{Name: "Ge", Doc: "Ge is the contribution to Ge(t) for clamped external input.\nGenerally use .8 for Target layers, 1.50 for Input layers.\nThis is later multiplied by overall gbar_e which converts to nS units."}, {Name: "Add", Doc: "Add external conductance on top of any existing.\nGenerally this is not a good idea for target layers\n(creates a main effect that learning can never match),\nbut may be ok for input layers."}, {Name: "ClampPlus", Doc: "ClampPlus are options for clamping in the plus phase, only applicable\nfor the Add option in [ClampParams]."}, {Name: "ErrThr", Doc: "ErrThr is the threshold on neuron Act activity to count as active for\ncomputing the error relative to target in PctErr method."}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.SMaintParams", IDName: "s-maint-params", Doc: "SMaintParams for self-maintenance simulating a population of\nNMDA-interconnected spiking neurons", Fields: []types.Field{{Name: "On", Doc: "On switch for self maintenance."}, {Name: "NNeurons", Doc: "NNeurons is the number of neurons within the self-maintenance pool,\neach of which is assumed to have the same probability of spiking."}, {Name: "Ge", Doc: "Ge is the excitatory conductance multiplier for self maintenance synapses."}, {Name: "Inhib", Doc: "Inhib controls how much of the extra maintenance conductance goes\nto the GeExt, which drives extra proportional inhibition."}, {Name: "ISI", Doc: "ISI (inter spike interval) range. Min is used as min ISIAvg\nfor poisson spike rate expected from the population,\nand above Max, no additional maintenance conductance is added."}}})
 
@@ -25304,7 +25474,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.ActPar
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.BLANovelPath", IDName: "bla-novel-path", Doc: "BLANovelPath connects all other pools to the first, Novelty, pool in a BLA layer.\nThis allows the known US representations to specifically inhibit the novelty pool."})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Context", IDName: "context", Doc: "Context contains all of the global context state info\nthat is shared across every step of the computation.\nIt is passed around to all relevant computational functions,\nand is updated on the CPU and synced to the GPU after every cycle.\nIt contains timing, Testing vs. Training mode, random number context, etc.\nThere is one canonical instance on the network as Ctx, always get it from\nthe network.Context() method.", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "NData", Doc: "number of data parallel items to process currently."}, {Name: "Mode", Doc: "current running mode, using sim-defined enum, e.g., Train, Test, etc."}, {Name: "Testing", Doc: "Testing is true if the model is being run in a testing mode,\nso no weight changes or other associated computations should be done.\nThis flag should only affect learning-related behavior."}, {Name: "MinusPhase", Doc: "MinusPhase is true if this is the minus phase, when a stimulus is present\nand learning is occuring. Could also be in a non-learning phase when\nno stimulus is present."}, {Name: "PlusPhase", Doc: "PlusPhase is true if this is the plus phase, when the outcome / bursting\nis occurring, driving positive learning; else minus or non-learning phase."}, {Name: "PhaseCycle", Doc: "Cycle within current phase, minus or plus."}, {Name: "Cycle", Doc: "Cycle within Trial: number of iterations of activation updating (settling)\non the current state. This is reset at NewState."}, {Name: "ThetaCycles", Doc: "ThetaCycles is the length of the theta cycle (i.e., Trial),\nin terms of 1 msec Cycles. Some network update steps depend on doing something\nat the end of the theta cycle (e.g., CTCtxtPath).\nShould be ISICycles + MinusCycles + PlusCycles"}, {Name: "ISICycles", Doc: "ISICycles is the number of inter-stimulus-interval cycles,\nwhich happen prior to the minus phase (i.e., after the last plus phase)."}, {Name: "MinusCycles", Doc: "MinusCycles is the number of cycles in the minus phase. Typically 150,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "PlusCycles", Doc: "PlusCycles is the number of cycles in the plus phase. Typically 50,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "ThetaStart", Doc: "ThetaStart is the cycle at which the current theta cycle started."}, {Name: "CyclesTotal", Doc: "CyclesTotal is the accumulated cycle count, which increments continuously\nfrom whenever it was last reset. Typically this is the number of milliseconds\nin simulation time."}, {Name: "Time", Doc: "Time is the accumulated amount of time the network has been running,\nin simulation-time (not real world time), in seconds."}, {Name: "TrialsTotal", Doc: "TrialsTotal is the total trial count, which increments continuously in NewState\n_only in Train mode_ from whenever it was last reset. Can be used for synchronizing\nweight updates across nodes."}, {Name: "TimePerCycle", Doc: "TimePerCycle is the amount of Time to increment per cycle."}, {Name: "SlowInterval", Doc: "SlowInterval is how frequently in Trials to perform slow adaptive processes\nsuch as synaptic scaling, associated in the brain with sleep,\nvia the SlowAdapt method.  This should be long enough for meaningful changes\nto accumulate. 100 is default but could easily be longer in larger models.\nBecause SlowCounter is incremented by NData, high NData cases (e.g. 16) likely need to\nincrease this value, e.g., 400 seems to produce overall consistent results in various models."}, {Name: "SlowCounter", Doc: "SlowCounter increments for each training trial, to trigger SlowAdapt at SlowInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "AdaptGiInterval", Doc: "AdaptGiInterval is how frequently in Trials to perform inhibition adaptation,\nwhich needs to be even slower than the SlowInterval."}, {Name: "AdaptGiCounter", Doc: "AdaptGiCounter increments for each training trial, to trigger AdaptGi at AdaptGiInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "RandCounter", Doc: "RandCounter is the random counter, incremented by maximum number of\npossible random numbers generated per cycle, regardless of how\nmany are actually used. This is shared across all layers so must\nencompass all possible param settings."}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Context", IDName: "context", Doc: "Context contains all of the global context state info\nthat is shared across every step of the computation.\nIt is passed around to all relevant computational functions,\nand is updated on the CPU and synced to the GPU after every cycle.\nIt contains timing, Testing vs. Training mode, random number context, etc.\nThere is one canonical instance on the network as Ctx, always get it from\nthe network.Context() method.", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "NData", Doc: "number of data parallel items to process currently."}, {Name: "Mode", Doc: "current running mode, using sim-defined enum, e.g., Train, Test, etc."}, {Name: "Testing", Doc: "Testing is true if the model is being run in a testing mode,\nso no weight changes or other associated computations should be done.\nThis flag should only affect learning-related behavior."}, {Name: "MinusPhase", Doc: "MinusPhase is true if this is the minus phase, when a stimulus is present\nand learning is occuring. Could also be in a non-learning phase when\nno stimulus is present."}, {Name: "PlusPhase", Doc: "PlusPhase is true if this is the plus phase, when the outcome / bursting\nis occurring, driving positive learning; else minus or non-learning phase."}, {Name: "PhaseCycle", Doc: "Cycle within current phase, minus or plus."}, {Name: "Cycle", Doc: "Cycle within Trial: number of iterations of activation updating (settling)\non the current state. This is reset at MinusPhaseStart."}, {Name: "ThetaCycles", Doc: "ThetaCycles is the length of the theta cycle (i.e., Trial),\nin terms of 1 msec Cycles. Some network update steps depend on doing something\nat the end of the theta cycle (e.g., CTCtxtPath).\nShould be ISICycles + MinusCycles + PlusCycles"}, {Name: "ISICycles", Doc: "ISICycles is the number of inter-stimulus-interval cycles,\nwhich happen prior to the minus phase (i.e., after the last plus phase)."}, {Name: "MinusCycles", Doc: "MinusCycles is the number of cycles in the minus phase. Typically 150,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "PlusCycles", Doc: "PlusCycles is the number of cycles in the plus phase. Typically 50,\nbut may be set longer if ThetaCycles is above default of 200."}, {Name: "ThetaStart", Doc: "ThetaStart is the cycle at which the current theta cycle started."}, {Name: "CyclesTotal", Doc: "CyclesTotal is the accumulated cycle count, which increments continuously\nfrom whenever it was last reset. Typically this is the number of milliseconds\nin simulation time."}, {Name: "Time", Doc: "Time is the accumulated amount of time the network has been running,\nin simulation-time (not real world time), in seconds."}, {Name: "TrialsTotal", Doc: "TrialsTotal is the total trial count, which increments continuously in MinusPhaseStart\n_only in Train mode_ from whenever it was last reset. Can be used for synchronizing\nweight updates across nodes."}, {Name: "TimePerCycle", Doc: "TimePerCycle is the amount of Time to increment per cycle."}, {Name: "SlowInterval", Doc: "SlowInterval is how frequently in Trials to perform slow adaptive processes\nsuch as synaptic scaling, associated in the brain with sleep,\nvia the SlowAdapt method.  This should be long enough for meaningful changes\nto accumulate. 100 is default but could easily be longer in larger models.\nBecause SlowCounter is incremented by NData, high NData cases (e.g. 16) likely need to\nincrease this value, e.g., 400 seems to produce overall consistent results in various models."}, {Name: "SlowCounter", Doc: "SlowCounter increments for each training trial, to trigger SlowAdapt at SlowInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "AdaptGiInterval", Doc: "AdaptGiInterval is how frequently in Trials to perform inhibition adaptation,\nwhich needs to be even slower than the SlowInterval."}, {Name: "AdaptGiCounter", Doc: "AdaptGiCounter increments for each training trial, to trigger AdaptGi at AdaptGiInterval.\nThis is incremented by NData to maintain consistency across different values of this parameter."}, {Name: "RandCounter", Doc: "RandCounter is the random counter, incremented by maximum number of\npossible random numbers generated per cycle, regardless of how\nmany are actually used. This is shared across all layers so must\nencompass all possible param settings."}}})
 
 // SetNData sets the [Context.NData]:
 // number of data parallel items to process currently.
@@ -25337,7 +25507,7 @@ func (t *Context) SetPhaseCycle(v int32) *Context { <span class="cov0" title="0"
 
 // SetCycle sets the [Context.Cycle]:
 // Cycle within Trial: number of iterations of activation updating (settling)
-// on the current state. This is reset at NewState.
+// on the current state. This is reset at MinusPhaseStart.
 func (t *Context) SetCycle(v int32) *Context { <span class="cov0" title="0">t.Cycle = v; return t }</span>
 
 // SetThetaCycles sets the [Context.ThetaCycles]:
@@ -25378,7 +25548,7 @@ func (t *Context) SetCyclesTotal(v int32) *Context { <span class="cov0" title="0
 func (t *Context) SetTime(v float32) *Context { <span class="cov0" title="0">t.Time = v; return t }</span>
 
 // SetTrialsTotal sets the [Context.TrialsTotal]:
-// TrialsTotal is the total trial count, which increments continuously in NewState
+// TrialsTotal is the total trial count, which increments continuously in MinusPhaseStart
 // _only in Train mode_ from whenever it was last reset. Can be used for synchronizing
 // weight updates across nodes.
 func (t *Context) SetTrialsTotal(v int32) *Context { <span class="cov0" title="0">t.TrialsTotal = v; return t }</span>
@@ -25584,7 +25754,7 @@ var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.LHbPar
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.GiveUpParams", IDName: "give-up-params", Doc: "GiveUpParams are parameters for computing when to give up,\nbased on Utility, Timing and Progress factors.", Fields: []types.Field{{Name: "ProbThr", Doc: "threshold on GiveUp probability, below which no give up is triggered"}, {Name: "MinGiveUpSum", Doc: "minimum GiveUpSum value, which is the denominator in the sigmoidal function.\nThis minimum prevents division by zero and any other degenerate values."}, {Name: "Utility", Doc: "the factor multiplying utility values: cost and expected positive outcome"}, {Name: "Timing", Doc: "the factor multiplying timing values from VSPatch"}, {Name: "Progress", Doc: "the factor multiplying progress values based on time-integrated progress\ntoward the goal"}, {Name: "MinUtility", Doc: "minimum utility cost and reward estimate values -- when they are below\nthese levels (at the start) then utility is effectively neutral,\nso the other factors take precedence."}, {Name: "VSPatchSumMax", Doc: "maximum VSPatchPosSum for normalizing the value for give-up weighing"}, {Name: "VSPatchVarMax", Doc: "maximum VSPatchPosVar for normalizing the value for give-up weighing"}, {Name: "ProgressRateTau", Doc: "time constant for integrating the ProgressRate\nvalues over time"}, {Name: "ProgressRateDt", Doc: "1/tau"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Rubicon", IDName: "rubicon", Doc: "Rubicon implements core elements of the Rubicon goal-directed motivational\nmodel, representing the core brainstem-level (hypothalamus) bodily drives\nand resulting dopamine from US (unconditioned stimulus) inputs,\nsubsuming the earlier Rubicon model of primary value (PV)\nand learned value (LV), describing the functions of the Amygala,\nVentral Striatum, VTA and associated midbrain nuclei (LDT, LHb, RMTg).\nCore LHb (lateral habenula) and VTA (ventral tegmental area) dopamine\nare computed in equations using inputs from specialized network layers\n(LDTLayer driven by BLA, CeM layers, VSPatchLayer).\nThe Drives, Effort, US and resulting LHb PV dopamine computation all happens at the\nat the start of each trial (NewState, Step).  The LV / CS dopamine is computed\ncycle-by-cycle by the VTA layer using parameters set by the VTA layer.\nRenders USLayer, PVLayer, DrivesLayer representations based on state updated here.", Fields: []types.Field{{Name: "NPosUSs", Doc: "number of possible positive US states and corresponding drives.\nThe first is always reserved for novelty / curiosity.\nMust be set programmatically via SetNUSs method,\nwhich allocates corresponding parameters."}, {Name: "NNegUSs", Doc: "number of possible phasic negative US states (e.g., shock, impact etc).\nMust be set programmatically via SetNUSs method, which allocates corresponding\nparameters."}, {Name: "NCosts", Doc: "number of possible costs, typically including accumulated time and effort costs.\nMust be set programmatically via SetNUSs method, which allocates corresponding\nparameters."}, {Name: "Drive", Doc: "parameters and state for built-in drives that form the core motivations\nof the agent, controlled by lateral hypothalamus and associated\nbody state monitoring such as glucose levels and thirst."}, {Name: "Urgency", Doc: "urgency (increasing pressure to do something) and parameters for\n updating it. Raw urgency is incremented by same units as effort,\nbut is only reset with a positive US."}, {Name: "USs", Doc: "controls how positive and negative USs are weighted and integrated to\ncompute an overall PV primary value."}, {Name: "LHb", Doc: "lateral habenula (LHb) parameters and state, which drives\ndipping / pausing in dopamine when the predicted positive\noutcome &gt; actual, or actual negative outcome &gt; predicted.\nCan also drive bursting for the converse, and via matrix phasic firing."}, {Name: "GiveUp", Doc: "parameters for giving up based on PV pos - neg difference"}, {Name: "ValDecode", Doc: "population code decoding parameters for estimates from layers"}, {Name: "decodeActs"}}})
+var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.Rubicon", IDName: "rubicon", Doc: "Rubicon implements core elements of the Rubicon goal-directed motivational\nmodel, representing the core brainstem-level (hypothalamus) bodily drives\nand resulting dopamine from US (unconditioned stimulus) inputs,\nsubsuming the earlier Rubicon model of primary value (PV)\nand learned value (LV), describing the functions of the Amygala,\nVentral Striatum, VTA and associated midbrain nuclei (LDT, LHb, RMTg).\nCore LHb (lateral habenula) and VTA (ventral tegmental area) dopamine\nare computed in equations using inputs from specialized network layers\n(LDTLayer driven by BLA, CeM layers, VSPatchLayer).\nThe Drives, Effort, US and resulting LHb PV dopamine computation all happens at the\nat the start of each trial (MinusPhaseStart, Step).  The LV / CS dopamine is computed\ncycle-by-cycle by the VTA layer using parameters set by the VTA layer.\nRenders USLayer, PVLayer, DrivesLayer representations based on state updated here.", Fields: []types.Field{{Name: "NPosUSs", Doc: "number of possible positive US states and corresponding drives.\nThe first is always reserved for novelty / curiosity.\nMust be set programmatically via SetNUSs method,\nwhich allocates corresponding parameters."}, {Name: "NNegUSs", Doc: "number of possible phasic negative US states (e.g., shock, impact etc).\nMust be set programmatically via SetNUSs method, which allocates corresponding\nparameters."}, {Name: "NCosts", Doc: "number of possible costs, typically including accumulated time and effort costs.\nMust be set programmatically via SetNUSs method, which allocates corresponding\nparameters."}, {Name: "Drive", Doc: "parameters and state for built-in drives that form the core motivations\nof the agent, controlled by lateral hypothalamus and associated\nbody state monitoring such as glucose levels and thirst."}, {Name: "Urgency", Doc: "urgency (increasing pressure to do something) and parameters for\n updating it. Raw urgency is incremented by same units as effort,\nbut is only reset with a positive US."}, {Name: "USs", Doc: "controls how positive and negative USs are weighted and integrated to\ncompute an overall PV primary value."}, {Name: "LHb", Doc: "lateral habenula (LHb) parameters and state, which drives\ndipping / pausing in dopamine when the predicted positive\noutcome &gt; actual, or actual negative outcome &gt; predicted.\nCan also drive bursting for the converse, and via matrix phasic firing."}, {Name: "GiveUp", Doc: "parameters for giving up based on PV pos - neg difference"}, {Name: "ValDecode", Doc: "population code decoding parameters for estimates from layers"}, {Name: "decodeActs"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "github.com/emer/axon/v2/axon.FieldValue", IDName: "field-value", Doc: "FieldValue holds the value of a field in a struct.", Fields: []types.Field{{Name: "Path"}, {Name: "Field"}, {Name: "Value"}, {Name: "Parent"}}})
 
@@ -29515,6 +29685,12 @@ var _ = register(func() {
                         "CaSynTrace":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.CaSynTrace),
                         "CeMLayer":                     reflect.ValueOf(p_github_com_emer_axon_v2_axon.CeMLayer),
                         "ClampParams":                  reflect.ValueOf((*p_github_com_emer_axon_v2_axon.ClampParams)(nil)),
+                        "ClampPlus":                    reflect.ValueOf((*p_github_com_emer_axon_v2_axon.ClampPlus)(nil)),
+                        "ClampPlusAdd":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.ClampPlusAdd),
+                        "ClampPlusClamp":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.ClampPlusClamp),
+                        "ClampPlusMod":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.ClampPlusMod),
+                        "ClampPlusN":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.ClampPlusN),
+                        "ClampPlusValues":              reflect.ValueOf(p_github_com_emer_axon_v2_axon.ClampPlusValues),
                         "Clamped":                      reflect.ValueOf(p_github_com_emer_axon_v2_axon.Clamped),
                         "CloseLogFiles":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.CloseLogFiles),
                         "CompareLayer":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.CompareLayer),
@@ -29799,9 +29975,11 @@ var _ = register(func() {
                         "MaxGlobalVecN":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.MaxGlobalVecN),
                         "MinusCycle":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusCycle),
                         "MinusPeak":                    reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPeak),
-                        "MinusPhaseNeuron":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhaseNeuron),
-                        "MinusPhasePool":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhasePool),
+                        "MinusPhaseEndNeuron":          reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhaseEndNeuron),
+                        "MinusPhaseEndPool":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhaseEndPool),
                         "MinusPhasePost":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhasePost),
+                        "MinusPhaseStartLayer":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhaseStartLayer),
+                        "MinusPhaseStartNeuron":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusPhaseStartNeuron),
                         "MinusWindow":                  reflect.ValueOf(p_github_com_emer_axon_v2_axon.MinusWindow),
                         "ModulatoryG":                  reflect.ValueOf(p_github_com_emer_axon_v2_axon.ModulatoryG),
                         "NNeuronLayerVars":             reflect.ValueOf(&amp;p_github_com_emer_axon_v2_axon.NNeuronLayerVars),
@@ -29859,8 +30037,6 @@ var _ = register(func() {
                         "NewBLANovelPath":              reflect.ValueOf(p_github_com_emer_axon_v2_axon.NewBLANovelPath),
                         "NewContext":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.NewContext),
                         "NewNetwork":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.NewNetwork),
-                        "NewStateLayer":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.NewStateLayer),
-                        "NewStateNeuron":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.NewStateNeuron),
                         "Nitems":                       reflect.ValueOf(p_github_com_emer_axon_v2_axon.Nitems),
                         "NmdaCa":                       reflect.ValueOf(p_github_com_emer_axon_v2_axon.NmdaCa),
                         "NoDAMod":                      reflect.ValueOf(p_github_com_emer_axon_v2_axon.NoDAMod),
@@ -29909,6 +30085,7 @@ var _ = register(func() {
                         "PlusPhaseEndPost":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.PlusPhaseEndPost),
                         "PlusPhaseStartContext":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.PlusPhaseStartContext),
                         "PlusPhaseStartNeuron":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.PlusPhaseStartNeuron),
+                        "PlusPhaseStartPool":           reflect.ValueOf(p_github_com_emer_axon_v2_axon.PlusPhaseStartPool),
                         "PoolAvgDifCalc":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.PoolAvgDifCalc),
                         "PoolAvgDifInit":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.PoolAvgDifInit),
                         "PoolAvgDifUpdate":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.PoolAvgDifUpdate),
@@ -30041,21 +30218,21 @@ var _ = register(func() {
                         "RunLayerGi":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunLayerGi),
                         "RunLayerGiCPU":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunLayerGiCPU),
                         "RunLayerGiGPU":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunLayerGiGPU),
-                        "RunMinusPhaseNeuron":          reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseNeuron),
-                        "RunMinusPhaseNeuronCPU":       reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseNeuronCPU),
-                        "RunMinusPhaseNeuronGPU":       reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseNeuronGPU),
-                        "RunMinusPhasePool":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhasePool),
-                        "RunMinusPhasePoolCPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhasePoolCPU),
-                        "RunMinusPhasePoolGPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhasePoolGPU),
+                        "RunMinusPhaseEndNeuron":       reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseEndNeuron),
+                        "RunMinusPhaseEndNeuronCPU":    reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseEndNeuronCPU),
+                        "RunMinusPhaseEndNeuronGPU":    reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseEndNeuronGPU),
+                        "RunMinusPhaseEndPool":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseEndPool),
+                        "RunMinusPhaseEndPoolCPU":      reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseEndPoolCPU),
+                        "RunMinusPhaseEndPoolGPU":      reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseEndPoolGPU),
                         "RunMinusPhasePost":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhasePost),
                         "RunMinusPhasePostCPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhasePostCPU),
                         "RunMinusPhasePostGPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhasePostGPU),
-                        "RunNewStateLayer":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunNewStateLayer),
-                        "RunNewStateLayerCPU":          reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunNewStateLayerCPU),
-                        "RunNewStateLayerGPU":          reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunNewStateLayerGPU),
-                        "RunNewStateNeuron":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunNewStateNeuron),
-                        "RunNewStateNeuronCPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunNewStateNeuronCPU),
-                        "RunNewStateNeuronGPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunNewStateNeuronGPU),
+                        "RunMinusPhaseStartLayer":      reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseStartLayer),
+                        "RunMinusPhaseStartLayerCPU":   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseStartLayerCPU),
+                        "RunMinusPhaseStartLayerGPU":   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseStartLayerGPU),
+                        "RunMinusPhaseStartNeuron":     reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseStartNeuron),
+                        "RunMinusPhaseStartNeuronCPU":  reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseStartNeuronCPU),
+                        "RunMinusPhaseStartNeuronGPU":  reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunMinusPhaseStartNeuronGPU),
                         "RunOneAdaptGiLayer":           reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneAdaptGiLayer),
                         "RunOneApplyExtsNeuron":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneApplyExtsNeuron),
                         "RunOneBeta1Neuron":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneBeta1Neuron),
@@ -30071,16 +30248,17 @@ var _ = register(func() {
                         "RunOneGatherSpikes":           reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneGatherSpikes),
                         "RunOneInitGBuffsPath":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneInitGBuffsPath),
                         "RunOneLayerGi":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneLayerGi),
-                        "RunOneMinusPhaseNeuron":       reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhaseNeuron),
-                        "RunOneMinusPhasePool":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhasePool),
+                        "RunOneMinusPhaseEndNeuron":    reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhaseEndNeuron),
+                        "RunOneMinusPhaseEndPool":      reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhaseEndPool),
                         "RunOneMinusPhasePost":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhasePost),
-                        "RunOneNewStateLayer":          reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneNewStateLayer),
-                        "RunOneNewStateNeuron":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneNewStateNeuron),
+                        "RunOneMinusPhaseStartLayer":   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhaseStartLayer),
+                        "RunOneMinusPhaseStartNeuron":  reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneMinusPhaseStartNeuron),
                         "RunOnePlusPhaseEndNeuron":     reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePlusPhaseEndNeuron),
                         "RunOnePlusPhaseEndPool":       reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePlusPhaseEndPool),
                         "RunOnePlusPhaseEndPost":       reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePlusPhaseEndPost),
                         "RunOnePlusPhaseStartContext":  reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePlusPhaseStartContext),
                         "RunOnePlusPhaseStartNeuron":   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePlusPhaseStartNeuron),
+                        "RunOnePlusPhaseStartPool":     reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePlusPhaseStartPool),
                         "RunOnePoolGi":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOnePoolGi),
                         "RunOneSendSpike":              reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneSendSpike),
                         "RunOneSlowAdaptLayer":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneSlowAdaptLayer),
@@ -30102,6 +30280,9 @@ var _ = register(func() {
                         "RunPlusPhaseStartNeuron":      reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseStartNeuron),
                         "RunPlusPhaseStartNeuronCPU":   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseStartNeuronCPU),
                         "RunPlusPhaseStartNeuronGPU":   reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseStartNeuronGPU),
+                        "RunPlusPhaseStartPool":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseStartPool),
+                        "RunPlusPhaseStartPoolCPU":     reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseStartPoolCPU),
+                        "RunPlusPhaseStartPoolGPU":     reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseStartPoolGPU),
                         "RunPoolGi":                    reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPoolGi),
                         "RunPoolGiCPU":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPoolGiCPU),
                         "RunPoolGiGPU":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPoolGiGPU),
@@ -39064,7 +39245,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) {
         nHid2Units := 20 // 20 &gt; 15
 </span>
         <span class="cov0" title="0">inp := net.AddLayer4D("Input", axon.InputLayer, nl, nl, np, np).AddClass("Input")
-        rec := net.AddLayer4D("Full", axon.TargetLayer, nl, nl, np, np).AddClass("Input")
+        rec := net.AddLayer4D("Full", axon.InputLayer, nl, nl, np, np).AddClass("Input")
         enc := net.AddLayer4D("Encode", axon.SuperLayer, nl, nl, nEncUnits, nEncUnits)
         enc.SetSampleShape(emer.CenterPoolIndexes(enc, 1), emer.CenterPoolShape(enc, 1)) // just one pool!
 </span>
@@ -39096,9 +39277,12 @@ func (ss *Sim) ConfigNet(net *axon.Network) {
         h1Recip.Recip = true
 </span>
         <span class="cov0" title="0">net.ConnectLayers(inp, enc, encRect, axon.ForwardPath)
-        net.ConnectLayers(rec, enc, encRect, axon.BackPath)
-        net.ConnectLayers(enc, rec, encRecip, axon.ForwardPath)
+        net.ConnectLayers(enc, inp, encRect, axon.BackPath)
+        net.LateralConnectLayer(inp, encRect)
 </span>
+        // net.ConnectLayers(rec, enc, encRect, axon.BackPath)
+        // net.ConnectLayers(enc, rec, encRecip, axon.ForwardPath)
+
         <span class="cov0" title="0">net.ConnectLayers(enc, hid1, h1Pool, axon.ForwardPath)
         net.ConnectLayers(hid1, enc, h1Recip, axon.BackPath)
 </span>        // net.BidirConnectLayers(enc, hid1, full)
@@ -39173,20 +39357,17 @@ func (ss *Sim) ConfigLoops() {
         <span class="cov0" title="0">ls.Stacks[Train].OnInit.Add("Init", ss.Init)
         ls.Loop(Train, Run).OnStart.Add("NewRun", ss.NewRun)
 </span>
+        <span class="cov0" title="0">for mode, st := range ls.Stacks </span>{
+                <span class="cov0" title="0">plusPhase := st.Loops[Cycle].EventByName("MinusPhase:End")
+                plusPhase.OnEvent.InsertBefore("PlusPhase:Start", "TakeAction", func() bool </span>{
+                        // note: critical to have this happen *after* MinusPhase:End and *before* PlusPhase:Start
+                        // because minus phase end has gated info, and plus phase start applies action input
+                        <span class="cov0" title="0">ss.ApplyFullInput(mode.(Modes))
+                        return false
+</span>                })
+        }
         <span class="cov0" title="0">trainEpoch := ls.Loop(Train, Epoch)
-</span>        // trainEpoch.IsDone.AddBool("NZeroStop", func() bool {
-        //         stopNz := ss.Config.Run.NZero
-        //         if stopNz &lt;= 0 {
-        //                 return false
-        //         }
-        //         curModeDir := ss.Current.Dir(Train.String())
-        //         curNZero := int(curModeDir.Value("NZero").Float1D(-1))
-        //         stop := curNZero &gt;= stopNz
-        //         return stop
-        //         return false
-        // })
-
-        <span class="cov0" title="0">trainEpoch.OnStart.Add("TestAtInterval", func() </span>{
+        trainEpoch.OnStart.Add("TestAtInterval", func() </span>{
                 <span class="cov0" title="0">if (ss.Config.Run.TestInterval &gt; 0) &amp;&amp; ((trainEpoch.Counter.Cur+1)%ss.Config.Run.TestInterval == 0) </span>{
                         <span class="cov0" title="0">ss.TestAll()
 </span>                }
@@ -39228,6 +39409,29 @@ func (ss *Sim) ApplyInputs(mode Modes) {
                 for _, lnm := range lays </span>{
                         <span class="cov0" title="0">ly := ss.Net.LayerByName(lnm)
                         st := ev.State(ly.Name)
+                        if st != nil </span>{
+                                <span class="cov0" title="0">ly.ApplyExt(uint32(di), st)
+</span>                        }
+                }
+        }
+        <span class="cov0" title="0">net.ApplyExts()</span>
+}
+
+// ApplyFullInput applies full input in the plus phase
+func (ss *Sim) ApplyFullInput(mode Modes) {
+        <span class="cov0" title="0">net := ss.Net
+        ndata := int(net.Context().NData)
+        lays := net.LayersByType(axon.InputLayer, axon.TargetLayer)
+        net.InitExt()
+        for di := range ndata </span>{
+                <span class="cov0" title="0">ev := ss.Envs.ByModeDi(mode, di)
+                for _, lnm := range lays </span>{
+                        <span class="cov0" title="0">ly := ss.Net.LayerByName(lnm)
+                        stnm := ly.Name
+                        if lnm == "Input" </span>{
+                                <span class="cov0" title="0">stnm = "Full"
+</span>                        }
+                        <span class="cov0" title="0">st := ev.State(stnm)
                         if st != nil </span>{
                                 <span class="cov0" title="0">ly.ApplyExt(uint32(di), st)
 </span>                        }
@@ -39398,7 +39602,7 @@ func (ss *Sim) ConfigStats() {
                                 <span class="cov0" title="0">tsr.SetNumRows(0)
                                 plot.SetFirstStyler(tsr, func(s *plot.Style) </span>{
                                         <span class="cov0" title="0">s.Range.SetMin(0).SetMax(1)
-                                        if name != "UnitErr" &amp;&amp; name != "CorSim" </span>{
+                                        if name == "CorSim" </span>{
                                                 <span class="cov0" title="0">s.On = true
 </span>                                        }
                                 })
@@ -39407,7 +39611,7 @@ func (ss *Sim) ConfigStats() {
                         }
                         <span class="cov0" title="0">switch level </span>{
                         case Trial:
-                                <span class="cov0" title="0">out := ss.Net.LayerByName("Full")
+                                <span class="cov0" title="0">out := ss.Net.LayerByName("Input")
 </span>                                // otsr := curModeDir.Float64(out.Name+"_ActM", out.Shape.Sizes...)
                                 <span class="cov0" title="0">for di := range ndata </span>{
                                         <span class="cov0" title="0">var stat float64
@@ -40102,12 +40306,14 @@ var LayerParams = axon.LayerSheets{
                         }},
                 {Sel: ".Input", Doc: "note: class for Input and Recon",
                         Set: func(ly *axon.LayerParams) {
-                                <span class="cov0" title="0">ly.Acts.Clamp.Ge = 1.5          // 1.5 for fsffffb
+                                <span class="cov0" title="0">ly.Acts.Clamp.Add.SetBool(true) // allows off act
+                                ly.Acts.Clamp.ClampPlus = axon.ClampPlusMod
+                                ly.Acts.Clamp.Ge = 1.5 // 1.5 for hard
+                                ly.Inhib.Layer.Gi = 1.3
+                                ly.Inhib.Pool.Gi = 1.1
                                 ly.Inhib.ActAvg.Nominal = 0.005 // 0.01 actual
                                 ly.Inhib.Layer.On.SetBool(true)
                                 ly.Inhib.Pool.On.SetBool(true)
-                                ly.Inhib.Layer.Gi = 0.9
-                                ly.Inhib.Pool.Gi = 0.95
 </span>                                // ly.Inhib.Layer.Gi = 1
                         }},
                 {Sel: "#Full", Doc: "",
@@ -40118,11 +40324,11 @@ var LayerParams = axon.LayerSheets{
                         }},
                 {Sel: "#Encode", Doc: "",
                         Set: func(ly *axon.LayerParams) {
-                                <span class="cov0" title="0">ly.Inhib.ActAvg.Nominal = 0.01 // 0.02 actual
+                                <span class="cov0" title="0">ly.Inhib.ActAvg.Nominal = 0.02 // 0.02 actual
                                 ly.Inhib.Layer.On.SetBool(true)
                                 ly.Inhib.Pool.On.SetBool(true)
                                 ly.Inhib.Layer.Gi = 1.0
-                                ly.Inhib.Pool.Gi = 0.95
+                                ly.Inhib.Pool.Gi = 1.0
 </span>                                // ly.Inhib.Layer.Gi = 1
                         }},
                 {Sel: "#Hidden1", Doc: "",
@@ -40170,6 +40376,14 @@ var PathParams = axon.PathSheets{
                 {Sel: ".BackPath", Doc: "top-down back-pathways MUST have lower relative weight scale, otherwise network hallucinates",
                         Set: func(pt *axon.PathParams) {
                                 <span class="cov0" title="0">pt.PathScale.Rel = 0.1 // 0.2 &gt; 0.3
+</span>                        }},
+                {Sel: ".LateralPath", Doc: "weaker?",
+                        Set: func(pt *axon.PathParams) {
+                                <span class="cov0" title="0">pt.PathScale.Rel = 0.1 // 0.2 &gt; 0.3
+</span>                        }},
+                {Sel: "#EncodeToHidden1", Doc: "",
+                        Set: func(pt *axon.PathParams) {
+                                <span class="cov0" title="0">pt.PathScale.Abs = 1.5
 </span>                        }},
         },
 }
