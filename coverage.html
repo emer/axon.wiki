@@ -151,7 +151,7 @@
 				
 				<option value="file47">github.com/emer/axon/v2/axon/simstats.go (0.0%)</option>
 				
-				<option value="file48">github.com/emer/axon/v2/axon/stats.go (21.1%)</option>
+				<option value="file48">github.com/emer/axon/v2/axon/stats.go (14.9%)</option>
 				
 				<option value="file49">github.com/emer/axon/v2/axon/synapse.go (94.1%)</option>
 				
@@ -297,7 +297,7 @@
 				
 				<option value="file120">github.com/emer/axon/v2/sims/consat/consatenv/enumgen.go (0.0%)</option>
 				
-				<option value="file121">github.com/emer/axon/v2/sims/consat/consatenv/lines.go (42.6%)</option>
+				<option value="file121">github.com/emer/axon/v2/sims/consat/consatenv/lines.go (41.7%)</option>
 				
 				<option value="file122">github.com/emer/axon/v2/sims/consat/enumgen.go (0.0%)</option>
 				
@@ -25203,7 +25203,7 @@ func (ly *Layer) AvgMaxVarByPool(varNm string, poolIndex, di int) minmax.AvgMax3
 // PhaseDiffFromActs computes the phase-wise difference in the
 // activity state between the minus [ActM] and plus [ActP] phases,
 // measured using 1 minus the correlation (centered cosine aka
-// normalized dot product).  0 = no difference, 2 = maximum difference.
+// normalized dot product). 0 = no difference, 2 = maximum difference.
 func (ly *LayerParams) PhaseDiffFromActs(ctx *Context) {
         <span class="cov8" title="1">li := ly.Index
         for di := uint32(0); di &lt; ctx.NData; di++ </span>{
@@ -25238,7 +25238,89 @@ func (ly *LayerParams) PhaseDiffFromActs(ctx *Context) {
         }
 }
 
+// Correlation computes the correlation (-1, 1) between any two
+// neuron variables. Correlation is the (centered cosine aka
+// normalized dot product). The ctr flag can be used to
+// compute cosine instead of correlation (ctr = false).
+func (ly *LayerParams) Correlation(ctx *Context, di uint32, aVar, bVar NeuronVars, center bool) float32 {
+        <span class="cov0" title="0">avgA := float32(0)
+        avgB := float32(0)
+        nn := ly.Indexes.NNeurons
+        if center </span>{
+                <span class="cov0" title="0">nact := 0
+                for lni := uint32(0); lni &lt; nn; lni++ </span>{
+                        <span class="cov0" title="0">ni := ly.Indexes.NeurSt + lni
+                        if NeuronIsOff(ni) </span>{
+                                <span class="cov0" title="0">continue</span>
+                        }
+                        <span class="cov0" title="0">avgA += Neurons.Value3D(int(ni), int(di), int(aVar))
+                        avgB += Neurons.Value3D(int(ni), int(di), int(bVar))
+                        nact++</span>
+                }
+                <span class="cov0" title="0">if nact &gt; 0 </span>{
+                        <span class="cov0" title="0">avgA /= float32(nact)
+                        avgB /= float32(nact)
+</span>                }
+        }
+        <span class="cov0" title="0">cosv := float32(0)
+        ssa := float32(0)
+        ssb := float32(0)
+        for lni := uint32(0); lni &lt; nn; lni++ </span>{
+                <span class="cov0" title="0">ni := ly.Indexes.NeurSt + lni
+                if NeuronIsOff(ni) </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov0" title="0">a := Neurons.Value3D(int(ni), int(di), int(aVar)) - avgA
+                b := Neurons.Value3D(int(ni), int(di), int(bVar)) - avgB
+                cosv += a * b
+                ssa += a * a
+                ssb += b * b</span>
+        }
+        <span class="cov0" title="0">dist := math32.Sqrt(ssa * ssb)
+        if dist != 0 </span>{
+                <span class="cov0" title="0">cosv /= dist
+</span>        }
+        <span class="cov0" title="0">return cosv</span>
+}
+
 //gosl:end
+
+// TargetOnOff returns the extent to which, according to the target activation,
+// neurons were active when they should have been, and not-active where they
+// should have been inactive. OnWasOff = proportion that were off and should
+// have been on; OffWasOn = proportion that were on and should have been off.
+// actThr, targThr are thresholds on the ActM, Targ activity to count as active.
+func (ly *LayerParams) TargetOnOff(ctx *Context, di uint32, targVar, actVar NeuronVars, actThr, targThr float32) (onWasOff, offWasOn float32) {
+        <span class="cov0" title="0">nn := ly.Indexes.NNeurons
+        trgOnSum := float32(0)
+        trgOffSum := float32(0)
+        for lni := uint32(0); lni &lt; nn; lni++ </span>{
+                <span class="cov0" title="0">ni := ly.Indexes.NeurSt + lni
+                if NeuronIsOff(ni) </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov0" title="0">trg := Neurons.Value3D(int(ni), int(di), int(targVar))
+                am := Neurons.Value3D(int(ni), int(di), int(actVar))
+                if trg &gt;= targThr </span>{
+                        <span class="cov0" title="0">trgOnSum += 1
+                        if am &lt; actThr </span>{
+                                <span class="cov0" title="0">onWasOff += 1
+</span>                        }
+                } else {
+                        <span class="cov0" title="0">trgOffSum += 1
+                        if am &gt;= actThr </span>{
+                                <span class="cov0" title="0">offWasOn += 1
+</span>                        }
+                }
+        }
+        <span class="cov0" title="0">if trgOnSum &gt; 0 </span>{
+                <span class="cov0" title="0">onWasOff /= trgOnSum
+</span>        }
+        <span class="cov0" title="0">if trgOffSum &gt; 0 </span>{
+                <span class="cov0" title="0">offWasOn /= trgOffSum
+</span>        }
+        <span class="cov0" title="0">return</span>
+}
 </pre>
 		
 		<pre class="file" id="file49" style="display: none">// Copyright (c) 2019, The Emergent Authors. All rights reserved.
@@ -39233,6 +39315,7 @@ func (ss *Sim) ConfigEnv() {
                 // note: names must be standard here!
                 <span class="cov0" title="0">trn.Name = env.ModeDi(Train, di)
                 trn.Defaults()
+                trn.Configs.Partial = true
                 if ss.Config.Env.Env != nil </span>{
                         <span class="cov0" title="0">reflectx.SetFieldsFromMap(&amp;trn.Configs, ss.Config.Env.Env)
 </span>                }
@@ -39240,6 +39323,7 @@ func (ss *Sim) ConfigEnv() {
 </span>
                 <span class="cov0" title="0">tst.Name = env.ModeDi(Test, di)
                 tst.Defaults()
+                tst.Configs.Partial = false
                 if ss.Config.Env.Env != nil </span>{
                         <span class="cov0" title="0">reflectx.SetFieldsFromMap(&amp;tst.Configs, ss.Config.Env.Env)
 </span>                }
@@ -39262,7 +39346,7 @@ func (ss *Sim) ConfigNet(net *axon.Network) {
 </span>
         <span class="cov0" title="0">ev := ss.Envs.ByModeDi(Train, 0).(*consatenv.ConSatEnv)
         cfg := &amp;ev.Configs
-        nl := cfg.NLines
+        nl := cfg.NHypers
         np := cfg.NPixels
         nEncUnits := 15  // 15 &gt; 10
         nHid1Units := 15 // 15?
@@ -39607,11 +39691,14 @@ func (ss *Sim) ConfigStats() {
 </span>
         // up to a point, it is good to use loops over stats in one function,
         // to reduce repetition of boilerplate.
-        <span class="cov0" title="0">statNames := []string{"CorSim", "UnitErr", "Err"}
+        <span class="cov0" title="0">statNames := []string{"CorSim", "CorSimP", "OnWasOff", "OffWasOn", "OnWasOffP", "OffWasOnP"}
         statDocs := map[string]string{
-                "CorSim":  "The correlation-based similarity of the neural activity patterns between the minus and plus phase (1 = patterns are effectively identical). For target layers, this is good continuous, normalized measure of learning performance, which can be more sensitive than thresholded SSE measures.",
-                "UnitErr": "Normalized proportion of neurons with activities on the wrong side of 0.5 relative to the target values. This is a good normalized error measure.",
-                "Err":     "At the trial level this indicates the presence of an error (i.e., UnitErr &gt; 0), and at higher levels, it is the proportion of errors across the epoch. Thus, when this is zero, the network is performing perfectly (with respect to target outputs).",
+                "CorSim":    "The correlation-based similarity of the neural activity patterns between the minus activity and plus-phase ext (1 = patterns are effectively identical).",
+                "CorSimP":   "The correlation-based similarity of the neural activity patterns between the plus activity and ext, which checks how well the training signal is actually being represented.",
+                "OnWasOff":  "Proportion of neurons that should have been active (on) according to Target, but were not.",
+                "OffWasOn":  "Proportion of neurons that should have been off according to Target but were active.",
+                "OnWasOffP": "Plus-phase version of OnWasOff -- to verify plus-phase signal",
+                "OffWasOnP": "Plus-phase version of OffWasOn -- to verify plus-phase signal.",
 </span>        }
         <span class="cov0" title="0">ss.AddStat(func(mode Modes, level Levels, start bool) </span>{
                 <span class="cov0" title="0">for _, name := range statNames </span>{
@@ -39620,36 +39707,40 @@ func (ss *Sim) ConfigStats() {
                         levelDir := modeDir.Dir(level.String())
                         subDir := modeDir.Dir((level - 1).String()) // note: will fail for Cycle
                         tsr := levelDir.Float64(name)
-                        ndata := int(ss.Net.Context().NData)
+                        ctx := ss.Net.Context()
+                        ndata := int(ctx.NData)
                         var stat float64
                         if start </span>{
                                 <span class="cov0" title="0">tsr.SetNumRows(0)
                                 plot.SetFirstStyler(tsr, func(s *plot.Style) </span>{
                                         <span class="cov0" title="0">s.Range.SetMin(0).SetMax(1)
-                                        if name == "CorSim" </span>{
-                                                <span class="cov0" title="0">s.On = true
-</span>                                        }
-                                })
+                                        s.On = true
+</span>                                })
                                 <span class="cov0" title="0">metadata.SetDoc(tsr, statDocs[name])
                                 continue</span>
                         }
                         <span class="cov0" title="0">switch level </span>{
                         case Trial:
-                                <span class="cov0" title="0">out := ss.Net.LayerByName("Input")
-</span>                                // otsr := curModeDir.Float64(out.Name+"_ActM", out.Shape.Sizes...)
-                                <span class="cov0" title="0">for di := range ndata </span>{
+                                <span class="cov0" title="0">ly := ss.Net.LayerByName("Input")
+                                for di := range ndata </span>{
                                         <span class="cov0" title="0">var stat float64
                                         switch name </span>{
                                         case "CorSim":
-                                                <span class="cov0" title="0">stat = 1.0 - float64(axon.LayerStates.Value(int(out.Index), int(di), int(axon.LayerPhaseDiff)))</span>
-                                        case "UnitErr":
-                                                <span class="cov0" title="0">stat = out.PctUnitErr(ss.Net.Context())[di]</span>
-                                        case "Err":
-                                                <span class="cov0" title="0">uniterr := curModeDir.Float64("UnitErr", ndata).Float1D(di)
-                                                stat = 1.0
-                                                if uniterr == 0 </span>{
-                                                        <span class="cov0" title="0">stat = 0
-</span>                                                }
+                                                <span class="cov0" title="0">stat = float64(ly.Params.Correlation(ctx, uint32(di), axon.Ext, axon.ActM, true))</span>
+                                        case "CorSimP":
+                                                <span class="cov0" title="0">stat = float64(ly.Params.Correlation(ctx, uint32(di), axon.Ext, axon.ActP, true))</span>
+                                        case "OnWasOff":
+                                                <span class="cov0" title="0">onWasOff, offWasOn := ly.Params.TargetOnOff(ctx, uint32(di), axon.Ext, axon.ActM, 0.4, 0.5)
+                                                curModeDir.Float64("OffWasOn", ndata).SetFloat1D(float64(offWasOn), di)
+                                                stat = float64(onWasOff)</span>
+                                        case "OffWasOn":
+                                                <span class="cov0" title="0">stat = curModeDir.Float64("OffWasOn", ndata).Float1D(di)</span>
+                                        case "OnWasOffP":
+                                                <span class="cov0" title="0">onWasOff, offWasOn := ly.Params.TargetOnOff(ctx, uint32(di), axon.Ext, axon.ActM, 0.4, 0.5)
+                                                curModeDir.Float64("OffWasOnP", ndata).SetFloat1D(float64(offWasOn), di)
+                                                stat = float64(onWasOff)</span>
+                                        case "OffWasOnP":
+                                                <span class="cov0" title="0">stat = curModeDir.Float64("OffWasOnP", ndata).Float1D(di)</span>
                                         }
                                         <span class="cov0" title="0">curModeDir.Float64(name, ndata).SetFloat1D(stat, di)
                                         tsr.AppendRowFloat(stat)</span>
@@ -39704,7 +39795,7 @@ func (ss *Sim) StatCounters(mode, level enums.Enum) string {
                 <span class="cov0" title="0">return counters
 </span>        }
         <span class="cov0" title="0">counters += fmt.Sprintf(" TrialName: %s", curModeDir.StringValue("TrialName").String1D(di))
-        statNames := []string{"ErrGood", "ErrBad"}
+        statNames := []string{"CorSim", "OnWasOff", "OffWasOn"}
         if level == Cycle || curModeDir.Node(statNames[0]) == nil </span>{
                 <span class="cov0" title="0">return counters
 </span>        }
@@ -39926,7 +40017,7 @@ func (ev *ConSatEnv) Defaults() {
 func (ev *ConSatEnv) Config(trials, ndata, di int, rndseed int64) {
         <span class="cov0" title="0">cfg := &amp;ev.Configs
         np := cfg.NPixels
-        nl := cfg.NLines
+        nl := cfg.NHypers
         ev.Trial.Max = trials
         ev.NData = ndata
         ev.Di = di
@@ -40036,14 +40127,16 @@ package consatenv
 import (
         "fmt"
 
+        "cogentcore.org/core/math32/minmax"
         "cogentcore.org/core/math32/vecint"
         "cogentcore.org/lab/base/randx"
 )
 
-// partial lines are rendered across different "hypercolumn" groups
+// partial lines are rendered across different hypercolumn groups
 // where the maximally ambiguous bottom-up input is just the central
 // point across groups, with horizontal, vertical, and diagonal lines
-// possible as larger-scale structure. use full wrap-around.
+// possible as larger-scale structure.
+// do not use wraparound due to ambiguity.
 //
 //         o
 //        / \
@@ -40064,13 +40157,22 @@ type Config struct {
         // central point.
         NPixels int
 
-        // NLines is the number of pixel-groups in each dimension.
-        NLines int
+        // NHypers is the number of hypercolumn groups in each dimension.
+        NHypers int
+
+        // Partial renders partial amounts of the full line -- if false,
+        // then only the fully ambiguous points.
+        Partial bool
+
+        // PartialRange is the uniformly-sampled range of probability
+        // to add partial line pixels, when Partial = true.
+        PartialRange minmax.F32
 }
 
 func (cfg *Config) Defaults() {
         <span class="cov8" title="1">cfg.NPixels = 5
-        cfg.NLines = 3
+        cfg.NHypers = 5
+        cfg.PartialRange.Set(0, 1)
 </span>}
 
 // Angles are the different line angles.
@@ -40083,6 +40185,21 @@ const (
         // DiagL is up-left-going diagonal
         DiagL
 )
+
+// Delta returns the X,Y line delta per step.
+func (la Angles) Delta() vecint.Vector2i {
+        <span class="cov8" title="1">switch la </span>{
+        case Horiz:
+                <span class="cov8" title="1">return vecint.Vec2i(1, 0)</span>
+        case Vert:
+                <span class="cov8" title="1">return vecint.Vec2i(0, 1)</span>
+        case DiagR:
+                <span class="cov8" title="1">return vecint.Vec2i(1, 1)</span>
+        case DiagL:
+                <span class="cov8" title="1">return vecint.Vec2i(-1, 1)</span>
+        }
+        <span class="cov0" title="0">return vecint.Vec2i(0, 0)</span>
+}
 
 // Line defines a single line to render.
 // There is full wraparound.
@@ -40099,31 +40216,23 @@ type Line struct {
 
 // AllLines generates all line starting positions and lengths.
 func (cfg *Config) AllLines() []Line {
-        <span class="cov8" title="1">nl := cfg.NLines
+        <span class="cov8" title="1">nl := cfg.NHypers
 </span>
-        <span class="cov8" title="1">n := nl * nl * (nl - 1) * int(AnglesN)
+        <span class="cov8" title="1">n := (nl - 1) * (nl - 1) * (nl - 2) * int(AnglesN)
 </span>
         <span class="cov8" title="1">lns := make([]Line, 0, n)
 </span>
-        <span class="cov8" title="1">for sy := range nl </span>{
-                <span class="cov8" title="1">for sx := range nl </span>{
-                        <span class="cov8" title="1">for ln := 2; ln &lt; nl; ln++ </span>{ // not len = 3 b/c that needs to be canonicalized
+        <span class="cov8" title="1">for sy := range nl - 1 </span>{ // -1 so that there is min 2 len line, no wrap
+                <span class="cov8" title="1">for sx := range nl - 1 </span>{
+                        <span class="cov8" title="1">for ll := 2; ll &lt;= nl; ll++ </span>{
                                 <span class="cov8" title="1">for la := range AnglesN </span>{
-                                        <span class="cov8" title="1">lns = append(lns, Line{Angle: la, Length: ln, Start: vecint.Vec2i(sx, sy)})
-</span>                                }
+                                        <span class="cov8" title="1">d := la.Delta()
+                                        ep := vecint.Vec2i(sx, sy).Add(d.MulScalar(ll))
+                                        if ep.X &lt; nl &amp;&amp; ep.Y &lt; nl &amp;&amp; ep.X &gt;= 0 &amp;&amp; ep.Y &gt;= 0 </span>{
+                                                <span class="cov8" title="1">lns = append(lns, Line{Angle: la, Length: ll, Start: vecint.Vec2i(sx, sy)})
+</span>                                        }
+                                }
                         }
-                        <span class="cov8" title="1">if sy == 0 </span>{
-                                <span class="cov8" title="1">lns = append(lns, Line{Angle: Vert, Length: nl, Start: vecint.Vec2i(sx, sy)})
-</span>                        }
-                        <span class="cov8" title="1">if sx == 0 </span>{
-                                <span class="cov8" title="1">lns = append(lns, Line{Angle: Horiz, Length: nl, Start: vecint.Vec2i(sx, sy)})
-</span>                        }
-                        <span class="cov8" title="1">if sx == 0 &amp;&amp; sy == 0 </span>{
-                                <span class="cov8" title="1">lns = append(lns, Line{Angle: DiagR, Length: nl, Start: vecint.Vec2i(sx, sy)})
-</span>                        }
-                        <span class="cov8" title="1">if sx == nl-1 &amp;&amp; sy == 0 </span>{
-                                <span class="cov8" title="1">lns = append(lns, Line{Angle: DiagL, Length: nl, Start: vecint.Vec2i(sx, sy)})
-</span>                        }
                 }
         }
 
@@ -40148,27 +40257,22 @@ func (ev *ConSatEnv) InitLines() {
 }
 
 func (ev *ConSatEnv) RenderLine(ln Line) {
-        <span class="cov0" title="0">in := ev.States["Input"]
+        <span class="cov0" title="0">cfg := &amp;ev.Configs
+        in := ev.States["Input"]
         in.SetZeros()
         full := ev.States["Full"]
         full.SetZeros()
-        var inc vecint.Vector2i
-        switch ln.Angle </span>{
-        case Horiz:
-                <span class="cov0" title="0">inc.Set(1, 0)</span>
-        case Vert:
-                <span class="cov0" title="0">inc.Set(0, 1)</span>
-        case DiagR:
-                <span class="cov0" title="0">inc.Set(1, 1)</span>
-        case DiagL:
-                <span class="cov0" title="0">inc.Set(-1, 1)</span>
-        }
-        <span class="cov0" title="0">pt := ln.Start
-        nl := ev.Configs.NLines
-        np := ev.Configs.NPixels
+        inc := ln.Angle.Delta()
+        pt := ln.Start
+        nl := cfg.NHypers
+        np := cfg.NPixels
         pc := np / 2
         pp := vecint.Vec2i(pc, pc)
-        for i := range ln.Length </span>{
+        partp := float32(0)
+        if cfg.Partial </span>{
+                <span class="cov0" title="0">partp = cfg.PartialRange.Min + ev.Rand.Float32()*cfg.PartialRange.Range()
+</span>        }
+        <span class="cov0" title="0">for i := range ln.Length </span>{
                 <span class="cov0" title="0">in.Set(1.0-float32(i)*.1, pt.Y, pt.X, pp.Y, pp.X) // todo spread around here too..
                 full.Set(1.0, pt.Y, pt.X, pp.Y, pp.X)
                 pn := pp.Add(inc)
@@ -40191,8 +40295,13 @@ func (ev *ConSatEnv) RenderLine(ln Line) {
 </span>                }
                 <span class="cov0" title="0">for range n </span>{
                         <span class="cov0" title="0">full.Set(1.0, pt.Y, pt.X, pn.Y, pn.X)
-                        pn.SetAdd(inc)
-</span>                }
+                        if partp &gt; 0 </span>{
+                                <span class="cov0" title="0">if randx.BoolP32(partp, ev.Rand) </span>{
+                                        <span class="cov0" title="0">in.Set(1.0, pt.Y, pt.X, pn.Y, pn.X)
+</span>                                }
+                        }
+                        <span class="cov0" title="0">pn.SetAdd(inc)</span>
+                }
                 <span class="cov0" title="0">pt.SetAdd(inc)
                 if pt.X &lt; 0 </span>{
                         <span class="cov0" title="0">pt.X += nl
@@ -40332,11 +40441,11 @@ var LayerParams = axon.LayerSheets{
                         Set: func(ly *axon.LayerParams) {
                                 <span class="cov0" title="0">ly.Acts.Clamp.Add.SetBool(true) // allows off act
                                 ly.Acts.Clamp.ClampPlus = axon.ClampPlusClamp
-                                ly.Acts.Clamp.Ge = 0.5 // 0.5 &gt; 0.8 &gt; 1 &gt; 1.2 &gt; 1.5
-                                ly.Acts.Clamp.GePlus = 1.5
+                                ly.Acts.Clamp.Ge = 0.5         // 0.5 &gt; 0.4 &gt; 0.8 &gt; 1 &gt; 1.2 &gt; 1.5
+                                ly.Acts.Clamp.GePlus = 0.5     // 0.5 &gt; 0.6 &gt; 0.4 &gt; 0.8 &gt; 1
                                 ly.Inhib.Layer.Gi = 3.0        // 3.0 &gt; 4 for sure
                                 ly.Inhib.Pool.Gi = 0.9         // 0.9 &gt; 0.85, 0.95
-                                ly.Inhib.ActAvg.Nominal = 0.01 // 0.01 &gt;&gt; 0.005, 0.01 actual
+                                ly.Inhib.ActAvg.Nominal = 0.01 // 0.01 -- this is very nonlinear due to small size -- use prjn scaling instead
                                 ly.Inhib.Layer.On.SetBool(true)
                                 ly.Inhib.Pool.On.SetBool(true)
 </span>                                // ly.Inhib.Layer.Gi = 1
@@ -40352,7 +40461,7 @@ var LayerParams = axon.LayerSheets{
                                 <span class="cov0" title="0">ly.Inhib.ActAvg.Nominal = 0.02 // 0.02 actual
                                 ly.Inhib.Layer.On.SetBool(true)
                                 ly.Inhib.Pool.On.SetBool(true)
-                                ly.Inhib.Layer.Gi = 1.0
+                                ly.Inhib.Layer.Gi = 1.2
                                 ly.Inhib.Pool.Gi = 1.0
 </span>                                // ly.Inhib.Layer.Gi = 1
                         }},
@@ -40363,7 +40472,7 @@ var LayerParams = axon.LayerSheets{
                                 ly.Inhib.ActAvg.AdaptGi.SetBool(true)
                                 ly.Inhib.Layer.On.SetBool(true)
                                 ly.Inhib.Pool.On.SetBool(true)
-                                ly.Inhib.Layer.Gi = 1.0
+                                ly.Inhib.Layer.Gi = 1.2
                                 ly.Inhib.Pool.Gi = 1.05
 </span>                        }},
                 {Sel: "#Hidden2", Doc: "",
@@ -40400,11 +40509,11 @@ var PathParams = axon.PathSheets{
 </span>                        }},
                 {Sel: ".BackPath", Doc: "top-down back-pathways MUST have lower relative weight scale, otherwise network hallucinates",
                         Set: func(pt *axon.PathParams) {
-                                <span class="cov0" title="0">pt.PathScale.Rel = 0.4 // 0.4 &gt; lower
+                                <span class="cov0" title="0">pt.PathScale.Rel = 0.4 // 0.4 &gt; 0.3, 0.5
 </span>                        }},
                 {Sel: ".LateralPath", Doc: "weaker?",
                         Set: func(pt *axon.PathParams) {
-                                <span class="cov0" title="0">pt.PathScale.Rel = 0.3 // 0.2 &gt; 0.3
+                                <span class="cov0" title="0">pt.PathScale.Rel = 0.3 // 0.3 &gt; 0.2, 0.4
 </span>                        }},
                 {Sel: "#EncodeToHidden1", Doc: "",
                         Set: func(pt *axon.PathParams) {
