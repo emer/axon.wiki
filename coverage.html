@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/emer/axon/v2/axon/enumgen.go (8.0%)</option>
 				
-				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.7%)</option>
+				<option value="file10">github.com/emer/axon/v2/axon/gosl.go (9.6%)</option>
 				
 				<option value="file11">github.com/emer/axon/v2/axon/helpers.go (0.0%)</option>
 				
@@ -99,15 +99,15 @@
 				
 				<option value="file21">github.com/emer/axon/v2/axon/learn-layer.go (55.2%)</option>
 				
-				<option value="file22">github.com/emer/axon/v2/axon/learn-net.go (83.9%)</option>
+				<option value="file22">github.com/emer/axon/v2/axon/learn-net.go (79.6%)</option>
 				
-				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (38.1%)</option>
+				<option value="file23">github.com/emer/axon/v2/axon/learn-path.go (37.2%)</option>
 				
 				<option value="file24">github.com/emer/axon/v2/axon/learn.go (57.1%)</option>
 				
 				<option value="file25">github.com/emer/axon/v2/axon/looper.go (0.0%)</option>
 				
-				<option value="file26">github.com/emer/axon/v2/axon/network.go (56.0%)</option>
+				<option value="file26">github.com/emer/axon/v2/axon/network.go (56.2%)</option>
 				
 				<option value="file27">github.com/emer/axon/v2/axon/neuromod.go (53.5%)</option>
 				
@@ -7358,6 +7358,13 @@ func GPUInit() {
                 pl.AddVarUsed(1, "RecvPathIxs")
                 pl.AddVarUsed(1, "RecvSynIxs")
                 pl.AddVarUsed(3, "Synapses")
+                pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/SynFailSyn.wgsl", sy)
+                pl.AddVarUsed(0, "TensorStrides")
+                pl.AddVarUsed(2, "Ctx")
+                pl.AddVarUsed(1, "NetworkIxs")
+                pl.AddVarUsed(0, "Paths")
+                pl.AddVarUsed(1, "SynapseIxs")
+                pl.AddVarUsed(3, "Synapses")
                 pl = gpu.NewComputePipelineShaderFS(shaders, "shaders/WtFromDWtLayer.wgsl", sy)
                 pl.AddVarUsed(0, "TensorStrides")
                 pl.AddVarUsed(2, "Ctx")
@@ -8653,6 +8660,48 @@ func RunOneSlowAdaptNeuron(n int, syncVars ...GPUVars) {
                 RunDone(syncVars...)
 </span>        } else {
                 <span class="cov0" title="0">RunSlowAdaptNeuronCPU(n)
+</span>        }
+}
+// RunSynFailSyn runs the SynFailSyn kernel with given number of elements,
+// on either the CPU or GPU depending on the UseGPU variable.
+// Can call multiple Run* kernels in a row, which are then all launched
+// in the same command submission on the GPU, which is by far the most efficient.
+// MUST call RunDone (with optional vars to sync) after all Run calls.
+// Alternatively, a single-shot RunOneSynFailSyn call does Run and Done for a
+// single run-and-sync case.
+func RunSynFailSyn(n int) {
+        <span class="cov0" title="0">if UseGPU </span>{
+                <span class="cov0" title="0">RunSynFailSynGPU(n)
+</span>        } else {
+                <span class="cov0" title="0">RunSynFailSynCPU(n)
+</span>        }
+}
+
+// RunSynFailSynGPU runs the SynFailSyn kernel on the GPU. See [RunSynFailSyn] for more info.
+func RunSynFailSynGPU(n int) {
+        <span class="cov0" title="0">sy := GPUSystem
+        pl := sy.ComputePipelines["SynFailSyn"]
+        ce, _ := sy.BeginComputePass()
+        pl.Dispatch1D(ce, n, 64)
+</span>}
+
+// RunSynFailSynCPU runs the SynFailSyn kernel on the CPU.
+func RunSynFailSynCPU(n int) {
+        <span class="cov0" title="0">gpu.VectorizeFunc(0, n, SynFailSyn)
+</span>}
+
+// RunOneSynFailSyn runs the SynFailSyn kernel with given number of elements,
+// on either the CPU or GPU depending on the UseGPU variable.
+// This version then calls RunDone with the given variables to sync
+// after the Run, for a single-shot Run-and-Done call. If multiple kernels
+// can be run in sequence, it is much more efficient to do multiple Run*
+// calls followed by a RunDone call.
+func RunOneSynFailSyn(n int, syncVars ...GPUVars) {
+        <span class="cov0" title="0">if UseGPU </span>{
+                <span class="cov0" title="0">RunSynFailSynGPU(n)
+                RunDone(syncVars...)
+</span>        } else {
+                <span class="cov0" title="0">RunSynFailSynCPU(n)
 </span>        }
 }
 // RunWtFromDWtLayer runs the WtFromDWtLayer kernel with given number of elements,
@@ -12410,6 +12459,17 @@ func (nt *Network) DWtToWt() {
         RunDone()
 </span>}
 
+// SynFail resamples the synaptic failures in all pathways with
+// Com.PFail &gt; 0, without any learning or slow adaptation, so that
+// testing can have new random failures on each trial (failures are
+// otherwise only resampled by the weight update after learning).
+// The synapses are not synced back from the GPU.
+func (nt *Network) SynFail() {
+        <span class="cov0" title="0">nix := nt.NetIxs()
+        RunSynFailSyn(int(nix.NSyns))
+        RunDone()
+</span>}
+
 // SlowUpdate does ctx.SlowInc() and calls SlowAdapt at SlowInterval
 // and AdaptGi at AdaptGiInterval.
 func (nt *Network) SlowUpdate() {
@@ -12648,6 +12708,17 @@ func WtFromDWtSyn(syni uint32) { //gosl:kernel
         Paths[pti].WtFromDWtSyn(ctx, syni)</span>
 }
 
+// SynFailSyn is the kernel over Synapses (not * Data) to
+// resample synaptic failures, without learning.
+func SynFailSyn(syni uint32) { //gosl:kernel
+        <span class="cov0" title="0">ctx := GetCtx(0)
+        if syni &gt;= NetworkIxs[0].NSyns </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">pti := SynapseIxs.Value2D(int(syni), int(SynPathIndex))
+        Paths[pti].SynFailSyn(ctx, syni)</span>
+}
+
 // SlowAdaptLayer is the kernel over Layers (not * Data) to
 // run slow adaptation functions.
 // Calls AvgDifFromTrgAvg for Synaptic Scaling.
@@ -12692,7 +12763,6 @@ func AdaptGiLayer(li uint32) { //gosl:kernel
 package axon
 
 import (
-        // "fmt"
         "cogentcore.org/core/math32"
 )
 
@@ -13299,6 +13369,26 @@ func (pt *PathParams) WtFromDWtSyn(ctx *Context, syni uint32) {
                 <span class="cov8" title="1">pt.WtFromDWtSynCortex(ctx, syni)</span>
         }
         <span class="cov8" title="1">if pt.Com.WtFail(ctx, &amp;wt, swt, syni) </span>{
+                <span class="cov0" title="0">Synapses.Set2D(wt, int(syni), int(Wt))
+</span>        }
+}
+
+// SynFailSyn resamples the synaptic failure of the given synapse
+// (see [SynComParams.PFail]): it restores a failed weight from its
+// SWt and LWt values, and then fails it again at random,
+// without any learning or other changes to the weights.
+func (pt *PathParams) SynFailSyn(ctx *Context, syni uint32) {
+        <span class="cov0" title="0">if pt.Com.PFail == 0 </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">wt := Synapses.Value2D(int(syni), int(Wt))
+        swt := Synapses.Value2D(int(syni), int(SWt))
+        if wt == 0 </span>{ // restore failed wts
+                <span class="cov0" title="0">lwt := Synapses.Value2D(int(syni), int(LWt))
+                wt = pt.SWts.WtValue(swt, lwt)
+                Synapses.Set2D(wt, int(syni), int(Wt))
+</span>        }
+        <span class="cov0" title="0">if pt.Com.WtFail(ctx, &amp;wt, swt, syni) </span>{
                 <span class="cov0" title="0">Synapses.Set2D(wt, int(syni), int(Wt))
 </span>        }
 }
@@ -15443,13 +15533,25 @@ func (nt *Network) LayerByName(name string) *Layer {
 }
 
 // LayersByType returns a list of layer names by given layer type(s).
+// It panics if there are no such layers: see [Network.LayersByTypeTry].
 func (nt *Network) LayersByType(layType ...LayerTypes) []string {
+        <span class="cov8" title="1">layers := nt.LayersByTypeTry(layType...)
+        if len(layers) == 0 </span>{
+                <span class="cov0" title="0">panic(fmt.Sprintf("No Layers found for query: %#v.", layType))</span>
+        }
+        <span class="cov8" title="1">return layers</span>
+}
+
+// LayersByTypeTry returns a list of layer names by given layer type(s),
+// which is empty if there are no such layers (whereas
+// [Network.LayersByType] panics).
+func (nt *Network) LayersByTypeTry(layType ...LayerTypes) []string {
         <span class="cov8" title="1">var nms []string
         for _, tp := range layType </span>{
                 <span class="cov8" title="1">nm := tp.String()
                 nms = append(nms, nm)
 </span>        }
-        <span class="cov8" title="1">return nt.LayersByClass(nms...)</span>
+        <span class="cov8" title="1">return nt.LayersByClassTry(nms...)</span>
 }
 
 func (nt *Network) UpdateLayerMaps() {
@@ -15475,7 +15577,19 @@ func (nt *Network) UpdateLayerMaps() {
 // The layer Type is always included as a Class, along with any other
 // space-separated strings specified in Class for parameter styling, etc.
 // If no classes are passed, all layer names in order are returned.
+// It panics if there are no such layers: see [Network.LayersByClassTry].
 func (nt *Network) LayersByClass(classes ...string) []string {
+        <span class="cov8" title="1">layers := nt.LayersByClassTry(classes...)
+        if len(layers) == 0 </span>{
+                <span class="cov0" title="0">panic(fmt.Sprintf("No Layers found for query: %#v.", classes))</span>
+        }
+        <span class="cov8" title="1">return layers</span>
+}
+
+// LayersByClassTry returns a list of layer names by given class(es),
+// as in [Network.LayersByClass], which is empty if there are no such
+// layers (whereas LayersByClass panics).
+func (nt *Network) LayersByClassTry(classes ...string) []string {
         <span class="cov8" title="1">if nt.LayerClassMap == nil </span>{
                 <span class="cov0" title="0">nt.UpdateLayerMaps()
 </span>        }
@@ -15501,9 +15615,6 @@ func (nt *Network) LayersByClass(classes ...string) []string {
                 }
                 <span class="cov8" title="1">layers = append(layers, nm)
                 has[nm] = true</span>
-        }
-        <span class="cov8" title="1">if len(layers) == 0 </span>{
-                <span class="cov0" title="0">panic(fmt.Sprintf("No Layers found for query: %#v.", classes))</span>
         }
         <span class="cov8" title="1">return layers</span>
 }
@@ -29984,6 +30095,7 @@ var _ = register(func() {
                         "GeExtRawInt":                  reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeExtRawInt),
                         "GeInt":                        reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeInt),
                         "GeIntNorm":                    reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeIntNorm),
+                        "GeM":                          reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeM),
                         "GeNoise":                      reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeNoise),
                         "GeNoiseP":                     reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeNoiseP),
                         "GeRaw":                        reflect.ValueOf(p_github_com_emer_axon_v2_axon.GeRaw),
@@ -30353,6 +30465,7 @@ var _ = register(func() {
                         "RandFunActSMaintP":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.RandFunActSMaintP),
                         "RandFunIndex":                 reflect.ValueOf((*p_github_com_emer_axon_v2_axon.RandFunIndex)(nil)),
                         "RandFunIndexN":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.RandFunIndexN),
+                        "RandFunSynWtFail":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.RandFunSynWtFail),
                         "ReadFromGPU":                  reflect.ValueOf(p_github_com_emer_axon_v2_axon.ReadFromGPU),
                         "RecvLearnTrace":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.RecvLearnTrace),
                         "RecvPathIxs":                  reflect.ValueOf(&amp;p_github_com_emer_axon_v2_axon.RecvPathIxs),
@@ -30461,6 +30574,7 @@ var _ = register(func() {
                         "RunOneSendSpike":              reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneSendSpike),
                         "RunOneSlowAdaptLayer":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneSlowAdaptLayer),
                         "RunOneSlowAdaptNeuron":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneSlowAdaptNeuron),
+                        "RunOneSynFailSyn":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneSynFailSyn),
                         "RunOneWtFromDWtLayer":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneWtFromDWtLayer),
                         "RunOneWtFromDWtSyn":           reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunOneWtFromDWtSyn),
                         "RunPlusPhaseEndNeuron":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunPlusPhaseEndNeuron),
@@ -30493,6 +30607,9 @@ var _ = register(func() {
                         "RunSlowAdaptNeuron":           reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunSlowAdaptNeuron),
                         "RunSlowAdaptNeuronCPU":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunSlowAdaptNeuronCPU),
                         "RunSlowAdaptNeuronGPU":        reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunSlowAdaptNeuronGPU),
+                        "RunSynFailSyn":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunSynFailSyn),
+                        "RunSynFailSynCPU":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunSynFailSynCPU),
+                        "RunSynFailSynGPU":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunSynFailSynGPU),
                         "RunWtFromDWtLayer":            reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunWtFromDWtLayer),
                         "RunWtFromDWtLayerCPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunWtFromDWtLayerCPU),
                         "RunWtFromDWtLayerGPU":         reflect.ValueOf(p_github_com_emer_axon_v2_axon.RunWtFromDWtLayerGPU),
@@ -30532,6 +30649,7 @@ var _ = register(func() {
                         "StartN":                       reflect.ValueOf((*p_github_com_emer_axon_v2_axon.StartN)(nil)),
                         "StartNN":                      reflect.ValueOf(p_github_com_emer_axon_v2_axon.StartNN),
                         "StartOff":                     reflect.ValueOf(p_github_com_emer_axon_v2_axon.StartOff),
+                        "StatCopyLevel":                reflect.ValueOf(p_github_com_emer_axon_v2_axon.StatCopyLevel),
                         "StatCorSim":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.StatCorSim),
                         "StatExcludeLevel":             reflect.ValueOf(p_github_com_emer_axon_v2_axon.StatExcludeLevel),
                         "StatLayerActGe":               reflect.ValueOf(p_github_com_emer_axon_v2_axon.StatLayerActGe),
@@ -30557,6 +30675,7 @@ var _ = register(func() {
                         "StructValues":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.StructValues),
                         "SuperLayer":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.SuperLayer),
                         "SynComParams":                 reflect.ValueOf((*p_github_com_emer_axon_v2_axon.SynComParams)(nil)),
+                        "SynFailSyn":                   reflect.ValueOf(p_github_com_emer_axon_v2_axon.SynFailSyn),
                         "SynPathIndex":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.SynPathIndex),
                         "SynRecvIndex":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.SynRecvIndex),
                         "SynSendIndex":                 reflect.ValueOf(p_github_com_emer_axon_v2_axon.SynSendIndex),
