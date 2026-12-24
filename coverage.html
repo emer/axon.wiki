@@ -359,7 +359,7 @@
 				
 				<option value="file151">github.com/emer/axon/v2/sims/deepvision/obj3dsac/obj3d.go (2.0%)</option>
 				
-				<option value="file152">github.com/emer/axon/v2/sims/deepvision/obj3dsac/obj3dsac.go (10.2%)</option>
+				<option value="file152">github.com/emer/axon/v2/sims/deepvision/obj3dsac/obj3dsac.go (10.1%)</option>
 				
 				<option value="file153">github.com/emer/axon/v2/sims/deepvision/obj3dsac/objstate.go (0.0%)</option>
 				
@@ -46182,6 +46182,15 @@ type EnvConfig struct { //types:add
         // index, for TestMorphs. Can use $SIM_DATA and $SIM_HOME.
         MorphsDir string `default:"$SIM_DATA/images/CU3D_morphs"`
 
+        // TestNoRotate turns off the rotation of the objects over the ticks of
+        // each trajectory, for TestMorphs. See also TestNoMove.
+        TestNoRotate bool
+
+        // TestNoMove turns off the movement of the objects and the eyes, for
+        // TestMorphs, so that every object is in the center of the view.
+        // With TestNoRotate, the image is the same for the entire trajectory.
+        TestNoMove bool
+
         // MorphNClusters is the number of clusters of the category
         // prototypes for the TestMorphs cluster stats (see [MorphClusters]).
         // 0 = the number with the best silhouette.
@@ -46603,7 +46612,14 @@ func (ss *Sim) ConfigEnv() {
                 <span class="cov0" title="0">lt := &amp;obj3dsac.Env{}
                 lt.Name = Test.String()
                 lt.Defaults()
-                if errors.Log(ss.OpenMorphs()) == nil </span>{
+                if ss.Config.Env.TestNoRotate </span>{
+                        <span class="cov0" title="0">lt.Render.Rot3D.SetZero()
+</span>                }
+                <span class="cov0" title="0">if ss.Config.Env.TestNoMove </span>{
+                        <span class="cov0" title="0">lt.Render.Sac.VelGenMax = 0
+                        lt.Render.Sac.SacGenMax = 0
+</span>                }
+                <span class="cov0" title="0">if errors.Log(ss.OpenMorphs()) == nil </span>{
                         <span class="cov0" title="0">lt.Render.ObjFiles = ss.MorphFiles()
                         lt.Render.ObjFilesPath = ss.MorphsDir()
                         lt.Render.Sequential = true
@@ -47645,8 +47661,12 @@ func (ss *Sim) RunNoGUI() {
                 <span class="cov0" title="0">ss.Loops.Loop(Train, Epoch).Counter.Cur = ss.Config.Run.StartEpoch
 </span>        }
 
-        <span class="cov0" title="0">ss.Loops.Run(Train)
-</span>
+        <span class="cov0" title="0">if ss.Config.Env.TestMorphs </span>{
+                <span class="cov0" title="0">ss.Loops.Run(Test)
+</span>        } else {
+                <span class="cov0" title="0">ss.Loops.Run(Train)
+</span>        }
+
         <span class="cov0" title="0">axon.CloseLogFiles(ss.Loops, ss.Stats, Cycle)
         axon.GPURelease()</span>
 }
@@ -49455,13 +49475,15 @@ func (ob *Obj3DSac) Config() error {
 </span>        }
         <span class="cov0" title="0">ob.Objs.Rand = ob.Rand
         ob.Sac.Rand = ob.Rand
-        if err := ob.Objs.Open(); err != nil </span>{
-                <span class="cov0" title="0">return err
-</span>        }
-        // ob.Objs.DeleteCats(ObjsBigSlow) // avoid!
-        <span class="cov0" title="0">ob.Objs.SelectCats(Objs20)
-        ob.Objs.SelectObjs(Objs20orig) // not full
-        if ob.Scene == nil </span>{
+        if len(ob.ObjFiles) == 0 </span>{ // otherwise Objs are not used, and may not be there
+                <span class="cov0" title="0">if err := ob.Objs.Open(); err != nil </span>{
+                        <span class="cov0" title="0">return err
+</span>                }
+                // ob.Objs.DeleteCats(ObjsBigSlow) // avoid!
+                <span class="cov0" title="0">ob.Objs.SelectCats(Objs20)
+                ob.Objs.SelectObjs(Objs20orig)</span> // not full
+        }
+        <span class="cov0" title="0">if ob.Scene == nil </span>{
                 <span class="cov0" title="0">ob.ConfigScene()
 </span>        }
         <span class="cov0" title="0">ob.Init()
